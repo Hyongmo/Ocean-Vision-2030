@@ -1051,57 +1051,95 @@ const SCM={on:false,t0:0};
     c.fillStyle='#ffd36b';c.font='bold 22px "Noto Sans KR",sans-serif';c.fillText('운영 사례: 2026-W46',680,450);c.fillStyle='#ffffff';c.fillText('중심 위기 묶음 · 호르무즈 해협',680,482);
     c.fillStyle='#9fb6dd';c.font='20px "Noto Sans KR",sans-serif';c.fillText('● 위기 판정   ● 상시 감시',MX,MY+MH+34);c.fillStyle='#ff5a4a';c.fillRect(MX,MY+MH+20,0,0);sTx.needsUpdate=true;}
   drawS(0);
-  // 떠 있는 처리 과정: 뉴스 → AI 분류 → 6계층 지식그래프 → 브리핑·리포트
-  const Z=4.6,Y0=9;
-  {const bg=new THREE.Mesh(new THREE.PlaneGeometry(30,9.6),new THREE.MeshBasicMaterial({color:'#0f1c3a',transparent:true,opacity:.82,depthWrite:false}));bg.position.set(-51.2,Y0+3.1,Z-2);g.add(bg);
-    const fr=new THREE.Mesh(new THREE.PlaneGeometry(30.3,9.9),new THREE.MeshBasicMaterial({color:'#5fe0f5',transparent:true,opacity:.5,depthWrite:false}));fr.position.set(-51.2,Y0+3.1,Z-2.05);g.add(fr);}
-  const globe=S(1.1,new THREE.MeshLambertMaterial({color:'#5aa7d9'}),-63,Y0+2,Z,g,16,12);const gr=new THREE.Mesh(new THREE.TorusGeometry(1.35,.05,6,40),glow('#bff2ff'));gr.position.copy(globe.position);gr.rotation.x=1.2;g.add(gr);
-  const cls=G(-59.5,Y0+2,Z,0,g);const cb=B(1.4,1.4,1.4,new THREE.MeshLambertMaterial({color:'#3b4f9a'}),0,-.7,0,cls);const cr=new THREE.Mesh(new THREE.TorusGeometry(1.2,.07,6,32),glow('#5fe0f5'));cls.add(cr);
-  const LC=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#b197fc'],LN=['L1 위기 촉발','L2 해상 인프라','L3 물자 흐름','L4 한국 산업','L5 한국 영향','L6 정책 대응'],CNT=[4,7,5,8,4,4];
-  const LX=i=>-56+i*2.7,nodes=[];
-  CNT.forEach((n,i)=>{const col=[];for(let k=0;k<n;k++){const y=Y0+.6+k*(5.2/(n-1||1)),z=Z+Math.sin(k*1.7+i)*.9;const m=S(.26,glow(LC[i]),LX(i),y,z,g,10,8);col.push(m);}nodes.push(col);
-    const lb=panel(txtTx(LN[i],LC[i],'#1f2d4d'),2.3,.62,LX(i),Y0+6.9,Z,g,0,0);lb.children[0].visible=false;});
-  const ePos=[];for(let i=0;i<5;i++)for(const a of nodes[i])for(const b of nodes[i+1])if(Math.random()<.32)ePos.push(a.position.x,a.position.y,a.position.z,b.position.x,b.position.y,b.position.z);
-  const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(ePos,3));g.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:'#8fb4e8',transparent:true,opacity:.35})));
-  // 실제 지식그래프 경로(seed_kg_v4): 호르무즈 통항료·재개방 조건 → 호르무즈 해협 → 원유 → 에너지 → 에너지 안보, 비축유 방출 —완화→ 원유
-  const PATH=[[0,1,'호르무즈 통항료·재개방 조건'],[1,3,'호르무즈 해협'],[2,2,'원유'],[3,4,'에너지'],[4,1,'에너지 안보']];
-  const pp=PATH.map(([l,k])=>nodes[l][k].position);PATH.forEach(([l,k,nm])=>{const m=nodes[l][k];m.scale.setScalar(1.9);const lb=panel(txtTx(nm,'#ffffff','#1f2d4d'),Math.min(3.2,.9+nm.length*.17),.5,m.position.x,m.position.y+.6,m.position.z+.05,g,0,0);lb.children[0].visible=false;});
-  const pc=new THREE.CatmullRomCurve3(pp);g.add(new THREE.Mesh(new THREE.TubeGeometry(pc,60,.08,6,false),glow('#ff5a4a')));
-  const pol=nodes[5][2];pol.scale.setScalar(1.9);{const lb=panel(txtTx('비축유 방출','#ffffff','#1f2d4d'),2,.5,pol.position.x,pol.position.y+.6,pol.position.z+.05,g,0,0);lb.children[0].visible=false;}
-  const mc=new THREE.QuadraticBezierCurve3(pol.position.clone(),new THREE.Vector3((pol.position.x+pp[2].x)/2,Y0+7.4,Z),pp[2].clone());
-  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(mc.getPoints(30)),new THREE.LineDashedMaterial({color:'#43d17a',dashSize:.3,gapSize:.2}))).computeLineDistances?.();g.children[g.children.length-1].computeLineDistances();
-  const pulses=[];for(let i=0;i<4;i++)pulses.push(S(.2,glow('#ffffff'),0,0,0,g,8,6));
-  // 산출물: 일일 브리핑·주간 리포트
-  const docs=[['일일 브리핑','#5fe0f5'],['주간 리포트','#ffd36b']].map(([t,cc],i)=>{const d=G(-39.5,Y0+4.4-i*2.4,Z,0,g);B(1.9,1.4,.12,'#ffffff',0,-.7,0,d);for(let k=0;k<3;k++)B(1.3,.08,.13,'#c4ccd6',0,.15-k*.3,0,d);B(1.9,.36,.14,cc,0,.52,0,d);
-    const lb=panel(txtTx(t,'#0f1c3a','#ffffff'),2.1,.5,0,-1.05,.12,d,0,0);lb.children[0].visible=false;return d;});
-  // 뉴스 카드
-  const cardM=[new THREE.MeshBasicMaterial({color:'#ffffff'}),new THREE.MeshBasicMaterial({color:'#e8eef7'})];const cards=[];
-  for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,.55,.06),cardM[i%2]);const st=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,.07),glow(['#ff5a4a','#ffd34a','#5fe0f5'][i%3]));st.position.y=.22;m.add(st);g.add(m);cards.push({m,o:i/9});}
-  const sp=new THREE.Vector3(),q=new THREE.Vector3();
+  // ── 떠 있는 지도: 위기 → 인프라 → 물자 → 한국 산업 → 영향 → 대응 (2026-W46 주간 판정 운영 사례)
+  const Z=4.6,QX0=-69,QW=28,QY0=7,QH=13,LO0=30,LO1=146,LA0=-6,LA1=46;
+  const M=(lo,la,dz=.15)=>new THREE.Vector3(QX0+(lo-LO0)/(LO1-LO0)*QW,QY0+(la-LA0)/(LA1-LA0)*QH,Z+dz);
+  const lab=(t,x,y,w,bg='#ffffff',fg='#1f2d4d',dz=.3,h=.62)=>{const W=w*1.25;const m=panel(txtTx(t,bg,fg,Math.round(160*W/h),160),W,h,x,y,Z+dz,g,0,0);m.children[0].visible=false;return m;};
+  // 바탕 지도(캔버스)
+  {const CW=2048,CH=Math.round(2048*QH/QW);const mc=document.createElement('canvas');mc.width=CW;mc.height=CH;const x=mc.getContext('2d');
+    const Q=(lo,la)=>[(lo-LO0)/(LO1-LO0)*CW,(LA1-la)/(LA1-LA0)*CH];
+    x.fillStyle='#132a52';x.fillRect(0,0,CW,CH);x.strokeStyle='rgba(127,211,255,.08)';x.lineWidth=2;for(let lo=40;lo<LO1;lo+=10){const [a]=Q(lo,0);x.beginPath();x.moveTo(a,0);x.lineTo(a,CH);x.stroke();}for(let la=0;la<LA1;la+=10){const [,b]=Q(0,la);x.beginPath();x.moveTo(0,b);x.lineTo(CW,b);x.stroke();}
+    const LANDS=[
+      [[28,31.2],[32.3,31.3],[32.6,30],[34,27.5],[35.6,24],[37.2,21],[38.6,18],[40,15.6],[43,12.6],[44.5,10.4],[51.2,11.8],[50.8,9.5],[48,5],[44,1],[41,-2],[39.6,-6],[28,-6]],
+      [[28,46],[28,41],[30,40.2],[26.5,38],[28,36.7],[36,36.2],[35.9,34.5],[34.9,32.5],[34.2,31.3],[34.5,29.5],[34.9,28],[36.5,25.5],[39,21.5],[41,18],[42.6,15.5],[43.3,12.7],[45,12.9],[48.5,14],[52,15.8],[55,17],[57.5,18.8],[58.6,20.5],[59.8,22.3],[58.6,23.6],[56.8,24.4],[56.4,25.3],[56.3,26.3],[55.8,25.6],[54.6,24.3],[52,24],[51.6,25.2],[51.1,26.1],[50.3,26.3],[49.6,27.1],[48.5,28.4],[48,29.9],[48.6,30.1],[50.2,29.9],[50.8,28.8],[51.5,27.9],[53.5,26.9],[55,26.6],[56.2,27.1],[57.3,25.8],[59.5,25.4],[61.6,25.2],[64.5,25.2],[66.7,25.4],[67.5,24],[68.6,23.3],[70,22.5],[69.2,22.3],[72.6,21.5],[72.8,19],[73.4,16.5],[74.4,14],[75,12],[76.3,9.6],[77.2,8.1],[78.2,8.9],[79.2,10.3],[79.9,12.1],[80.3,15.8],[81.4,16.4],[82.3,17],[84.9,19.3],[86.6,20.4],[87,21.6],[88.6,21.6],[90.3,22],[91.8,22.4],[92.3,20.7],[93.9,19],[94.4,16.4],[95.4,15.8],[97.5,16.5],[97.8,14.8],[98.5,13.1],[98.6,10],[98.3,8.2],[99.2,7.8],[100.3,6.4],[100.4,4.8],[101,3],[101.9,2.4],[103.4,1.3],[104.3,1.5],[103.4,3.8],[103.3,5.8],[102.2,6.2],[100.6,7.2],[99.9,9.3],[99.2,10.4],[100,13.4],[100.9,13.5],[101.8,12.6],[102.9,11.7],[103.6,10.5],[104.8,10.2],[105.1,8.6],[106.6,9.4],[106.8,10.4],[108.6,11.2],[109.3,12.4],[109.2,13.6],[108.7,15.5],[107.2,16.8],[106.5,18],[105.7,19],[106.7,20.4],[107.8,21.5],[109.8,21.5],[110.5,20.4],[111,21.4],[113.5,22.3],[115.5,22.8],[117,23.5],[118.6,24.6],[119.6,25.9],[120.4,27.2],[121.7,28.8],[121.9,30.8],[121,32.2],[120.5,33.5],[119.2,35],[120.3,36.1],[122.5,37],[121.4,37.6],[119.8,37.2],[118.9,38],[117.7,39],[118.7,39.3],[121,40.8],[121.6,39.2],[122.3,40.4],[124.4,40],[125.1,39.4],[124.8,38.1],[126.1,37.7],[126.5,36.8],[126.5,35.4],[126.3,34.6],[127.6,34.6],[128.6,34.9],[129.3,35.3],[129.5,36.2],[129.4,37.4],[128.4,38.6],[127.5,39.8],[129.6,40.8],[129.7,41.6],[130.7,42.4],[131.9,43.3],[133.2,42.8],[135.5,43.9],[137.8,45.8],[138,46]],
+      [[129.6,33.3],[130.9,31.2],[131.4,31.4],[132,33],[133.1,33.4],[134.7,33.8],[135.8,33.5],[136.9,34.3],[138.8,34.6],[139.8,35],[140.9,36.9],[141,38.3],[141.5,40.6],[141.3,41.4],[140,40.7],[139.9,39],[139,37.9],[137.3,36.8],[136.7,37.3],[135.4,35.7],[133.3,35.5],[132,35],[130.9,34],[129.6,33.3]],
+      [[140,41.6],[141.2,41.8],[143.3,42],[145.5,43.3],[144.4,44],[142,45.4],[141.6,45],[140,43.2]],
+      [[120.1,23],[120.7,22],[121.5,23],[121.9,25],[121,25.3],[120.1,23.6]],[[79.8,6.1],[81.7,6.5],[81.8,7.8],[80.2,9.8],[79.9,8.2]],
+      [[95.3,5.6],[97.5,5.2],[98.7,3.6],[100.4,2.2],[101.5,1.6],[103.7,-1],[104.6,-2.3],[106,-3.1],[105.8,-5.8],[104.6,-5.9],[103.5,-4.9],[102.3,-4],[101,-2.5],[100.4,-1.1],[99.1,1],[98.1,2.2],[96.1,4.2]],
+      [[109.6,1.8],[110.3,1.7],[111.8,2.8],[113.1,3.4],[114.6,4.9],[116.1,6.1],[117.2,7],[117.7,5.9],[119.2,5.2],[118.3,4.4],[117.7,3.2],[118.1,1.6],[117.5,0],[116.6,-1.5],[116.4,-3.4],[114.6,-3.8],[111.7,-3],[110.2,-2.9],[109.6,-1.1],[109,0.4]],
+      [[105.3,-6.8],[106.4,-6],[108.6,-6.8],[110.9,-6.4],[112.6,-6.9],[114.5,-7.8],[114.4,-8.7],[111,-8.2],[108,-7.8],[106.4,-7.3]],
+      [[119.4,-5.4],[120.4,-5.5],[120.6,-1],[123.2,-.9],[121.2,1.2],[124.9,1.4],[122.4,.5],[121.7,-1.8],[123,-3.4],[121.3,-4.7],[120.6,-3],[119.5,-3.5]],
+      [[120.6,18.5],[122.3,18.5],[122.2,16.6],[121.6,15.6],[121.9,14],[124,13.8],[123.9,12.5],[125.5,11.2],[125.4,9.8],[126.3,8.5],[126.4,6.3],[125.4,5.6],[124,7.2],[122,7],[122.1,8.3],[123.7,9.6],[122.5,10.7],[122,12],[121,13.8],[120.6,14.5],[120.4,16.6]],
+      [[130,-1],[134,-1.5],[138,-1.6],[141,-2.6],[145,-4.5],[146,-6],[130,-6]]];
+    x.fillStyle='#2f4a7e';x.strokeStyle='#4e6fa8';x.lineWidth=3;for(const p of LANDS){x.beginPath();p.forEach(([lo,la],i)=>{const [a,b]=Q(lo,la);i?x.lineTo(a,b):x.moveTo(a,b);});x.closePath();x.fill();x.stroke();}
+    x.font='bold 30px "Noto Sans KR",sans-serif';x.fillStyle='rgba(180,205,240,.45)';for(const [n,lo,la] of[['인도양',72,2],['아라비아해',62,14],['남중국해',113,13],['홍해',38.5,19],['태평양',138,22]]){const [a,b]=Q(lo,la);x.fillText(n,a-40,b);}
+    x.fillStyle='rgba(220,232,250,.55)';for(const [n,lo,la] of[['이란',55,32],['사우디',44,24],['인도',77,20],['중국',105,32],['일본',136.5,37.5]]){const [a,b]=Q(lo,la);x.fillText(n,a-30,b);}
+    const mt=new THREE.CanvasTexture(mc);mt.colorSpace=THREE.SRGBColorSpace;mt.anisotropy=4;
+    const mp=new THREE.Mesh(new THREE.PlaneGeometry(QW,QH),new THREE.MeshBasicMaterial({map:mt,transparent:true,opacity:.95,depthWrite:false}));mp.position.set(QX0+QW/2,QY0+QH/2,Z-.02);g.add(mp);
+    const fr=new THREE.Mesh(new THREE.PlaneGeometry(QW+9.6,QH+.4),new THREE.MeshBasicMaterial({color:'#5fe0f5',transparent:true,opacity:.45,depthWrite:false}));fr.position.set(QX0+(QW+9.4)/2-.1,QY0+QH/2,Z-.06);g.add(fr);
+    const cb=new THREE.Mesh(new THREE.PlaneGeometry(9.2,QH),new THREE.MeshBasicMaterial({color:'#0f1c3a',transparent:true,opacity:.9,depthWrite:false}));cb.position.set(QX0+QW+4.6,QY0+QH/2,Z-.02);g.add(cb);}
+  const KR=M(128.4,35.6,.2),CX=QX0+QW+4.6;
+  const tube=(pts,col,r=.07,closed=false)=>{const cv=new THREE.CatmullRomCurve3(pts,closed,'catmullrom',.2);const m=new THREE.Mesh(new THREE.TubeGeometry(cv,Math.max(20,pts.length*10),r,6,false),glow(col));g.add(m);return {cv,m};};
+  const dash=(pts,col)=>{const cv=new THREE.CatmullRomCurve3(pts,false,'catmullrom',.2);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(80)),new THREE.LineDashedMaterial({color:col,dashSize:.22,gapSize:.15}));l.computeLineDistances();g.add(l);return {cv,m:l};};
+  const ring=(p,col,r=.32)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.06,6,24),glow(col));m.position.copy(p);g.add(m);const d=S(r*.45,glow(col),p.x,p.y,p.z,g,10,8);return {m,d};};
+  const STEPS=[[],[],[],[],[],[]];const add=(k,...o)=>STEPS[k].push(...o.flat());
+  const badge=(k,t,x,y,w)=>lab(t,x,y,w,LC[k],'#0f1c3a',.34);
+  const LC=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#b197fc'];
+  // ① 위기 촉발: 호르무즈 해협 선박 피격
+  const HZ=M(56.4,26.5,.25);const hzR=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.4,.06,6,28),new THREE.MeshBasicMaterial({color:'#ff5a4a',transparent:true}));m.position.copy(HZ);g.add(m);return m;});
+  const hzD=S(.2,glow('#ff5a4a'),HZ.x,HZ.y,HZ.z,g,10,8);
+  add(0,badge(0,'① 위기 촉발',HZ.x+.9,HZ.y+2.4,2.2),lab('유조선·LNG선 피격 · 주간 통과 27척(전주 31척)',HZ.x+2.6,HZ.y+1.6,6.4,'#ff5a4a','#ffffff'),hzR,hzD);
+  // ② 해상 인프라: 위험 표시(붉은색 차질 · 주황 위험 보도 · 녹색 이상 보도 없음)
+  const pipe=tube([M(49.7,25.9),M(45,24.9),M(41,24.4),M(38.1,24.1)],'#ff9a3c',.08);
+  const YB=M(38.1,24.1,.2),BM=M(43.4,12.6,.2);const yb=ring(YB,'#ff9a3c',.24),bm=ring(BM,'#ff9a3c'),ml=ring(M(101,2.9,.2),'#43d17a'),tw=ring(M(119.8,24,.2),'#43d17a',.24),ks=ring(M(129,34.3,.2),'#43d17a',.22);
+  add(1,badge(1,'② 해상 인프라',M(40.5,3.2).x,M(40.5,3.2).y,2.3),pipe.m,yb.m,yb.d,bm.m,bm.d,ml.m,ml.d,tw.m,tw.d,ks.m,ks.d,
+    lab('사우디 동서 파이프라인·얀부 · 후티 공격',M(43.5,29.6).x,M(43.5,29.6).y,5.6,'#ff9a3c','#0f1c3a'),
+    lab('바브엘만데브 · 후티 장악 강화',M(41,8.6).x,M(41,8.6).y,4.4,'#ff9a3c','#0f1c3a'),
+    lab('말라카 · 통과 +16.3%',M(101,2.9).x+.1,M(101,2.9).y-.75,3.2,'#43d17a','#0f1c3a'),
+    lab('대만해협',M(119.8,24).x-1.3,M(119.8,24).y,1.6,'#43d17a','#0f1c3a'),lab('한국해협',M(129,34.3).x+1.15,M(129,34.3).y-.55,1.6,'#43d17a','#0f1c3a'));
+  // ③ 물자 흐름: 중동 → 한국 해상 수송로(원유·LNG·나프타·요소)
+  const RT=[M(52.5,26.8),M(56.4,26.5),M(58.6,24.3),M(61.5,20),M(68,13),M(77,5.8),M(81,5.4),M(88,5.8),M(95,6.2),M(98.5,4.5),M(101,2.9),M(104.2,1.4),M(107,4),M(110.5,9),M(114.5,15),M(118.5,19.5),M(121.8,21.4),M(124,26),M(126.5,30.5),M(128.4,34.2),M(128.4,35.2)];
+  const rtA=tube(RT.slice(0,3),'#ff5a4a',.09),rtB=tube(RT.slice(2),'#ffd43b',.07);
+  const byp=dash([M(38.1,24.1),M(38.6,21),M(40.4,17.5),M(42.2,14.4),M(43.4,12.6),M(46,12.2),M(51,12.4),M(57,13.2),M(63,13.5),M(68,13)],'#ff9a3c');
+  const COM=[['#5c3b1e','원유'],['#7fd3ff','LNG'],['#c9a7ff','나프타'],['#ffffff','요소']];
+  const ships=[];for(let i=0;i<12;i++){const c=COM[i%4][0];const s=B(.42,.16,.2,glow(c),0,0,0,g);ships.push({s,o:i/12});}
+  const rtFull=new THREE.CatmullRomCurve3(RT,false,'catmullrom',.2),bypC=byp.cv;const bShip=B(.36,.14,.18,glow('#ffd36b'),0,0,0,g);
+  add(2,badge(2,'③ 물자 흐름',M(88,1.2).x,M(88,1.2).y,2.2),rtA.m,rtB.m,byp.m,ships.map(o=>o.s),bShip,lab('원유 · LNG · 나프타 · 요소',M(88,1.2).x,M(88,1.2).y-.8,3.8,'#ffd43b','#0f1c3a'),lab('우회로 · 얀부 → 홍해',M(61,6.2).x,M(61,6.2).y,3.2,'#ff9a3c','#0f1c3a'));
+  // ④ 한국 산업 → ⑤ 한국 영향 (오른쪽 칸)
+  const IND=[['정유·에너지','원가 상승 · 수급 불안','2~4주'],['석유화학','원료비 상승 · 수익성 악화','1~4주'],['가스·전력','조달비 · 발전비 상승','2~4주'],['농업','요소 단가 상승 · 요소수 불안','1~4주']];
+  const ROW=i=>QY0+QH-3.1-i*1.25;
+  const kD=S(.24,glow('#ffffff'),KR.x,KR.y,KR.z,g,10,8);const kL=lab('한국',KR.x-.75,KR.y+.15,1,'#ffffff','#0f1c3a');
+  const kLine=tube([KR,new THREE.Vector3(KR.x+1.2,KR.y+.6,Z+.2),new THREE.Vector3(CX-3.3,ROW(1.5),Z+.2)],'#69db7c',.05);
+  add(3,badge(3,'④ 한국 산업',CX-2.3,ROW(0)+1.05,2.2),kLine.m);
+  add(4,badge(4,'⑤ 한국 영향',CX+1.95,ROW(0)+1.05,2.2));
+  const impArr=[];IND.forEach(([a,b,c],i)=>{add(3,lab(a,CX-2.75,ROW(i),1.75,'#69db7c','#0f1c3a'));const ar=tube([new THREE.Vector3(CX-1.55,ROW(i),Z+.2),new THREE.Vector3(CX-1.05,ROW(i),Z+.2)],'#4dabf7',.05);
+    add(4,ar.m,lab(b,CX+1.3,ROW(i)+.18,3,'#4dabf7','#0f1c3a',.3,.5),lab(c,CX+1.3,ROW(i)-.35,1,'#24365f','#cfe3ff',.3,.4));impArr.push(ar);});
+  add(4,lab('연쇄 · 에너지 → 소재 → 제조',CX,ROW(4)+.4,4.6,'#24365f','#cfe3ff',.3,.5));
+  // ⑥ 정책 대응: 시행(석유 최고가격제)과 권고(비축유 방출 준비 · 대체 공급원)
+  const US=dash([M(146,30),M(140,31.5),M(134,33),M(130,34.6)],'#b197fc'),IQ=dash([M(44,35.5),M(40,35.2),M(36,35.2)],'#b197fc');
+  const res=new THREE.Mesh(new THREE.TorusGeometry(.5,.07,6,28),glow('#b197fc'));res.position.copy(KR);g.add(res);
+  add(5,badge(5,'⑥ 정책 대응',CX-2.3,ROW(4)-.55,2.2),US.m,IQ.m,res,lab('대체 · 미국산 원유·LNG',M(136.5,27.6).x,M(136.5,27.6).y,3.3,'#b197fc','#0f1c3a'),lab('이라크 · 시리아 경유',M(39,41.2).x,M(39,41.2).y,2.8,'#b197fc','#0f1c3a'),
+    lab('시행 · 석유 최고가격제 유지(9개월째)',CX,ROW(4)-1.4,5.2,'#b197fc','#0f1c3a',.3,.5),lab('권고 · 비축유 방출 준비 · 대체 공급원 확보',CX,ROW(4)-2.05,5.8,'#24365f','#e6dbff',.3,.5));
+  // 주간 위기등급(항상 표시)
+  {const tg=G(CX,QY0+QH-.95,Z+.25,0,g);const T4=[['정상','#43d17a'],['관심','#ffd34a'],['경계','#ff9a3c'],['위기','#ff5a4a']];
+    lab('주간 위기등급 · 2026-W46',CX,QY0+QH-.4,4.4,'#0f1c3a','#ffffff',.3,.5);
+    T4.forEach(([n,c],i)=>{const on=i===3;const m=lab(n,CX-3.15+i*2.1,QY0+QH-1.25,1.45,on?c:'#24365f',on?'#0f1c3a':c,.3,.56);if(on)SCM.tierM=m;});}
+  // 체계 표시(작게): KMI 공급망 AI 모니터링
+  lab('KMI 공급망 AI 모니터링 · 뉴스 수집 → AI 분류 → 지식그래프 → 주간 판정',M(31,-3.9).x+4.8,M(31,-3.9).y,8.6,'#0f1c3a','#5fe0f5',.3,.5);
+  const ALL=STEPS.flat();const DUR=2.8,HOLD=8,CYC=DUR*6+HOLD;const vq=new THREE.Vector3();
   ups.push(t=>{g.visible=SCM.on;SCMSCR.m.material.map=SCM.on?sTx:mapTx;if(!SCM.on)return;
     if(Math.floor(t*10)!==SCM._f){SCM._f=Math.floor(t*10);drawS(t);}
-    globe.rotation.y=t*.4;gr.rotation.z=t*.6;cr.rotation.y=t*1.5;cr.rotation.x=Math.sin(t)*.4;
-    for(const cd of cards){const k=(t*.22+cd.o)%1;if(k<.5){const u=k/.5;sp.set(-63+u*3.5,Y0+2+Math.sin(u*PI)*1.6,Z+Math.sin(cd.o*20)*1.2);}else{const u=(k-.5)/.5;sp.set(-59.5+u*(LX(0)+59.5),Y0+2+u*(nodes[0][1].position.y-Y0-2),Z+Math.sin(cd.o*20)*1.2*(1-u));}
-      cd.m.position.copy(sp);cd.m.rotation.y=Math.sin(t+cd.o*9)*.3;cd.m.scale.setScalar(k>.92?Math.max(.01,(1-k)/.08):1);}
-    pulses.forEach((m,i)=>pc.getPointAt((t*.18+i/4)%1,m.position));
-    docs.forEach((d,i)=>{d.position.y=Y0+4.4-i*2.4+Math.sin(t*1.2+i)*.15;d.rotation.y=Math.sin(t*.7+i)*.2;});});
-  // 설명 상자
-  const box=document.createElement('div');box.id='callouts3';box.innerHTML='<svg></svg>';document.body.appendChild(box);const svg=box.querySelector('svg');
-  const CO=[
-    {a:()=>globe.position.clone(),dx:-90,dy:-200,t:'뉴스 수집',y:'매일',s:'GDELT(해외)·네이버(국내) 기사 수집 · 지식그래프 요소 이름이 곧 검색어'},
-    {a:()=>cls.position.clone(),dx:-60,dy:110,t:'AI 기사 분류',y:'매일',s:'공급망 관련성 → 8개 분야 → 지식그래프 요소 매칭 → 위기 묶음 배정'},
-    {a:()=>nodes[2][4].position.clone(),dx:-40,dy:-230,t:'온톨로지 지식그래프',y:'v9',s:'6계층 · 노드 179개 · 관계 292개 · 빨간 선은 실제 전파 경로(호르무즈 해협 → 원유 → 에너지 → 에너지 안보)'},
-    {a:()=>new THREE.Vector3(-49.7,LT+2.6,1.9),dx:60,dy:110,t:'주간 위기등급',y:'매주',s:'위기 묶음별 기사 등급 분포로 정상·관심·경계·위기 4단계 판정'},
-    {a:()=>docs[0].position.clone(),dx:40,dy:-150,t:'일일 브리핑 · 주간 리포트',y:'',s:'매일 새벽 브리핑 · 매주 월요일 시나리오·산업별 전파·정책 시사점'}];
-  const els=CO.map(cc=>{const d=document.createElement('div');d.className='co';d.innerHTML=`<b>${cc.t}${cc.y?`<span class="yr">${cc.y}</span>`:''}</b>${cc.s}`;box.appendChild(d);return d;});
-  const lg=document.createElement('div');lg.className='legend';lg.innerHTML=LN.map((n,i)=>`<i style="background:${LC[i]}"></i>${n}`).join('<br>')+'<div style="margin-top:.3em"><i style="background:#ff5a4a"></i>전파 경로 <i style="background:#43d17a;margin-left:.5em"></i>정책 완화</div><small>근거: KMI 「생성형 AI 기반 글로벌 해상 공급망 모니터링 체계 개발 연구」(2026), 온톨로지 v9 · 화면 등급은 2026-W46 운영 사례</small>';box.appendChild(lg);
-  const pv=new THREE.Vector3();
-  window.placeCallouts3=()=>{const show=SCM.on&&(REC||performance.now()-SCM.t0>1400);box.style.opacity=show?1:0;if(!SCM.on)return;const w=innerWidth,h=innerHeight,sc=Math.min(1.6,Math.max(.75,w/1400));let html='';
-    CO.forEach((cc,i)=>{pv.copy(cc.a()).project(cam);const x=(pv.x*.5+.5)*w,y=(-pv.y*.5+.5)*h,el=els[i];
-      let cx=x+cc.dx*sc,cy=y+cc.dy*sc;cx=Math.min(Math.max(cx,8),w-el.offsetWidth-8);cy=Math.min(Math.max(cy,8),h-el.offsetHeight-8);
-      el.style.transform=`translate(${cx}px,${cy}px)`;const ex=Math.min(Math.max(x,cx),cx+el.offsetWidth),ey=Math.min(Math.max(y,cy),cy+el.offsetHeight);
-      html+=`<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#1f2d4d" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#e2484d" stroke-width="2.5"/>`;});
-    svg.innerHTML=html;};}
+    const c=REC?(t-(SCM.recT0??(SCM.recT0=t)))%CYC:((performance.now()-SCM.t0)/1000)%CYC,k=Math.min(5,Math.floor(c/DUR));
+    STEPS.forEach((arr,i)=>arr.forEach(o=>o.visible=i<=k));
+    hzR.forEach((m,i)=>{const u=(t*.7+i/3)%1;m.scale.setScalar(.6+u*2.2);m.material.opacity=1-u;});
+    if(SCM.tierM)SCM.tierM.scale.setScalar(1+.06*Math.sin(t*5));
+    ships.forEach(o=>{const u=(t*.035+o.o)%1;rtFull.getPointAt(u,o.s.position);rtFull.getTangentAt(u,vq);o.s.rotation.z=Math.atan2(vq.y,vq.x);o.s.visible=k>=2&&!(u<.06&&o.o%0.25>.08);});
+    {const u=(t*.05)%1;bypC.getPointAt(u,bShip.position);bypC.getTangentAt(u,vq);bShip.rotation.z=Math.atan2(vq.y,vq.x);}
+    res.scale.setScalar(1+.25*Math.sin(t*3));});
+  // 범례(색의 기준과 근거)
+  const box=document.createElement('div');box.id='callouts3';document.body.appendChild(box);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#ff5a4a"></i>공급 차질이 보도된 곳</div><div><i style="background:#ff9a3c"></i>위험 요인이 보도된 곳</div><div><i style="background:#43d17a"></i>이상 보도 없음</div><div><i style="background:#b197fc"></i>정책 대응 · 대체 공급원</div><small>장소별 색은 주간 리포트 내용에 따른 표시이며, 위기등급은 주 단위로 하나만 판정 · 근거: KMI 공급망 AI 모니터링 주간 리포트 2026-W46(2026.11.16), 선박 통과 수는 11.8. 기준 · 온톨로지 v9</small>';box.appendChild(lg);
+  window.placeCallouts3=()=>{const show=SCM.on&&(REC||performance.now()-SCM.t0>1400);box.style.opacity=show?1:0;};}
 
 // ================= 해양데이터스페이스 → 해양·항만 AX 실증센터 상세 보기 =================
 const DAT={on:false,t0:0};
@@ -1201,8 +1239,8 @@ const TAGS=[
 const tagBox=document.getElementById('tags'),tv=new THREE.Vector3();
 const tagEls=TAGS.map(([txt,c,anchor,focus,zoom])=>{const b=document.createElement('button');b.type='button';b.className='tag '+c;b.textContent=txt;tagBox.appendChild(b);
   b.onclick=()=>{const uw=txt==='기후적응형 스마트양식',pt=txt==='피지컬 AI 첨단항만 구현',ac=txt==='AI 기반 북극항로 안전운항 체계 구축',sc=txt==='해상 공급망 조기경보',dt=txt==='해양수산 데이터·실증 기반';UW.t=uw?1:0;PORT.on=pt;ARC.on=ac;SCM.on=sc;DAT.on=dt;PORT.t0=ARC.t0=SCM.t0=DAT.t0=performance.now();tagBox.style.display=(pt||ac||sc||dt)?'none':'';
-    const tg=new THREE.Vector3(uw?-28.5:pt?-31:ac?-40:sc?-51:dt?-48:focus[0],uw?-2:pt?1:ac?2:sc?9:dt?12.2:0,uw?-12:pt?19:ac?-38.5:sc?4:dt?-19:focus[1]);
-    if(uw||pt||ac||sc||dt){const R=cam.position.distanceTo(ctl.target),az=uw?.8:pt?-.62:sc?.25:dt?.12:.3,pol=uw?1.02:pt?.92:sc?1.1:dt?1.1:.8;tween={t:0,p0:ctl.target.clone(),p1:tg,z0:cam.zoom,z1:uw?3.3:pt?2.5:sc?2.6:dt?3.1:2.2,resetOff:true,o0:cam.position.clone().sub(ctl.target),off:new THREE.Vector3(R*Math.sin(pol)*Math.sin(az),R*Math.cos(pol),R*Math.sin(pol)*Math.cos(az))};}
+    const tg=new THREE.Vector3(uw?-28.5:pt?-31:ac?-40:sc?-50.3:dt?-48:focus[0],uw?-2:pt?1:ac?2:sc?12.7:dt?12.2:0,uw?-12:pt?19:ac?-38.5:sc?4.6:dt?-19:focus[1]);
+    if(uw||pt||ac||sc||dt){const R=cam.position.distanceTo(ctl.target),az=uw?.8:pt?-.62:sc?.06:dt?.12:.3,pol=uw?1.02:pt?.92:sc?1.25:dt?1.1:.8;tween={t:0,p0:ctl.target.clone(),p1:tg,z0:cam.zoom,z1:uw?3.3:pt?2.5:sc?3.1:dt?3.1:2.2,resetOff:true,o0:cam.position.clone().sub(ctl.target),off:new THREE.Vector3(R*Math.sin(pol)*Math.sin(az),R*Math.cos(pol),R*Math.sin(pol)*Math.cos(az))};}
     else fly(tg,zoom);};return b;});
 function placeTags(){const w=innerWidth,h=innerHeight;TAGS.forEach((d,i)=>{const a=typeof d[2]==='function'?d[2]():tv.set(...d[2]);tv.copy(a).project(cam);
   const el=tagEls[i],x=(tv.x*.5+.5)*w,y=(-tv.y*.5+.5)*h;
