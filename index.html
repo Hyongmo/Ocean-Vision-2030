@@ -39,20 +39,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 .foot button{font:700 14px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;cursor:pointer}
 .foot button.alt{background:#fff;color:var(--navy)}
 .foot button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-.src{position:fixed;left:clamp(10px,1.6vw,30px);bottom:clamp(10px,1.6vw,26px);font-size:12px;color:#3d4f72;background:rgba(255,255,255,.8);padding:6px 12px;border-radius:8px;max-width:46vw}
+.bl{position:fixed;left:clamp(10px,1.6vw,30px);bottom:clamp(10px,1.6vw,26px);display:flex;align-items:center;max-width:62vw;min-height:44px;box-sizing:border-box;background:rgba(255,255,255,.85);border-radius:999px;padding:0 16px 0 14px;font-size:13px;color:#3d4f72}
+.org{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;padding-right:10px;margin-right:10px;border-right:1px solid #b9c3d6}
+.org img{height:17px;width:auto;display:block}
+.src{}
 .load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;color:var(--navy);font-size:18px}
 .co{position:absolute;left:0;top:0;width:clamp(190px,15vw,280px);background:#fff;border-radius:10px;border-left:5px solid var(--rd);box-shadow:0 4px 14px rgba(20,40,80,.18);padding:.55em .8em .6em;font:500 clamp(11px,.78vw,15px)/1.4 "Noto Sans KR",sans-serif;color:#3d4f72}
 .co b{display:block;font-weight:800;color:#1f2d4d;font-size:1.12em;margin-bottom:.15em}
 .co .yr{display:inline-block;margin-left:.35em;font-size:.82em;font-weight:700;color:#fff;background:var(--rd);border-radius:4px;padding:0 .35em;vertical-align:1px}
-#callouts,#callouts2,#callouts3,#callouts4,#callouts5,#callouts6{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+#callouts,#callouts2,#callouts3,#callouts4,#callouts5,#callouts6,#callouts7,#callouts8,#callouts9{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
 .co.gr{border-left-color:var(--gr)}.co.gr .yr{background:var(--gr)}
 #callouts svg,#callouts2 svg,#callouts3 svg,#callouts4 svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{position:absolute;right:clamp(10px,1.6vw,30px);top:clamp(80px,9vh,120px);background:rgba(255,255,255,.92);border-radius:10px;padding:.6em .9em;font:600 clamp(11px,.8vw,15px)/1.6 "Noto Sans KR",sans-serif;color:#1f2d4d;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .legend i{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.4em;vertical-align:-1px}
 .legend small{display:block;font-weight:500;color:#5a6a88;font-size:.85em}
 #callouts4 .legend,#callouts3 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:auto;bottom:clamp(54px,5vw,80px);max-width:min(420px,40vw)}
-#callouts6 .legend,#callouts5 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:clamp(96px,12vh,140px);bottom:auto;max-width:min(420px,40vw)}
-@media(max-width:700px){.foot span,.src{display:none}.tag{font-size:12px}.co{width:160px;font-size:10px}}
+#callouts9 .legend,#callouts8 .legend,#callouts7 .legend,#callouts6 .legend,#callouts5 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:clamp(96px,12vh,140px);bottom:auto;max-width:min(420px,40vw)}
+@media(max-width:700px){.foot span{display:none}.tag{font-size:12px}.co{width:160px;font-size:10px}}
 </style>
 <div id="stage"></div>
 <div class="sky"><svg viewBox="0 0 1600 160" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
@@ -66,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 <div class="load" id="load">미래상 지도 불러오는 중…</div>
 <div class="head"><h1>2030 해양수산 미래상</h1></div>
 <div id="tags"></div>
-<div class="src">근거: 해양수산부 「해양수산 AX 전략」(2026.10), 「2026년 업무계획」, 「2027년 예산안」</div>
+<div class="bl"><div class="org"><img alt="KMI" src="data:image/png;base64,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">한국해양수산개발원</div><div class="src">AI·데이터산업혁신센터</div></div>
 <div class="foot">
   <span>라벨을 누르면 해당 장면 확대 · 드래그로 시점 회전</span>
   <button id="all" class="alt" type="button">전체 보기</button>
@@ -610,7 +613,8 @@ function cctv(par,x,y,z,pole=true){const g=G(x,y,z,0,par);if(pole)C(.07,.07,2.2,
   const cone=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#7ff0c8',transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));g.add(cone);
   const led=S(.06,glow('#ff4b4b'),.18,0,.3,cam,6,4);return {g,cam,cone,led};}
 const cams=[];
-{const pr=G(22,0,8,-.05);
+const RES={on:false,c:0,ext:[]};const RES0=scene.children.length;
+{const pr=G(22,0,8,-.05);RES.pr=pr;
   for(let x=-6.5;x<=6.5;x+=2.6)for(const z of[-3.4,3.4])C(.2,.2,1.6,'#7d8592',x,-1.2,z,pr,6);
   B(14.2,.28,7.2,'#8a8f98',0,.15,0,pr);B(14,.32,7,'#c7ccd4',0,.43,0,pr);
   for(let x=-6;x<=6;x+=1.5)B(.5,.4,.18,'#2b3550',x,.15,-3.6,pr);
@@ -633,7 +637,7 @@ const cams=[];
       cx.strokeStyle='#7fe08a';cx.lineWidth=3;cx.strokeRect(x-4,y-6,w+12,40);cx.fillStyle='#7fe08a';cx.fillRect(x-4,y-28,w+12,22);cx.fillStyle='#0f1c3a';cx.font='bold 16px "Noto Sans KR",sans-serif';cx.fillText(nm+' '+(90+Math.floor(Math.random()*9))+'%',x,y-11);}
     cx.fillStyle='#ffffff';cx.font='bold 18px "Noto Sans KR",sans-serif';cx.fillText('양륙 기록 → 자원관리 시스템 전송',14,222);aiTx.needsUpdate=true;}
   drawAI();let lastAI=0;ups.push(t=>{if(t-lastAI>.8){lastAI=t;drawAI();}});
-  const sg=G(3.4,D,-1.9,0,pr);C(.09,.09,2.6,'#555',0,0,0,sg,6);panel(aiTx,3.6,2.25,0,3.6,0,sg,0);
+  const sg=G(3.4,D,-1.9,0,pr);C(.09,.09,2.6,'#555',0,0,0,sg,6);panel(aiTx,3.6,2.25,0,3.6,0,sg,0);RES.sg=sg;RES.scanL=scanL;RES.cam0=cams.length;
   // 부두 CCTV 2대
   scene.updateMatrixWorld(true);
   cams.push({...cctv(pr,-6.4,D+2.6,-3.1),aim:[-1,D+.4,.5]});cams.push({...cctv(pr,6.2,D+2.6,2.9),aim:[-1,D+.4,.5]});
@@ -645,34 +649,29 @@ const cams=[];
   const boom=C(.04,.04,2.4,'#ffffff',.6,2.2,0,sb,5);boom.rotation.z=1;B(.9,.5,.9,'#ef7a32',1.6,.7,0,sb);
   B(1.6,.35,1.2,'#5aa7d9',1.9,.85,0,fv);
   scene.updateMatrixWorld(true);cams.push({...cctv(fv,-1.2,3.4,0,false),aim:'deck'});bob(fv,7,.05);
-  // 자동 하역: 부두 로봇 크레인이 어창 상자를 집어 컨베이어에 올림
+  // 하역: 작업자가 어창 상자를 받아 컨베이어에 올림
   scene.updateMatrixWorld(true);const W=(x,y,z)=>pr.localToWorld(new THREE.Vector3(x,y,z));
-  const rb=G(-4.2,D,-2.4,0,pr);C(.5,.6,.5,'#3a4660',0,0,0,rb,12);const tur=G(0,.5,0,0,rb);C(.38,.38,.4,'#ef7a32',0,0,0,tur,10);
-  const sh=G(0,.4,0,0,tur);B(.3,2.1,.3,'#ef7a32',0,0,0,sh);const el=G(0,2.1,0,0,sh);S(.24,'#3a4660',0,0,0,el,8,6);const fa=G(0,0,0,0,el);B(.26,2,.26,'#ef7a32',0,0,0,fa);
-  const grip=G(0,2,0,0,fa);B(.7,.12,.7,'#3a4660',0,0,0,grip);
-  const carry=put(new THREE.BoxGeometry(.66,.38,.66),'#5aa7d9',0,0,0);
-  const HOLD=new THREE.Vector3(18.1,1.25,2.4),DROP=W(-5.2,D+.55,.5);const base=new THREE.Vector3(),lp=new THREE.Vector3(),tgt=new THREE.Vector3();
+  const wk=person(-3.6,-3.1,'#ef7a32',0,pr,{y:D,helmet:'#ffffff'});const carry=B(.6,.36,.6,'#5aa7d9',0,0,0,pr);
+  const PA2=new THREE.Vector3(-3.6,0,-3.1),PB2=new THREE.Vector3(-5,0,-.35);
   const belt=[];for(let i=0;i<6;i++){const m=put(new THREE.BoxGeometry(.66,.38,.66),i%2?'#5aa7d9':'#ffffff',0,0,0,pr);m.visible=false;belt.push({m,x:0,on:false});}
   let lastDrop=-1;
-  ups.push((t,dt)=>{const P=4,k=(t%P)/P;
-    if(k<.15)tgt.copy(HOLD);else if(k<.6){const u=(k-.15)/.45,e=u*u*(3-2*u);tgt.lerpVectors(HOLD,DROP,e);tgt.y+=Math.sin(u*PI)*2.2;}else{const u=(k-.6)/.4;tgt.lerpVectors(DROP,HOLD,u*u*(3-2*u));tgt.y+=Math.sin(u*PI)*2.4;}
-    carry.visible=k>=.12&&k<.6;if(carry.visible)carry.position.copy(tgt).add(new THREE.Vector3(0,-.32,0));
-    // 2관절 역기구학으로 팔 끝을 목표점에 맞춤
-    tur.getWorldPosition(base);base.y+=.4;const dx=tgt.x-base.x,dz=tgt.z-base.z,dy=tgt.y+.05-base.y;
-    tur.rotation.y=Math.atan2(-dz,dx)-pr.rotation.y-Math.PI/2+Math.PI/2;
-    const r=Math.hypot(dx,dz),d=Math.min(3.9,Math.hypot(r,dy)),L1=2.1,L2=2;
-    const a2=Math.acos(Math.max(-1,Math.min(1,(L1*L1+L2*L2-d*d)/(2*L1*L2)))),a1=Math.atan2(dy,r)+Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
-    sh.rotation.z=-(PI/2-a1);fa.rotation.z=-(PI-a2);grip.rotation.z=-(sh.rotation.z+fa.rotation.z);
+  ups.push((t,dt)=>{const P=4,k=(t%P)/P;let u,dir;
+    if(k<.15){u=0;dir=1;}else if(k<.55){u=(k-.15)/.4;dir=1;}else if(k<.62){u=1;dir=1;}else{u=1-(k-.62)/.38;dir=-1;}
+    const e=u*u*(3-2*u);wk.position.set(PA2.x+(PB2.x-PA2.x)*e,D,PA2.z+(PB2.z-PA2.z)*e);
+    const ang=Math.atan2(-(PB2.z-PA2.z)*dir,(PB2.x-PA2.x)*dir);wk.rotation.y=ang+PI/2;
+    carry.visible=k>=.06&&k<.58;carry.position.set(wk.position.x,D+1.05+Math.abs(Math.sin(t*9))*.05,wk.position.z);
     // 컨베이어 위 상자
-    const cyc=Math.floor(t/P);if(k>=.6&&lastDrop!==cyc){lastDrop=cyc;const b=belt.find(q=>!q.on);if(b){b.on=true;b.x=-5.2;b.m.visible=true;}}
-    for(const b of belt){if(!b.on)continue;b.x+=dt*.75;b.m.position.set(b.x,D+.55,.5);if(b.x>3.2){b.on=false;b.m.visible=false;}}});
+    const cyc=Math.floor(t/P);if(k>=.58&&lastDrop!==cyc){lastDrop=cyc;const bb=belt.find(q=>!q.on);if(bb){bb.on=true;bb.x=-5.2;bb.m.visible=true;}}
+    for(const bb of belt){if(!bb.on)continue;bb.x+=dt*.75;bb.m.position.set(bb.x,D+.55,.5);if(bb.x>3.2){bb.on=false;bb.m.visible=false;}}});
   // 데이터센터로 판독 결과 전송
   const from=W(3.4,D+6.2,-1.9),to=new THREE.Vector3(-46,9,-18),mid=from.clone().lerp(to,.5);mid.y+=12;const dc=new THREE.QuadraticBezierCurve3(from,mid,to);
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(dc.getPoints(50)),new THREE.LineBasicMaterial({color:'#7fe08a',transparent:true,opacity:.55})));
-  for(let i=0;i<5;i++){const m=S(.26,glow('#c8ffb0'),0,0,0,scene,8,6);ups.push(t=>{dc.getPoint(((t*.18)+i/5)%1,m.position);});}
-  rings(from.x,from.y+.4,from.z,'#7fe08a',2,2.4);}
+  {const dcl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(dc.getPoints(50)),new THREE.LineBasicMaterial({color:'#7fe08a',transparent:true,opacity:.55}));scene.add(dcl);RES.ext.push(dcl);}
+  for(let i=0;i<5;i++){const m=S(.26,glow('#c8ffb0'),0,0,0,scene,8,6);RES.ext.push(m);ups.push(t=>{dc.getPoint(((t*.18)+i/5)%1,m.position);});}
+  const nR=scene.children.length;rings(from.x,from.y+.4,from.z,'#7fe08a',2,2.4);RES.ext.push(...scene.children.slice(nR));}
+const RES_OBJS=scene.children.slice(RES0).filter(o=>!RES.ext.includes(o));
 // ----- 조업선: 바다 가운데 멈춰 그물을 펼치고, 로봇팔이 그물을 들었다 내렸다 함 -----
-{const VP=new THREE.Vector3(2,0,3.6),TH=PI/2-.45;const fv2=G(VP.x,0,VP.z,TH);const hb=smallBoat('#2f6fb8','#ffffff',1.6);fv2.add(hb);bob(fv2,3,.04);
+const FSH={on:false,c:0,stop:0,ht:0,ext:[]};const FISH0=scene.children.length;
+{const VP=new THREE.Vector3(2,0,3.6),TH=PI/2-.45;const fv2=G(VP.x,0,VP.z,TH);const hb=smallBoat('#2f6fb8','#ffffff',1.6);fv2.add(hb);bob(fv2,3,.04);FSH.hb=hb;FSH.VP=VP;FSH.drum=null;
   const DIR=new THREE.Vector3(-Math.cos(TH),0,Math.sin(TH));// 선미 방향(화면 앞쪽)
   C(.07,.07,3.4,'#ffffff',.5,.7,0,hb,6);C(.04,.04,2,'#ffffff',.5,2.6,0,hb,5).rotation.x=PI/2;
   // 그물 감기 드럼
@@ -712,7 +711,7 @@ const cams=[];
     floats.forEach((f,i)=>{const a=i/24*PI*2;f.position.set(NC.x+Math.cos(a)*R,wave(NC.x,NC.z,t)+.06,NC.z+Math.sin(a)*R*.92);});
     rope.position.set(NC.x,.12,NC.z);rope.scale.set(R,R*.92,1);net.position.set(NC.x,-.3,NC.z);net.scale.set(R,1.2,R*.92);
     rim.copy(NC).addScaledVector(DIR,-R);rim.y=.12;
-    const k=(t%7)/7;let h;if(k<.3)h=.15;else if(k<.55)h=.15+(k-.3)/.25*3.6;else if(k<.8)h=3.75;else h=3.75-(k-.8)/.2*3.6;
+    FSH.ht+=(dt||.033)*(1-FSH.stop);const k=(FSH.ht%7)/7;let h;if(k<.3)h=.15;else if(k<.55)h=.15+(k-.3)/.25*3.6;else if(k<.8)h=3.75;else h=3.75-(k-.8)/.2*3.6;
     const pull=Math.min(1,h/3.75)*1.3;tgt.copy(rim).addScaledVector(DIR,-pull);tgt.y=h+.25;
     // 역기구학
     tur.getWorldPosition(base);base.y+=.2;const dx=tgt.x-base.x,dz=tgt.z-base.z,dy=tgt.y-base.y;
@@ -732,15 +731,16 @@ const cams=[];
     rib.attributes.position.needsUpdate=true;
     inNet.forEach((f,i)=>{f.visible=lift>.4;const a=i*1.3+t*2;f.position.set(g0.x+Math.cos(a)*.35*bs,bot+.45*bs+Math.abs(Math.sin(t*6+i))*.18,g0.z+Math.sin(a)*.35*bs);f.rotation.z=Math.sin(t*8+i)*.6;});
     drips.forEach(q=>{const kk=(t*1.4+q.o)%1;q.d.visible=lift>.3;q.d.position.set(g0.x+q.dx*bs,bot-kk*Math.max(.3,bot),g0.z+q.dz*bs);q.d.material.opacity=.85*(1-kk);});
-    drum.rotation.z=(k<.3||k>.8)?drum.rotation.z-dt*2:drum.rotation.z+dt*2.5;
+    drum.rotation.z+=((k<.3||k>.8)?-dt*2:dt*2.5)*(1-FSH.stop);
     jf.forEach(q=>{const kk=(t*.7+q.o)%1.4;const j=kk<1?Math.sin(kk*PI):-1;q.f.visible=j>0&&K>.15&&K<.85;const rr=R*.55;q.f.position.set(NC.x+Math.cos(q.a)*rr,j*(.8+1.2*K),NC.z+Math.sin(q.a)*rr*.9);q.f.rotation.z=(.5-Math.min(kk,1))*1.5;});
     catchBox.scale.y=.3+2.2*Math.min(1,Math.max(0,(K-.3)/.6));catchBox.position.y=1.15+catchBox.scale.y*.15;});
   rings(NC.x,.15,NC.z,'#7fe3ff',3,2.6);
   scene.updateMatrixWorld(true);cams.push({...cctv(hb,.5,3.6,0,false),aim:'hold2'});cams[cams.length-1].hold=[-1.2,.9,-.4];
   // 선상 어획 기록 → 부두 판독 화면 전송
   const from=new THREE.Vector3(VP.x,5.2,VP.z),to=new THREE.Vector3(25.4,5.8,6.3),mid=from.clone().lerp(to,.5);mid.y+=5;const lk=new THREE.QuadraticBezierCurve3(from,mid,to);
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(lk.getPoints(30)),new THREE.LineBasicMaterial({color:'#7fe3ff',transparent:true,opacity:.55})));
-  for(let i=0;i<4;i++){const m=S(.22,glow('#c8f6ff'),0,0,0,scene,8,6);ups.push(t=>{lk.getPoint(((t*.3)+i/4)%1,m.position);});}}
+  {const lkL=new THREE.Line(new THREE.BufferGeometry().setFromPoints(lk.getPoints(30)),new THREE.LineBasicMaterial({color:'#7fe3ff',transparent:true,opacity:.55}));scene.add(lkL);FSH.ext.push(lkL);}
+  for(let i=0;i<4;i++){const m=S(.22,glow('#c8f6ff'),0,0,0,scene,8,6);FSH.ext.push(m);ups.push(t=>{lk.getPoint(((t*.3)+i/4)%1,m.position);});}}
+const FISH_OBJS=scene.children.slice(FISH0).filter(o=>!FSH.ext.includes(o));
 // CCTV 조준과 시야 깜박임
 {const tv2=new THREE.Vector3();ups.push(t=>{cams.forEach((c,i)=>{if(c.aim==='deck')c.g.parent.localToWorld(tv2.set(1.9,.9,0));else if(c.aim==='hold2')c.g.parent.localToWorld(tv2.set(...c.hold));else c.g.parent.localToWorld(tv2.set(...c.aim));
   c.cam.lookAt(tv2);c.cone.lookAt(tv2);c.cone.material.opacity=.16+.1*(Math.sin(t*2+i)+1)/2;c.led.visible=Math.sin(t*4+i)>0;});});}
@@ -1224,7 +1224,7 @@ const DAT={on:false,t0:0};
   window.placeCallouts4=()=>{const show=DAT.on&&(REC||performance.now()-DAT.t0>1400);box.style.opacity=show?1:0;};}
 
 // ================= 자율운항 완전무인화 상세 보기(단계별 승선 인원 · 원격운항센터 · 통신 · 실증해역) =================
-const AUT={on:false,t0:0};AUT.loop=loop(Array.from({length:16},(_,i)=>{const a=-i/16*Math.PI*2;return [-20.5+Math.cos(a)*8.5,-11.5+Math.sin(a)*8];}));AUT.loopL=AUT.loop.getLength();
+const AUT={on:false,t0:0,b:0,c:0,hy:0,pp:new THREE.Vector3()};AUT.loop=loop(Array.from({length:16},(_,i)=>{const a=-i/16*Math.PI*2;return [-20.5+Math.cos(a)*8.5,-11.5+Math.sin(a)*8];}));AUT.loopL=AUT.loop.getLength();
 {const g=new THREE.Group();scene.add(g);g.visible=false;
   const lab=(t,x,y,z,w,bg='#ffffff',fg='#1f2d4d',par=g,h=.66)=>{const W=w*1.25;const m=panel(txtTx(t,bg,fg,Math.round(160*W/h),160),W,h,x,y,z,par,0,0);m.children[0].visible=false;return m;};
   const mb=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
@@ -1305,18 +1305,28 @@ const AUT={on:false,t0:0};AUT.loop=loop(Array.from({length:16},(_,i)=>{const a=-
   let icK='';
   // ── 매 프레임
   const P=new THREE.Vector3(),Q=new THREE.Vector3(),M=new THREE.Vector3(),T=new THREE.Vector3(),SAT=new THREE.Vector3();const DUR=6;
-  ups.push((t,dt)=>{const on=AUT.on;g.visible=on;roc.visible=on;ant.visible=on;mast.visible=on;rocLab.visible=on;mastLab.visible=on;
-    const ts=on?.85:.6;auto.scale.setScalar(auto.scale.x+(ts-auto.scale.x)*Math.min(1,(dt||.03)*3));
-    if(!on){crew.visible=false;satLab.visible=false;ai.visible=false;bowCam.visible=false;return;}
-    const c=REC?(t-(AUT.recT0??(AUT.recT0=t))):(performance.now()-AUT.t0)/1000,lv=Math.floor(c/DUR)%4,u=(c%DUR)/DUR;
+  // 들어가고 나올 때: 배가 평소 항로 ↔ 상세 항로 사이를 실제로 항해(순간 이동 없음)
+  const TRS=AUT.TRS=3.2,NP=new THREE.Vector3();const rmp=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+  const angL=(a,b,k)=>{let d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI;return a+d*k;};
+  const blendShip=(Ny,dt,b)=>{const sb=b*b*(3-2*b);auto.position.x=NP.x+(auto.position.x-NP.x)*sb;auto.position.z=NP.z+(auto.position.z-NP.z)*sb;const Ay=auto.rotation.y;
+    const dx=auto.position.x-AUT.pp.x,dz=auto.position.z-AUT.pp.z;if(dx*dx+dz*dz>1e-5){const H=Math.atan2(-dz,dx);AUT.hy=angL(AUT.hy,H,Math.min(1,dt*2));}
+    auto.rotation.y=angL(angL(Ny,AUT.hy,rmp(b,0,.4)),Ay,rmp(b,.6,1));};
+  ups.push((t,dt)=>{const on=AUT.on;dt=dt||.033;g.visible=on;roc.visible=on;ant.visible=on;mast.visible=on;rocLab.visible=on;mastLab.visible=on;
+    const ts=on?.85:.6;auto.scale.setScalar(auto.scale.x+(ts-auto.scale.x)*Math.min(1,dt*3));
+    const b=AUT.b=Math.max(0,Math.min(1,(AUT.b||0)+(on?1:-1)*dt/TRS));NP.copy(auto.position);const Ny=auto.rotation.y;
+    if(!on){crew.visible=false;satLab.visible=false;ai.visible=false;bowCam.visible=false;
+      if(b>0){const lu=(t*1.6/AUT.loopL)%1;AUT.loop.getPointAt(lu,Q);AUT.loop.getTangentAt(lu,M);auto.position.x=Q.x;auto.position.z=Q.z;auto.rotation.y=Math.atan2(-M.z,M.x);blendShip(Ny,dt,b);}
+      AUT.pp.copy(auto.position);return;}
+    if(b<1){AUT.c=0;AUT._sl=-1;AUT.yo=0;}else AUT.c+=dt;
+    const c=AUT.c,lv=Math.floor(c/DUR)%4,u=(c%DUR)/DUR;
     if(AUT._lv!==lv){AUT._lv=lv;hsegs.forEach((m,i)=>{m.style.background=i<=lv?LV[i][1]:'#24365f';m.style.color=i<=lv?'#0f1c3a':'#cfe3ff';});htx.textContent=LV[lv][0];htx.style.color=LV[lv][1];drawFleet(0,LV[lv][1]);}
     const lu=(t*1.6/AUT.loopL)%1;
     if(AUT._sl!==Math.floor(c/DUR)){AUT._sl=Math.floor(c/DUR);AUT.loop.getTangentAt(lu,M);AUT.sg=(M.x<0?-1:1);}const sg=AUT.sg;
     {AUT.loop.getPointAt(lu,Q);AUT.loop.getTangentAt(lu,M);RV.set(M.z,0,-M.x).normalize();const o1=offAt(u,lv)*sg,o2=offAt(Math.min(1,u+.01),lv)*sg;
-      auto.position.set(Q.x+RV.x*o1,Math.sin(t*1.3)*.07,Q.z+RV.z*o1);const yt=Math.max(-.3,Math.min(.3,.5*Math.atan((o2-o1)/(.01*DUR*1.6))));AUT.yo=(AUT.yo||0)+(yt-(AUT.yo||0))*Math.min(1,(dt||.033)*2.2);auto.rotation.y=Math.atan2(-M.z,M.x)+AUT.yo;}
+      auto.position.set(Q.x+RV.x*o1,Math.sin(t*1.3)*.07,Q.z+RV.z*o1);const yt=Math.max(-.3,Math.min(.3,.5*Math.atan((o2-o1)/(.01*DUR*1.6))));AUT.yo=(AUT.yo||0)+(yt-(AUT.yo||0))*Math.min(1,(dt||.033)*2.2);auto.rotation.y=Math.atan2(-M.z,M.x)+AUT.yo;if(b<1)blendShip(Ny,dt,b);AUT.pp.copy(auto.position);}
     // 앞쪽 어선(그 단계 동안 제자리 조업)과 탐지·대응
     {const ahead=16-5*u*DUR;AUT.loop.getPointAt(lu,Q);AUT.loop.getTangentAt(lu,M);M.normalize();F2.set(M.z,0,-M.x).normalize();obs.position.set(Q.x+M.x*ahead-F2.x*3.8*sg,.05+Math.sin(t*1.7)*.06,Q.z+M.z*ahead-F2.z*3.8*sg);obs.rotation.y=Math.atan2(-M.z,M.x)+PI;
-      const vis=u<.85;obs.visible=vis;const dtc=u>.06&&u<.8;obsBox.visible=dtc;obsBox.position.copy(obs.position);obsBox.position.y+=.8;obsBox.rotation.y=obs.rotation.y;
+      const vis=u<.85&&b>=1;obs.visible=vis;const dtc=u>.06&&u<.8;obsBox.visible=dtc;obsBox.position.copy(obs.position);obsBox.position.y+=.8;obsBox.rotation.y=obs.rotation.y;
       auto.updateMatrixWorld();ai.getWorldPosition(AIW);det.visible=dtc;detG.attributes.position.setXYZ(0,AIW.x,AIW.y+.4,AIW.z);detG.attributes.position.setXYZ(1,obs.position.x,obs.position.y+1.2,obs.position.z);detG.attributes.position.needsUpdate=true;det.computeLineDistances();
       warn.visible=lv<=1&&u>.1&&u<.4;warn.position.set(AIW.x,AIW.y+3.4,AIW.z);warn.scale.setScalar(1+.12*Math.sin(t*10));
       msg.visible=lv===2&&u>.08&&u<.26;if(msg.visible){const k=u<.17?(u-.08)/.09:1-(u-.17)/.09;arc.getPoint(1-k,msg.position);msg.material.color.set(u<.17?'#ff5a4a':'#5fe0f5');}
@@ -1360,8 +1370,8 @@ const AUT={on:false,t0:0};AUT.loop=loop(Array.from({length:16},(_,i)=>{const a=-
   // 범례(일정과 남은 과제)
   const box=document.createElement('div');box.id='callouts5';document.body.appendChild(box);box.appendChild(hud);
   const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#5fe0f5"></i>원격운항센터 ↔ 선박 (원격제어)</div><div><i style="background:#43d17a"></i>자율운항 · 센터는 감시</div><div><i style="background:#ffd36b"></i>통신: 연안 5G · 외해 저궤도 위성</div><div style="margin-top:.35em">2026 착수 → 2030 실증 → 2032 국제 강제기준 발효 → 2035 완전자율 운항 개시</div><div style="color:#c9483c">남은 과제: 사고 책임·보험 · 선원법 등 정비</div><small>근거: 산업통상부·해양수산부 「제1차 자율운항선박 개발 및 상용화 촉진 기본계획(2026~2035)」(2026.10.12), IMO 자율운항선박 단계 정의</small>';box.appendChild(lg);
-  AUT.keep=[g,roc,ant,mast,rocLab,mastLab,satLab,auto,sats[1]];
-  window.placeCallouts5=()=>{box.style.opacity=AUT.on&&(REC||performance.now()-AUT.t0>1400)?1:0;};}
+  AUT.keep=[g,roc,ant,mast,rocLab,mastLab,satLab,auto,sats[1]];if(REC)window.AUTDBG={auto,obs};
+  window.placeCallouts5=()=>{box.style.opacity=AUT.on&&AUT.b>.7?1:0;};}
 
 // ================= 해상풍력·해저 전력망 상세 보기(바닷속 케이블 · 건설 · 계획입지 · 유지관리) =================
 const WND={on:false,t0:0,v:0};
@@ -1478,6 +1488,295 @@ const WND={on:false,t0:0,v:0};
   });
   WND.keep=[g,...WIND_OBJS];}
 
+
+// ================= AI 해양감시 상세: 흩어진 감시 → AI 융복합 분석 · MSI =================
+const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
+{const g=new THREE.Group();scene.add(g);g.visible=false;
+  const lab=(t,x,y,z,w,bg='#ffffff',fg='#1f2d4d',par=g,h=.66)=>{const W=w*1.25;const m=panel(txtTx(t,bg,fg,Math.round(160*W/h),160),W,h,x,y,z,par,0,0);m.children[0].visible=false;return m;};
+  const mb=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const H=13;// 한 단계 길이(초): 기존 13초 → AI 13초
+  // ── 관할해역 경계
+  const BZ=-49;const bl=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-41,.3,BZ),V(12,.3,BZ)]),new THREE.LineDashedMaterial({color:'#ffffff',dashSize:1.2,gapSize:.7}));bl.computeLineDistances();g.add(bl);
+  const bl2=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-41,.32,BZ+.25),V(12,.32,BZ+.25)]),new THREE.LineDashedMaterial({color:'#ff5a4a',dashSize:1.2,gapSize:.7}));bl2.computeLineDistances();g.add(bl2);
+  lab('관할해역 경계',4,1.3,BZ+.6,2.8,'#ffffff','#c9483c');
+  // ── 대상: AIS 선박 2척 · 미확인 선박 · 불법 시설물 · 조난자 · 해무
+  const ais=[0,1].map(i=>{const s=boxShip(i?'#3f7fd6':'#2f9e9a');s.scale.setScalar(.27);g.add(s);return s;});
+  const aisR=ais.map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(1.6,1.85,32),new THREE.MeshBasicMaterial({color:'#43d17a',transparent:true,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-PI/2;g.add(r);return r;});
+  const aisL=ais.map(()=>lab('AIS',0,0,0,1.1,'#43d17a','#0f1c3a'));
+  const unk=boxShip('#4a4f5c');unk.scale.setScalar(.3);g.add(unk);
+  const unkBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5,2.3,2.3)),new THREE.LineBasicMaterial({color:'#ff5a4a'}));g.add(unkBox);
+  const unkL=lab('미확인 선박 · AIS 꺼짐',0,0,0,3.6,'#ff5a4a','#ffffff');
+  const ST=[-22,-45.5];const fac=G(ST[0],0,ST[1],.3,g);for(const [x,z] of[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])C(.12,.12,2.2,'#7a8699',x,-.6,z,fac,6);B(2.4,.25,2.4,'#9aa3b0',0,1.5,0,fac);B(1,.8,1,'#c4ccd6',-.4,1.75,-.3,fac);C(.06,.06,1.4,'#7a8699',.6,1.75,.6,fac,6);
+  const facBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.4,3.4,3.4)),new THREE.LineBasicMaterial({color:'#ff9a3c'}));facBox.position.set(ST[0],1.6,ST[1]);g.add(facBox);
+  const facL=lab('불법 시설물 의심',ST[0],4.2,ST[1],2.9,'#ff9a3c','#0f1c3a');
+  const PV=[-3,-37.4];const pv=G(PV[0],0,PV[1],0,g);const jk=new THREE.Mesh(new THREE.TorusGeometry(.32,.13,6,16),L('#ff7a1a'));jk.rotation.x=PI/2;jk.position.y=.12;pv.add(jk);S(.2,'#f2c9a0',0,.42,0,pv,8,6);
+  for(const s of[-1,1]){const a=B(.1,.5,.1,'#ff7a1a',s*.42,.2,0,pv);a.rotation.z=-s*.5;}
+  const pvR=new THREE.Mesh(new THREE.RingGeometry(1.05,1.3,28),new THREE.MeshBasicMaterial({color:'#ffd34a',transparent:true,side:THREE.DoubleSide,depthWrite:false}));pvR.rotation.x=-PI/2;pvR.position.set(PV[0],.35,PV[1]);g.add(pvR);
+  const pvL=lab('조난자 · 드론 열화상',PV[0],2.6,PV[1],3.2,'#ffd34a','#0f1c3a');
+  const FG=[-29,-54];const fog=G(FG[0],0,FG[1],0,g);const fogM=new THREE.MeshLambertMaterial({color:'#f4f6fa',transparent:true,opacity:.55,depthWrite:false});
+  [[0,1,0,2.4],[2.4,.9,.8,2],[-2.4,.8,-.4,2.1],[1,1.2,-1.6,1.8],[-1,1,1.5,1.9],[3.8,.7,-.8,1.5],[-3.8,.6,.8,1.6]].forEach(([x,y,z,r])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),fogM);m.position.set(x,y,z);m.scale.y=.55;fog.add(m);});
+  const fogE=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:41},(_,i)=>{const a=i/40*PI*2;return V(Math.cos(a)*6.4,.4,Math.sin(a)*3.4);})),new THREE.LineDashedMaterial({color:'#ffffff',dashSize:.6,gapSize:.4}));fogE.computeLineDistances();fog.add(fogE);
+  const fogL=lab('해무',0,3,0,1.4,'#ffffff','#1f2d4d',fog);
+  // ── 감시 수단: 위성 · 등대 CCTV · 드론(기존 것) · 경비함 레이더(기존 경비함)
+  const sat=satellite();sat.position.set(5,6,-60);sat.scale.setScalar(1.1);g.add(sat);
+  const SW=[-22,-56];const swath=new THREE.Mesh(new THREE.PlaneGeometry(26,12),mb('#ffd36b',.2));swath.rotation.x=-PI/2;swath.position.set(SW[0],.28,SW[1]);g.add(swath);
+  const swE=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(26,12)),new THREE.LineBasicMaterial({color:'#ffd36b'}));swE.rotation.x=-PI/2;swE.position.copy(swath.position);g.add(swE);
+  const swL=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[-13,-6],[13,-6],[13,6],[-13,6]].flatMap(([x,z])=>[V(5,5.4,-60),V(SW[0]+x,.3,SW[1]+z)])),new THREE.LineBasicMaterial({color:'#ffd36b',transparent:true,opacity:.45}));g.add(swL);
+  lab('위성',5,8.1,-60,1.4,'#ffd36b','#0f1c3a');
+  const LH=[-39.4,-30.4];const lh=G(LH[0],LT,LH[1],0,g);C(.5,.75,4.2,'#ffffff',0,0,0,lh,10);for(const y of[1,2.6])C(.58,.66,.5,'#e2484d',0,y,0,lh,10);C(.65,.65,.9,'#26375e',0,4.2,0,lh,10);C(.05,.75,.6,'#e2484d',0,5.1,0,lh,10);
+  const cam1=B(.7,.38,.5,'#1d2740',.45,4.4,-.45,lh);cam1.rotation.y=.75;
+  const fanSh=new THREE.Shape();fanSh.moveTo(0,0);for(let i=0;i<=12;i++){const a=.74+(i/12-.5)*.5;fanSh.lineTo(Math.cos(a)*26,Math.sin(a)*26);}fanSh.closePath();
+  const fan=new THREE.Mesh(new THREE.ShapeGeometry(fanSh),mb('#7fd3ff',.18));fan.rotation.x=-PI/2;fan.position.set(LH[0],.3,LH[1]);g.add(fan);
+  lab('등대 CCTV',LH[0]+3.4,5.6,LH[1],2.2,'#7fd3ff','#0f1c3a');
+  const drL=lab('드론',0,0,0,1.2,'#bff5b0','#0f1c3a');
+  const radar=new THREE.Group();g.add(radar);const rr=new THREE.Mesh(new THREE.RingGeometry(4,4.2,40),new THREE.MeshBasicMaterial({color:'#7fd3ff',transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));rr.rotation.x=-PI/2;radar.add(rr);
+  const sweep=new THREE.Mesh(new THREE.CircleGeometry(4,24,0,.5),new THREE.MeshBasicMaterial({color:'#7fd3ff',transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));sweep.rotation.x=-PI/2;radar.add(sweep);radar.position.y=.3;
+  const ptL=lab('해경 경비함 레이더',0,0,0,3.2,'#7fd3ff','#0f1c3a');
+  // ── 육상: 기관 3곳 · MSI 통합 상황판
+  const AG=[['해수부',-47.5,-21.5,'#3f7fd6'],['해경',-43,-19.6,'#e2484d'],['해군',-39.2,-17.6,'#26375e']].map(([n,x,z,c])=>{const b=G(x,LT,z,0,g);B(2.6,1.9,2,'#f2f0ea',0,0,0,b);B(2.8,.3,2.2,c,0,1.9,0,b);for(const s of[-.7,0,.7])B(.4,.5,.05,'#9ec5f0',s,.9,1.01,b);
+    const l=lab(n,x,LT+3.4,z,1.6,c,'#ffffff');return {n,b,P:V(x,LT+2.6,z),l};});
+  const msi=room(-44,-27.6,6.4,3.6,0,'#f2f0ea','#e3e7ee',2.2);g.add(msi);for(const x of[-1.8,0,1.8]){B(1.3,.6,.6,'#e9eef4',x,.2,.1,msi);person(x,.7,'#3f62b8',PI,msi,{sit:true,y:.2,s:.95});}
+  const MC=document.createElement('canvas');MC.width=900;MC.height=520;const mx=MC.getContext('2d');const mTx=new THREE.CanvasTexture(MC);mTx.colorSpace=THREE.SRGBColorSpace;
+  const MP=(x,z)=>[40+(x+42)/52*820,90+(z+64)/34*400];
+  const drawBoard=(k)=>{mx.fillStyle='#0f1c3a';mx.fillRect(0,0,900,520);mx.fillStyle='#5fe0f5';mx.font='bold 40px "Noto Sans KR",sans-serif';mx.textAlign='left';mx.fillText('MSI 통합 상황판',30,56);
+    mx.fillStyle='#1d3466';mx.fillRect(40,90,820,400);const [bx,by]=MP(-42,BZ);mx.setLineDash([16,10]);mx.strokeStyle='#ff8a7a';mx.lineWidth=4;mx.beginPath();mx.moveTo(40,by);mx.lineTo(860,by);mx.stroke();mx.setLineDash([]);
+    {mx.fillStyle='#5fae5a';mx.beginPath();const pts=[[-42,-31],[-38,-31],[-36.5,-30]];mx.moveTo(...MP(-42,-30));pts.forEach(p=>mx.lineTo(...MP(...p)));mx.lineTo(...MP(-42,-30));mx.fill();const [a,b]=MP(-42,-30.5);mx.fillRect(40,b,(MP(-37.6,0)[0])-40,490-b);}
+    const it=[[1,MSV._ais0,'#43d17a','c'],[1,MSV._ais1,'#43d17a','c'],[2,MSV._unk,'#ff5a4a','s'],[3,[ST[0],ST[1]],'#ff9a3c','s'],[4,PV,'#ffd34a','c'],[5,FG,'#ffffff','f']];
+    for(const [n,p,c,sh] of it){if(k<n||!p)continue;const [a,b]=MP(p[0],p[1]);mx.strokeStyle=c;mx.fillStyle=c;mx.lineWidth=5;
+      if(sh==='c'){mx.beginPath();mx.arc(a,b,14,0,7);mx.fill();}else if(sh==='s'){mx.strokeRect(a-22,b-22,44,44);mx.fillRect(a-8,b-8,16,16);}else{mx.setLineDash([10,8]);mx.beginPath();mx.ellipse(a,b,110,40,0,0,7);mx.stroke();mx.setLineDash([]);}}
+    if(k>=6){mx.fillStyle='#ffd36b';mx.font='bold 34px "Noto Sans KR",sans-serif';mx.textAlign='right';mx.fillText('해수부 · 해경 · 해군 동시 공유',870,56);}
+    mTx.needsUpdate=true;};
+  const board=panel(mTx,9,5.2,-43.6,7.6,-29.4,g,0,0);board.children[0].visible=false;drawBoard(0);
+  const BP=V(-43.6,5.2,-29);
+  // ── 연결선: 감시 수단 → (기존) 각 기관 따로 · (AI) 상황판으로 모두
+  const arcs=[];const mkArc=(col)=>{const cv=new THREE.QuadraticBezierCurve3(V(0,0,0),V(0,0,0),V(0,0,0));const N=30,pos=new Float32Array(N*3),gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const ln=new THREE.Line(gm,new THREE.LineDashedMaterial({color:col,dashSize:.6,gapSize:.4,transparent:true}));g.add(ln);const dots=Array.from({length:4},()=>S(.26,glow(col),0,0,0,g,8,6));
+    const o={cv,ln,dots,set(a,b,h){cv.v0.copy(a);cv.v2.copy(b);cv.v1.lerpVectors(a,b,.5);cv.v1.y+=h;for(let i=0;i<N;i++){cv.getPoint(i/(N-1),M0);pos[i*3]=M0.x;pos[i*3+1]=M0.y;pos[i*3+2]=M0.z;}gm.attributes.position.needsUpdate=true;ln.computeLineDistances();},
+      show(v,t,sp=.45,col2){ln.visible=v;dots.forEach((d,i)=>{d.visible=v;if(v)cv.getPoint((t*sp+i/4)%1,d.position);});if(col2){ln.material.color.set(col2);dots.forEach(d=>d.material.color.set(col2));}}};arcs.push(o);return o;};
+  const M0=new THREE.Vector3(),SP=new THREE.Vector3();
+  const SEN=['sat','cctv','drone','radar'];const lnk=SEN.map(()=>mkArc('#9aa3b0'));
+  const ALT=AG.map(()=>mkArc('#ffd36b'));// 상황판 → 기관 동시
+  const RLY=[mkArc('#ff9a3c'),mkArc('#ff9a3c')];// 기존: 기관 사이 차례 전파
+  const rlyL=[lab('전화',0,0,0,1.4,'#ff9a3c','#0f1c3a'),lab('팩스',0,0,0,1.4,'#ff9a3c','#0f1c3a')];
+  const wait=lab('확인 · 전파 중 …',-43,LT+6.6,-19.6,3,'#ffffff','#c9483c');
+  // ── 대응(연출): 해경 경비함 → 미확인 선박, 구조정 → 조난자
+  const rb=smallBoat('#ff8a1a','#ffffff',.9);g.add(rb);const RB0=V(-36.6,0,-33.2);
+  const rbL=lab('구조정',0,0,0,1.6,'#ff8a1a','#ffffff');
+  // ── 화면 위: 단계 표시
+  const hud=document.createElement('div');hud.style.cssText='position:absolute;left:50%;top:clamp(70px,9vh,110px);transform:translateX(-50%);background:rgba(15,28,58,.88);border-radius:12px;padding:.55em .9em .6em;font:700 clamp(12px,.95vw,18px)/1.3 "Noto Sans KR",sans-serif;color:#cfe3ff;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+  hud.innerHTML='<div style="display:flex;gap:.35em"><div class="ms" style="width:clamp(110px,10vw,190px);padding:.25em 0;border-radius:6px">기존</div><div class="ms" style="width:clamp(150px,13vw,240px);padding:.25em 0;border-radius:6px">AI 융복합 분석 · MSI</div></div><div class="mtx" style="margin-top:.4em;font-size:1.02em"></div>';
+  const ms=[...hud.querySelectorAll('.ms')],mtx=hud.querySelector('.mtx');
+  const PH=[['기관별 따로 감시 · 전화·팩스로 차례 전파','#ff9a3c'],['영상·센서 통합 판정 · 3개 기관 동시 공유','#5fe0f5']];
+  const box=document.createElement('div');box.id='callouts7';document.body.appendChild(box);box.appendChild(hud);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#ff5a4a;border-radius:2px"></i>미확인 선박 (AIS 꺼짐 · 위성 포착)</div><div><i style="background:#ff9a3c;border-radius:2px"></i>불법 시설물 의심 (등대 CCTV)</div><div><i style="background:#ffd34a"></i>조난자 (드론 열화상)</div><div><i style="background:#ffffff;border:1px solid #8a96a8"></i>해무 범위 · <i style="background:#43d17a;margin-left:.3em"></i>AIS 정상 선박</div><div style="margin-top:.35em">AI 기반 해양영상 융복합 분석 (국립해양조사원, ~2029)</div><div>AI 기반 해양영토주권 관리체계 MSI (해양영토과, 2027~)</div><div style="color:#5a6a88;font-weight:500">경비함·구조정 출동은 대응 예시</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 4-❶ 해양 감시·대응 체계 고도화</small>';box.appendChild(lg);
+  window.placeCallouts7=()=>{box.style.opacity=MSV.on&&MSV.c>.9?1:0;};
+  // ── 매 프레임
+  const A0=new THREE.Vector3(),A1=new THREE.Vector3(),T=new THREE.Vector3();
+  const lane=(u,x0,x1,z)=>{const v=u<.5?u*2:2-u*2;return [x0+(x1-x0)*v,z,u<.5?0:PI];};
+  ups.push((t,dt)=>{dt=dt||.033;const on=MSV.on;g.visible=on;if(!on){MSV.c=0;MSV._ph=-1;MSV._bk=-1;MSV._pi=0;MSV._back=0;return;}
+    MSV.c+=dt;const cyc=MSV.c%(2*H),ph=cyc<H?0:1,k=cyc%H;
+    if(MSV._ph!==ph){MSV._ph=ph;ms.forEach((m,i)=>{m.style.background=i===ph?PH[i][1]:'#24365f';m.style.color=i===ph?'#0f1c3a':'#cfe3ff';});mtx.textContent=PH[ph][0];mtx.style.color=PH[ph][1];}
+    // AIS 선박
+    [[(t*.02)%1,-32,-6,-29],[(t*.022+.4)%1,3,-9,-57.5]].forEach(([u,x0,x1,z],i)=>{const [x,zz,r]=lane(u,x0,x1,z);ais[i].position.set(x,Math.sin(t*1.2+i)*.06,zz);ais[i].rotation.y=(x1>x0?0:PI)+r;aisR[i].position.set(x,.32,zz);aisL[i].position.set(x,2.6,zz);aisR[i].material.opacity=.5+.3*Math.sin(t*3+i);});
+    MSV._ais0=[ais[0].position.x,ais[0].position.z];MSV._ais1=[ais[1].position.x,ais[1].position.z];
+    // 미확인 선박: 북쪽 바깥에서 남하 — 기존에는 경계를 넘어 들어옴, AI에서는 경계 앞에서 대응
+    const uz=ph===0?-62+17*Math.min(1,k/12):-62+10*Math.min(1,k/8);unk.position.set(-15,Math.sin(t*1.4)*.06,uz);unk.rotation.y=-PI/2;MSV._unk=[-15,uz];
+    const det=ph===1&&k>1.5;unkBox.visible=det;unkBox.position.set(-15,1,uz);unkL.visible=det;unkL.position.set(-15,3.2,uz);unkBox.material.opacity=1;
+    facBox.visible=facL.visible=ph===1&&k>2.3;pvR.visible=pvL.visible=ph===1&&k>3.1;fogE.visible=fogL.visible=ph===1&&k>3.9;
+    pvR.scale.setScalar(1+.15*Math.sin(t*6));pv.position.y=Math.sin(t*1.6)*.08;
+    fog.position.set(FG[0]+Math.sin(t*.15)*1.2,0,FG[1]);fog.children.forEach((m,i)=>{if(m.isMesh&&m.geometry.type==='SphereGeometry')m.position.y=.8+.15*Math.sin(t*.7+i);});
+    swath.material.opacity=.14+.08*Math.sin(t*2);
+    // 드론: 조난자 쪽을 돌며 감시(기존 위치 유지)
+    drL.position.set(dr.position.x,dr.position.y+1.6,dr.position.z);
+    // 해경 경비함: 평소 순찰 → AI 단계에서 미확인 선박 쪽으로
+    const disp=ph===1&&k>5.2;if(!MSV._pi){MSV.pp.copy(patrol.position);MSV._pi=1;}
+    if(disp)T.set(-9.4,0,uz+4.2);else T.copy(patrol.position);
+    const px=MSV.pp.x,pz=MSV.pp.z;MSV.pp.lerp(T,Math.min(1,dt*(disp?.9:1.6)));const vx=MSV.pp.x-px,vz=MSV.pp.z-pz;
+    patrol.position.x=MSV.pp.x;patrol.position.z=MSV.pp.z;if(disp||MSV._back>0){if(vx*vx+vz*vz>1e-6){MSV.py=Math.atan2(-vz,vx);}patrol.rotation.y=MSV.py;}else MSV.py=patrol.rotation.y;
+    MSV._back=disp?1:Math.max(0,(MSV._back||0)-dt*.5);
+    radar.position.set(patrol.position.x,.3,patrol.position.z);sweep.rotation.z=t*2.4;ptL.position.set(patrol.position.x,3,patrol.position.z);
+    // 구조정
+    const rk=ph===1?Math.min(1,Math.max(0,(k-5.6)/6)):0;rb.visible=rbL.visible=ph===1&&k>5.6;const re=rk*rk*(3-2*rk);
+    rb.position.set(RB0.x+(PV[0]-1.6-RB0.x)*re,Math.sin(t*1.5)*.06,RB0.z+(PV[1]-RB0.z)*re);rb.rotation.y=Math.atan2(-(PV[1]-RB0.z),PV[0]-RB0.x);rbL.position.set(rb.position.x-2.2,1.9,rb.position.z+.8);
+    // 연결선
+    sat.updateMatrixWorld();const SRC=[V(5,5.4,-60),V(LH[0]-.6,LT+4.6,LH[1]),V(dr.position.x,dr.position.y,dr.position.z),V(patrol.position.x,2.4,patrol.position.z)];
+    const AGT=[0,0,1,1];
+    lnk.forEach((a,i)=>{const dst=ph===0?AG[AGT[i]].P:BP;a.set(SRC[i],dst,ph===0?6:9);a.show(true,t,ph===0?.18:.5,ph===0?'#dfe4ec':['#ffd36b','#7fd3ff','#bff5b0','#7fd3ff'][i]);a.ln.material.opacity=1;});
+    board.visible=ph===1;msi.visible=true;
+    ALT.forEach((a,i)=>{const v=ph===1&&k>4.4;if(v){a.set(BP,AG[i].P,3);}a.show(v,t,.6);});
+    // 기존: 해경 → 해수부(전화) → 해군(팩스) 차례 전파
+    RLY.forEach((a,i)=>{const s=3+i*4.2,v=ph===0&&k>s&&k<s+4.2;const fr=AG[i===0?1:0].P,to=AG[i===0?0:2].P;if(v)a.set(fr,to,3.2);a.show(false,t);a.ln.visible=v;
+      rlyL[i].visible=v;if(v){a.cv.getPoint(Math.min(1,(k-s)/4),rlyL[i].position);rlyL[i].position.y+=.8;}});
+    wait.visible=ph===0&&k>2.6;wait.position.set(AG[k<7.2?1:k<11.4?0:2].P.x,LT+6.2,AG[k<7.2?1:k<11.4?0:2].P.z);
+    const bk=ph===1?Math.min(6,Math.floor(k/0.8)):0;if(bk!==MSV._bk||ph===1&&Math.floor(t*4)!==MSV._bt){MSV._bk=bk;MSV._bt=Math.floor(t*4);drawBoard(bk);}
+  });
+  MSV.keep=[g,patrol,dr,ray];}
+
+
+// ================= AI 조업 안전 상세: 위험 작업 기계화 · 어선 상태 진단 · 불법어업 감시 · 어선 설계 플랫폼 =================
+{const g=new THREE.Group();scene.add(g);g.visible=false;
+  const lab=(t,x,y,z,w,bg='#ffffff',fg='#1f2d4d',par=g,h=.66)=>{const W=w*1.25;const m=panel(txtTx(t,bg,fg,Math.round(160*W/h),160),W,h,x,y,z,par,0,0);m.children[0].visible=false;return m;};
+  const mb=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);const hb=FSH.hb,VP=FSH.VP;
+  const PA=12,PB=13,PC=10,CYC=PA+PB+PC;
+  const mk=(draw,w,h)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return {x,tx,draw:(...a)=>{draw(x,w,h,...a);tx.needsUpdate=true;}};};
+  const F='"Noto Sans KR",sans-serif';
+  // ── ① 위험 작업: 로봇이 그물을 끌어올리고, 선원은 뱃머리 안전 구역
+  const inMode=[];
+  const crew=[[1.8,.34],[2.05,-.3]].map(([x,z])=>person(x,z,'#ef7a32',PI/2,hb,{y:.72,s:.4,helmet:'#ffffff'}));inMode.push(...crew);
+  const safe=B(1.2,.02,1.4,mb('#43d17a',.5),1.9,.73,0,hb);const danger=B(1.6,.02,1.5,mb('#ff5a4a',.45),-1.4,.73,0,hb);inMode.push(safe,danger);
+  const robL=lab('로봇 · 그물 끌어올리기',0,0,0,3.4,'#ef7a32','#ffffff');const crewL=lab('선원 · 안전 구역',0,0,0,2.4,'#43d17a','#0f1c3a');
+  // ── ② 어선 상태 진단: 엔진·화재·침수 감지 → 선박 AI → 통보·조치
+  const SEN=[[-.8,1.25,0,'엔진'],[.2,1.25,.6,'화재'],[.6,.3,-.5,'침수']].map(([x,y,z,n])=>{const m=S(.16,glow('#43d17a'),x,y,z,hb,8,6);inMode.push(m);return {m,n};});
+  const diag=mk((x,W,H,temp,al,stop)=>{x.fillStyle='#0f1c3a';x.fillRect(0,0,W,H);x.fillStyle='#5fe0f5';x.font='bold 40px '+F;x.textAlign='left';x.fillText('어선 상태 · AI 진단',26,54);
+    const rows=[['엔진 온도',temp,temp>.75?'#ff5a4a':temp>.5?'#ffd34a':'#43d17a'],['화재 감지',.12,'#43d17a'],['침수 감지',.08,'#43d17a']];
+    rows.forEach(([n,v,c],i)=>{const y=100+i*70;x.fillStyle='#cfe3ff';x.font='bold 32px '+F;x.fillText(n,26,y+28);x.fillStyle='#24365f';x.fillRect(210,y+4,380,30);x.fillStyle=c;x.fillRect(210,y+4,380*v,30);});
+    if(al){x.fillStyle='#ff5a4a';x.fillRect(0,H-82,W,82);x.fillStyle='#ffffff';x.font='bold 30px '+F;x.fillText(stop?'통보: 엔진 과열 의심 → 조업 중단 · 부품 점검':'통보: 엔진 과열 의심',22,H-30);}},640,400);
+  const diagP=panel(diag.tx,8,5,17.5,5.8,9.5,g,0,0);diagP.children[0].visible=false;
+  const dLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(VP.x+1,3.4,VP.z+.5),V(13.5,5.8,9.5)]),new THREE.LineBasicMaterial({color:'#5fe0f5'}));g.add(dLine);
+  const sdots=Array.from({length:9},()=>S(.13,glow('#bff5b0'),0,0,0,g,8,6));const SW=new THREE.Vector3(),DT=V(13.5,5.8,9.5);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.08,6,32),new THREE.MeshBasicMaterial({color:'#ff5a4a',transparent:true}));ring.rotation.x=PI/2;g.add(ring);
+  // ── ③ 불법어업 감시: 조업금지구역 · V-pass/AIS · AI 의심 탐지 → 상황실 최종 판단 → 지도선
+  const ZN=[8,17,-8.5,-2];const zsh=new THREE.Shape();zsh.moveTo(ZN[0],-ZN[2]);zsh.lineTo(ZN[1],-ZN[2]);zsh.lineTo(ZN[1],-ZN[3]);zsh.lineTo(ZN[0],-ZN[3]);zsh.closePath();
+  const zone=new THREE.Mesh(new THREE.ShapeGeometry(zsh),mb('#ff5a4a',.18));zone.rotation.x=-PI/2;zone.position.y=.12;g.add(zone);
+  const zE=new THREE.Line(new THREE.BufferGeometry().setFromPoints([[ZN[0],ZN[2]],[ZN[1],ZN[2]],[ZN[1],ZN[3]],[ZN[0],ZN[3]],[ZN[0],ZN[2]]].map(([a,b])=>V(a,.2,b))),new THREE.LineDashedMaterial({color:'#ff5a4a',dashSize:.7,gapSize:.4}));zE.computeLineDistances();g.add(zE);
+  lab('조업금지구역',ZN[0]+2,1,ZN[3]+.4,2.6,'#ff5a4a','#ffffff');
+  const boats=[['#2f9e9a',[-9,-3,4.5,2.2],.11],['#c98a2f',[15,10.5,3.6,1.8],.09]].map(([c,e,sp])=>{const b=smallBoat(c,'#ffffff',.8);g.add(b);const l=lab('V-pass',0,0,0,1.5,'#43d17a','#0f1c3a');return {b,e,sp,l};});
+  const sus=smallBoat('#7a3fb0','#ffffff',.8);g.add(sus);const susL=lab('V-pass',0,0,0,1.5,'#43d17a','#0f1c3a');
+  const susBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.6,2.4,2.6)),new THREE.LineBasicMaterial({color:'#ff5a4a'}));g.add(susBox);
+  const susA=lab('불법어업 의심',0,0,0,2.6,'#ff5a4a','#ffffff');
+  const OPS=[37,2];const ops=room(OPS[0],OPS[1],6.4,4,-.1,'#f2f0ea','#e3e7ee',2.4);g.add(ops);for(const x of[-1.6,1.6]){B(1.3,.6,.6,'#e9eef4',x,.2,.1,ops);person(x,.7,'#3f62b8',PI,ops,{sit:true,y:.2,s:.95});}
+  const opsS=mk((x,W,H,st)=>{x.fillStyle='#0f1c3a';x.fillRect(0,0,W,H);x.fillStyle='#5fe0f5';x.font='bold 36px '+F;x.textAlign='left';x.fillText('어업관리 상황실',22,48);
+    const L=[['V-pass·AIS 위치',st>=0],['과거 단속 정보',st>=0],['어업활동 데이터',st>=0],['AI: 의심 근거 · 출동경로 제시',st>=1],['상황실: 최종 판단 → 지도·단속',st>=2]];
+    L.forEach(([t,on],i)=>{x.fillStyle=on?(i===3?'#ff8a7a':i===4?'#ffd36b':'#cfe3ff'):'#3a4d75';x.font=(i>=3?'bold ':'')+'28px '+F;x.fillText((on?'● ':'○ ')+t,22,100+i*46);});},560,340);
+  const opsP=panel(opsS.tx,6.2,3.8,OPS[0],6.4,OPS[1]-1.6,g,0,0);opsP.children[0].visible=false;lab('어업관리 상황실',OPS[0],9.1,OPS[1]-1.6,2.8,'#5fe0f5','#0f1c3a');
+  const gv=smallBoat('#ffffff','#2f5fb3',1);g.add(gv);B(.05,.3,1.5,'#2f5fb3',1.3,.3,0,gv);const GV0=V(31.4,0,-1);const gvL=lab('어업지도선',0,0,0,2.2,'#2f5fb3','#ffffff');
+  const rN=20,rPos=new Float32Array(rN*3),rG=new THREE.BufferGeometry();rG.setAttribute('position',new THREE.BufferAttribute(rPos,3));const route=new THREE.Line(rG,new THREE.LineDashedMaterial({color:'#ffd36b',dashSize:.6,gapSize:.4}));g.add(route);
+  const sig=Array.from({length:8},()=>S(.16,glow('#7fd3ff'),0,0,0,g,8,6));const OPSP=V(OPS[0],4.4,OPS[1]-1.4);
+  const sigArc=new THREE.QuadraticBezierCurve3(V(0,0,0),V(0,0,0),V(0,0,0));
+  // ── ④ AI 연안어선 설계 플랫폼
+  const dsn=mk((x,W,H,k)=>{x.fillStyle='#0f1c3a';x.fillRect(0,0,W,H);x.fillStyle='#5fe0f5';x.font='bold 38px '+F;x.textAlign='left';x.fillText('AI 연안어선 설계 플랫폼',24,52);
+    const IN=['조업방식','어선 규모','설비 특성'];IN.forEach((t,i)=>{if(k<.1+i*.08)return;x.fillStyle='#24365f';x.fillRect(24+i*204,78,188,52);x.fillStyle='#cfe3ff';x.font='bold 28px '+F;x.textAlign='center';x.fillText(t,118+i*204,114);});
+    if(k>.4){x.textAlign='center';x.fillStyle='#ffd36b';x.font='bold 40px '+F;x.fillText('▼',W/2,178);}
+    const SC=[.62,.9,.74];for(let i=0;i<3;i++){if(k<.48+i*.07)continue;const cx=110+i*210,cy=250,best=i===1&&k>.75;
+      x.strokeStyle=best?'#43d17a':'#7fd3ff';x.lineWidth=best?7:3;x.beginPath();x.moveTo(cx-80,cy-18);x.lineTo(cx+50,cy-18);x.quadraticCurveTo(cx+88,cy-14,cx+96,cy);x.quadraticCurveTo(cx+88,cy+14,cx+50,cy+18);x.lineTo(cx-80,cy+18);x.closePath();x.stroke();
+      x.fillStyle=best?'#43d17a':'#7fd3ff';x.fillRect(cx-60,cy-40,40,22);x.fillStyle='#24365f';x.fillRect(cx-80,cy+40,176,16);x.fillStyle=best?'#43d17a':'#7fd3ff';x.fillRect(cx-80,cy+40,176*SC[i],16);
+      if(best){x.font='bold 30px '+F;x.fillText('최적 설계',cx+8,cy+96);}}
+    x.textAlign='left';x.fillStyle='#cfe3ff';x.font='26px '+F;x.fillText("개발·실증 ~'26 → 시범서비스 '27 → 대국민 서비스 검토",24,H-22);},640,420);
+  const dsnP=panel(dsn.tx,8,5.25,17.5,5.8,9.5,g,0,0);dsnP.children[0].visible=false;
+  // ── 화면 위 단계 표시
+  const hud=document.createElement('div');hud.style.cssText='position:absolute;left:50%;top:clamp(70px,9vh,110px);transform:translateX(-50%);background:rgba(15,28,58,.88);border-radius:12px;padding:.55em .9em .6em;font:700 clamp(12px,.95vw,18px)/1.3 "Noto Sans KR",sans-serif;color:#cfe3ff;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+  const PH=[['위험 작업 · 어선 상태 진단','그물 끌어올리기는 로봇 · 엔진·화재·침수 이상은 AI가 통보','#ffd36b'],['불법어업 감시','V-pass·AIS·어업활동 데이터 24시간 분석 · 최종 판단은 상황실','#ff8a7a'],['어선 설계 플랫폼','조업방식·규모·설비를 넣으면 AI가 최적 설계 제시','#5fe0f5']];
+  hud.innerHTML='<div style="display:flex;gap:.35em">'+PH.map(p=>`<div class="fs" style="padding:.25em .8em;border-radius:6px;white-space:nowrap">${p[0]}</div>`).join('')+'</div><div class="ftx" style="margin-top:.4em;font-size:1.02em"></div>';
+  const fs=[...hud.querySelectorAll('.fs')],ftx=hud.querySelector('.ftx');
+  const box=document.createElement('div');box.id='callouts8';document.body.appendChild(box);box.appendChild(hud);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#ef7a32"></i>로봇 그물 끌어올리기 · <i style="background:#43d17a;margin-left:.3em"></i>선원 안전 구역</div><div><i style="background:#ff5a4a"></i>이상 통보 · 불법어업 의심 · 조업금지구역</div><div><i style="background:#ffd36b"></i>상황실 판단 후 지도선 출동경로</div><div style="margin-top:.35em">연근해어선 안전관리 기술개발 (~2029)</div><div>AI 불법어업 감시 · 상황실 최종 판단</div><div>AI 연안어선 설계 플랫폼 (2027 시범)</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 3-❶ · 로봇 그물 끌어올리기는 KMI 「해양수산 AX 전략 및 로드맵 수립을 위한 연구」의 장기 방향</small>';box.appendChild(lg);
+  window.placeCallouts8=()=>{box.style.opacity=FSH.on&&FSH.c>.9?1:0;};
+  // ── 매 프레임
+  const W0=new THREE.Vector3(),Q=new THREE.Vector3();
+  ups.push((t,dt)=>{dt=dt||.033;const on=FSH.on;g.visible=on;inMode.forEach(o=>o.visible=on);
+    if(!on){FSH.c=0;FSH._ph=-1;FSH.stop=Math.max(0,FSH.stop-dt);return;}
+    FSH.c+=dt;const cy=FSH.c%CYC,ph=cy<PA?0:cy<PA+PB?1:2,k=ph===0?cy:ph===1?cy-PA:cy-PA-PB;
+    if(FSH._ph!==ph){FSH._ph=ph;fs.forEach((m,i)=>{m.style.background=i===ph?PH[i][2]:'#24365f';m.style.color=i===ph?'#0f1c3a':'#cfe3ff';});ftx.textContent=PH[ph][1];ftx.style.color=PH[ph][2];}
+    hb.updateMatrixWorld();
+    // ① 라벨
+    robL.position.copy(hb.localToWorld(W0.set(-1.5,3.4,-.4)));crewL.position.copy(hb.localToWorld(W0.set(2.1,2.1,0)));
+    safe.material.opacity=.4+.15*Math.sin(t*3);danger.material.opacity=.35+.15*Math.sin(t*5);
+    // ② 상태 진단
+    const A=ph===0;diagP.visible=dLine.visible=A;ring.visible=false;
+    const temp=A?(k<5?.35+.03*Math.sin(t*2):Math.min(.95,.35+(k-5)/3*.6)):.35,al=A&&k>8,stp=A&&k>8.6;
+    FSH.stop+=((stp?1:0)-FSH.stop)*Math.min(1,dt*3);
+    SEN.forEach((s,i)=>{s.m.material.color.set(i===0&&temp>.75?'#ff5a4a':i===0&&temp>.5?'#ffd34a':'#43d17a');s.m.scale.setScalar(1+.25*Math.sin(t*5+i));});
+    sdots.forEach((d,i)=>{d.visible=A;if(A){const s=SEN[i%3];s.m.getWorldPosition(SW);d.position.lerpVectors(SW,DT,(t*.7+i/9)%1);d.material.color.set(i%3===0&&temp>.75?'#ff8a7a':'#bff5b0');}});
+    if(al){ring.visible=true;SEN[0].m.getWorldPosition(W0);const rk=(t*1.2)%1;ring.position.set(W0.x,W0.y+.3,W0.z);ring.scale.setScalar(.4+rk*2.2);ring.material.opacity=1-rk;}
+    const dk=Math.round(temp*40)+'|'+al+'|'+stp;if(dk!==FSH._dk){FSH._dk=dk;diag.draw(temp,al,stp);}
+    // ③ 불법어업
+    boats.forEach((o,i)=>{const a=t*o.sp*2+i*2;const x=o.e[0]+Math.cos(a)*o.e[2],z=o.e[1]+Math.sin(a)*o.e[3];o.b.position.set(x,Math.sin(t*1.4+i)*.05,z);o.b.rotation.y=Math.atan2(-Math.cos(a)*o.e[3],-Math.sin(a)*o.e[2]);o.l.position.set(x,2.2,z);});
+    const B1=ph===1;sus.visible=susL.visible=B1;let sx=12.5,sz=-14;
+    if(B1){const e=Math.min(1,k/5),ee=e*e*(3-2*e);sx=12.5+Math.sin(k*.6)*(k>5?1.2:0);sz=-15+9.5*ee;sus.position.set(sx,Math.sin(t*1.5)*.05,sz);sus.rotation.y=k<5?-PI/2:-PI/2+Math.sin(k*.6)*.5;
+      const off=k>3;susL.position.set(sx,2.2,sz);if(MSVoff(susL,off)){} }
+    const det=B1&&k>5;susBox.visible=susA.visible=det;if(det){susBox.position.set(sx,.9,sz);susBox.rotation.y=sus.rotation.y;susA.position.set(sx,3.4,sz);}
+    const st=!B1?-1:k<5.6?0:k<8?1:2;opsP.visible=true;if(st!==FSH._st){FSH._st=st;opsS.draw(Math.max(0,st));}
+    sig.forEach((d,i)=>{d.visible=B1;if(B1){const src=i<3?boats[i%2].b.position:sus.position;if(i>=3&&k>3){d.visible=false;return;}sigArc.v0.set(src.x,1.6,src.z);sigArc.v2.copy(OPSP);sigArc.v1.lerpVectors(sigArc.v0,OPSP,.5);sigArc.v1.y+=5;sigArc.getPoint((t*.35+i/8)%1,d.position);}});
+    const gk=B1?Math.min(1,Math.max(0,(k-8.3)/4.2)):0,ge=gk*gk*(3-2*gk);const GT=V(sx+2.6,0,sz+2.2);
+    gv.position.set(GV0.x+(GT.x-GV0.x)*ge,Math.sin(t*1.3)*.05,GV0.z+(GT.z-GV0.z)*ge);gv.rotation.y=Math.atan2(-(GT.z-GV0.z),GT.x-GV0.x);gvL.position.set(gv.position.x,2.4,gv.position.z);
+    route.visible=B1&&k>6.4;if(route.visible){for(let i=0;i<rN;i++){Q.lerpVectors(GV0,GT,i/(rN-1));rPos[i*3]=Q.x;rPos[i*3+1]=.3;rPos[i*3+2]=Q.z;}rG.attributes.position.needsUpdate=true;route.computeLineDistances();}
+    // ④ 설계 플랫폼
+    const C1=ph===2;dsnP.visible=C1;if(C1){const kk=Math.min(1,k/8);const key=Math.round(kk*40);if(key!==FSH._dsk){FSH._dsk=key;dsn.draw(kk);}}
+  });
+  function MSVoff(l,off){if(l._off===off)return;l._off=off;l.material.map=off?OFFTX:ONTX;l.material.needsUpdate=true;}
+  const ONTX=susL.material.map,OFFTX=txtTx('V-pass 꺼짐','#8a96a8','#ffffff',Math.round(160*1.5*1.25/.66),160);
+  FSH.keep=[g,...FISH_OBJS];}
+
+
+// ================= 어획량 기반 자원관리 상세: 기존(육안·수기) → AI 양륙관리 · TAC 실시간 · 바다로 연계 =================
+{const g=new THREE.Group();scene.add(g);g.visible=false;
+  const lab=(t,x,y,z,w,bg='#ffffff',fg='#1f2d4d',par=g,h=.66)=>{const W=w*1.25;const m=panel(txtTx(t,bg,fg,Math.round(160*W/h),160),W,h,x,y,z,par,0,0);m.children[0].visible=false;return m;};
+  const mb=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);const F='"Noto Sans KR",sans-serif';const pr=RES.pr,D=.75;
+  const PA=12,PB=15,CYC=PA+PB;
+  const mk=(draw,w,h)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return {x,tx,draw:(...a)=>{draw(x,w,h,...a);tx.needsUpdate=true;}};};
+  pr.updateMatrixWorld(true);const PW=(x,y,z)=>pr.localToWorld(V(x,y,z));
+  // ── 기존: 조사원이 줄자로 계측 · 수기 기록
+  const tbl=G(1.6,D,-2.6,0,pr);B(1.8,.7,.9,'#e9eef4',0,0,0,tbl);for(const x of[-.5,.1,.6]){const f=S(.16,'#8fd0f0',x,.78,0,tbl,8,6);f.scale.set(1.8,.6,.7);}
+  const tape=B(1.4,.03,.06,'#f2c04b',0,.86,.22,tbl);const sur=person(1.6,-3.5,'#3f62b8',0,pr,{y:D,helmet:'#ffffff'});B(.4,.5,.05,'#ffffff',.25,.7,.25,sur);
+  const oldOnly=[tbl,sur];oldOnly.forEach(o=>o.visible=false);
+  const papers=Array.from({length:4},()=>{const m=B(.5,.02,.36,mb('#ffffff'),0,0,0,g);return m;});
+  const surL=lab('수산자원조사원 · 줄자 계측 · 수기 기록',0,0,0,4.6,'#ffffff','#1f2d4d');const insL=lab('어업감독공무원 · 육안 점검',0,0,0,3.6,'#ffffff','#1f2d4d');
+  // ── 왼쪽 판: (기존) 수기 → 엑셀 / (AI) 양륙보고 ↔ AI 인식 비교
+  const L=mk((x,W,H,ph,k)=>{x.fillStyle='#0f1c3a';x.fillRect(0,0,W,H);x.textAlign='left';
+    if(ph===0){x.fillStyle='#ffd36b';x.font='bold 38px '+F;x.fillText('수기 기록 → 엑셀 취합',24,52);
+      for(let i=0;i<5;i++){const y=90+i*58;x.fillStyle='#24365f';x.fillRect(24,y,592,44);if(k>1+i*1.8){x.strokeStyle='#cfe3ff';x.lineWidth=3;x.beginPath();x.moveTo(40,y+30);for(let j=0;j<14;j++)x.lineTo(40+j*20+Math.sin(j*1.7+i)*6,y+24+Math.cos(j*2.3+i)*7);x.stroke();}
+        else{x.fillStyle='#5a6a88';x.font='26px '+F;x.fillText('기록 대기',40,y+31);}}
+    }else{x.fillStyle='#5fe0f5';x.font='bold 38px '+F;x.fillText('양륙보고 ↔ AI 인식',24,52);
+      x.font='24px '+F;x.fillStyle='#9aa8c4';x.fillText('■ 양륙보고   ',24,88);x.fillStyle='#5fe0f5';x.fillText('■ AI 인식(지능형 CCTV)',170,88);
+      const R=[[.62,.6],[.48,.86],[.7,.71]];R.forEach(([a,b],i)=>{if(k<1.5+i*1.4)return;const y=112+i*92,bad=i===1&&k>6;x.fillStyle='#cfe3ff';x.font='bold 28px '+F;x.fillText('어선 '+'①②③'[i],24,y+40);
+        x.fillStyle='#24365f';x.fillRect(150,y+8,440,24);x.fillRect(150,y+40,440,24);x.fillStyle='#9aa8c4';x.fillRect(150,y+8,440*a,24);x.fillStyle=bad?'#ff5a4a':'#5fe0f5';x.fillRect(150,y+40,440*Math.min(b,(k-1.5-i*1.4)/1.2*b),24);
+        if(bad){x.fillStyle='#ff5a4a';x.font='bold 26px '+F;x.fillText('불일치',520,y+4);}});}},640,400);
+  const Lp=panel(L.tx,7.4,4.6,10.2,4.6,5.5,g,0,0);Lp.children[0].visible=false;
+  // ── 오른쪽 판: TAC 소진율
+  const T=mk((x,W,H,ph,k)=>{x.fillStyle='#0f1c3a';x.fillRect(0,0,W,H);x.textAlign='left';x.fillStyle=ph?'#5fe0f5':'#ffd36b';x.font='bold 36px '+F;x.fillText(ph?'TAC 어선별 소진율 · 실시간':'TAC 소진율 · 수기 집계',24,52);
+    const base=[.42,.66,.55];for(let i=0;i<3;i++){const y=96+i*86;x.fillStyle='#cfe3ff';x.font='bold 28px '+F;x.fillText('어선 '+'①②③'[i],24,y+30);x.fillStyle='#24365f';x.fillRect(150,y+8,420,32);
+      x.strokeStyle='#ffffff';x.lineWidth=3;x.beginPath();x.moveTo(150+420*.9,y);x.lineTo(150+420*.9,y+48);x.stroke();
+      if(ph===0){x.fillStyle='#5a6a88';x.fillRect(150,y+8,420*base[i]*.7,32);x.fillStyle='#9aa8c4';x.font='24px '+F;x.fillText('집계 전',470,y+32);}
+      else{const v=Math.min(.95,base[i]+k*.018*(i===1?1.6:1));x.fillStyle=v>.85?'#ff9a3c':'#43d17a';x.fillRect(150,y+8,420*v,32);if(v>.85){x.fillStyle='#ff9a3c';x.font='bold 24px '+F;x.fillText('할당량 근접',440,y+74);}}}
+    x.fillStyle='#9aa8c4';x.font='22px '+F;x.fillText('흰 선: 어선별 할당량',24,H-16);},600,400);
+  const Tp=panel(T.tx,6.6,4.4,34.8,4.4,8,g,0,0);Tp.children[0].visible=false;
+  // ── AI: 불법양륙 의심 표시(정박한 어선)
+  const FV=V(20,0,2.4);const fvBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.6,3,3.2)),new THREE.LineBasicMaterial({color:'#ff5a4a'}));fvBox.position.set(FV.x,1.3,FV.z);g.add(fvBox);
+  const fvL=lab('불법양륙 의심 · 보고량 불일치',FV.x,4.6,FV.z,4.4,'#ff5a4a','#ffffff');
+  // ── AI: 바다로 시스템 → TAC · 어획증명제 · 수산물이력제
+  const HUB=V(11.5,2.6,13.5);const hub=G(HUB.x,HUB.y,HUB.z,0,g,.75);[[0,0,0,1.3],[1.3,.2,.1,1],[-1.3,.1,-.1,1.05],[.5,.7,-.2,.95]].forEach(([x,y,z,r])=>S(r,mb('#ffffff'),x,y,z,hub,10,8));
+  const hubL=lab('수협 바다로 시스템',HUB.x,HUB.y+1.9,HUB.z,3.4,'#5fe0f5','#0f1c3a');
+  const CH=[['TAC',V(19,1.4,15.5)],['어획증명제',V(25,1.4,16)],['수산물이력제',V(31,1.4,15.5)]].map(([n,p])=>{const l=lab(n,p.x,p.y,p.z,n.length>3?2.6:1.4,'#43d17a','#0f1c3a');return {l,p};});
+  const flowC=[];const mkFlow=(a,b,col,h)=>{const cv=new THREE.QuadraticBezierCurve3(a.clone(),a.clone().lerp(b,.5).add(V(0,h,0)),b.clone());const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(30)),new THREE.LineDashedMaterial({color:col,dashSize:.5,gapSize:.3}));ln.computeLineDistances();g.add(ln);
+    const dots=Array.from({length:3},()=>S(.22,glow(col),0,0,0,g,8,6));flowC.push({cv,ln,dots});return flowC[flowC.length-1];};
+  const AIP=PW(3.4,D+4.8,-1.9);mkFlow(AIP,HUB,'#7fd3ff',1.5);CH.forEach(c=>mkFlow(HUB,c.p,'#43d17a',.6));
+  // ── 화면 위 단계 표시
+  const hud=document.createElement('div');hud.style.cssText='position:absolute;left:50%;top:clamp(70px,9vh,110px);transform:translateX(-50%);background:rgba(15,28,58,.88);border-radius:12px;padding:.55em .9em .6em;font:700 clamp(12px,.95vw,18px)/1.3 "Noto Sans KR",sans-serif;color:#cfe3ff;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+  const PH=[['기존','감독공무원 육안 점검 · 조사원 줄자 계측 · 수기 기록 후 엑셀 취합','#ffd36b'],['AI 양륙관리 · TAC','지능형 CCTV 어획량 자동 인식 · 양륙보고와 실시간 비교 · TAC 소진율 실시간','#5fe0f5']];
+  hud.innerHTML='<div style="display:flex;gap:.35em">'+PH.map(p=>`<div class="rs" style="padding:.25em 1.2em;border-radius:6px;white-space:nowrap">${p[0]}</div>`).join('')+'</div><div class="rtx" style="margin-top:.4em;font-size:1.02em"></div>';
+  const rs=[...hud.querySelectorAll('.rs')],rtx=hud.querySelector('.rtx');
+  const box=document.createElement('div');box.id='callouts9';document.body.appendChild(box);box.appendChild(hud);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#5fe0f5"></i>지능형 CCTV 어획량 인식 · <i style="background:#ff5a4a;margin-left:.3em"></i>불법양륙 의심</div><div><i style="background:#43d17a"></i>바다로 시스템 → TAC · 어획증명제 · 수산물이력제</div><div style="margin-top:.35em">양륙관리 지능화 (\'27~)</div><div>TAC 기준값 정밀 산출 · 어선별 소진율 실시간 모니터링 (\'27~)</div><div>수협 바다로 시스템 고도화 (우선 추진과제)</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 3-❶</small>';box.appendChild(lg);
+  window.placeCallouts9=()=>{box.style.opacity=RES.on&&RES.c>.9?1:0;};
+  // ── 매 프레임
+  const W0=V(0,0,0),pierCams=()=>cams.slice(RES.cam0,RES.cam0+2);
+  ups.push((t,dt)=>{dt=dt||.033;const on=RES.on;g.visible=on;
+    if(!on){if(RES._was){RES._was=0;oldOnly.forEach(o=>o.visible=false);RES.sg.visible=true;RES.scanL.visible=true;pierCams().forEach(c=>{c.cone.visible=true;});}RES.c=0;RES._ph=-1;return;}
+    RES._was=1;RES.c+=dt;const cy=RES.c%CYC,ph=cy<PA?0:1,k=ph?cy-PA:cy;
+    if(RES._ph!==ph){RES._ph=ph;rs.forEach((m,i)=>{m.style.background=i===ph?PH[i][2]:'#24365f';m.style.color=i===ph?'#0f1c3a':'#cfe3ff';});rtx.textContent=PH[ph][1];rtx.style.color=PH[ph][2];}
+    const A=ph===0;oldOnly.forEach(o=>o.visible=A);RES.sg.visible=!A;RES.scanL.visible=!A;pierCams().forEach(c=>{c.cone.visible=!A;});
+    surL.visible=insL.visible=A;if(A){surL.position.copy(PW(1.6,D+3.4,-3.2));insL.position.copy(PW(-3.6,D+3,2));tape.scale.x=.6+.4*Math.abs(Math.sin(t*1.2));}
+    papers.forEach((m,i)=>{m.visible=A;if(A){const kk=(t*.25+i/4)%1;W0.copy(PW(1.6,D+1.6,-3.4)).lerp(V(10.2,2.6,5.6),kk);W0.y+=Math.sin(kk*PI)*2.5;m.position.copy(W0);m.rotation.set(t+i,t*.7,0);}});
+    const key=ph+'|'+Math.floor(k*4);if(key!==RES._lk){RES._lk=key;L.draw(ph,k);T.draw(ph,k);}
+    const bad=!A&&k>6;fvBox.visible=fvL.visible=bad;if(bad)fvBox.material.opacity=1;
+    flowC.forEach((f,i)=>{const v=!A&&k>(i===0?1:2.5);f.ln.visible=v;f.dots.forEach((d,j)=>{d.visible=v;if(v)f.cv.getPoint((t*.45+j/3)%1,d.position);});});
+    CH.forEach(c=>c.l.visible=!A&&k>2.5);hub.visible=hubL.visible=!A;
+  });
+  RES.keep=[g,...RES_OBJS];}
+
 // ================= 라벨 =================
 const TAGS=[
  ['AI 기반 북극항로 안전운항 체계 구축','gr',[-38,5,-37],[-40,-39],2.1],
@@ -1492,7 +1791,7 @@ const TAGS=[
  ['해상 공급망 조기경보','rd',[-50,6,3],[-50,6],2.4],
  ['피지컬 AI 첨단항만 구현','rd',[-31,1.5,36],[-31,22],1.75],
  ['친환경 선박전환','or',[-1.5,1.3,27.6],[0,25],2.3],
- ['피지컬 AI 어업','gr',[1,7.2,2.6],[0,7],2.4],
+ ['AI 조업 안전','gr',[1,7.2,2.6],[0,7],2.4],
  ['어획량 기반 자원관리','gr',[31,8.6,6.5],[12,6],1.8],
  ['깨끗하고 믿을 수 있는 수산물','gr',[47,6.8,4],[47,8],2.3],
  ['습지보전 및 블루카본','gr',[57.5,5.5,-31.5],[57,-30],2.4],
@@ -1500,21 +1799,21 @@ const TAGS=[
  ['AI 기반 해양바이오 산업혁신','or',[30,6,33],[33,38],2.6]];
 const tagBox=document.getElementById('tags'),tv=new THREE.Vector3();
 const tagEls=TAGS.map(([txt,c,anchor,focus,zoom])=>{const b=document.createElement('button');b.type='button';b.className='tag '+c;b.textContent=txt;tagBox.appendChild(b);
-  b.onclick=()=>{const uw=txt==='기후적응형 스마트양식',pt=txt==='피지컬 AI 첨단항만 구현',ac=txt==='AI 기반 북극항로 안전운항 체계 구축',sc=txt==='해상 공급망 조기경보',dt=txt==='해양수산 데이터·실증 기반',au=txt==='자율운항 완전무인화',wd=txt==='해상풍력·해저 전력망';UW.t=uw?1:0;PORT.on=pt;ARC.on=ac;SCM.on=sc;DAT.on=dt;AUT.on=au;AUT._lv=-1;WND.on=wd;if(au)focusOn(AUT.keep);else if(wd)focusOn(WND.keep);else focusOff();PORT.t0=ARC.t0=SCM.t0=DAT.t0=AUT.t0=WND.t0=performance.now();tagBox.style.display=(pt||ac||sc||dt||au||wd)?'none':'';
-    const tg=new THREE.Vector3(uw?-28.5:pt?-31:ac?-40:sc?-50.3:dt?-48:au?-28:wd?-12:focus[0],uw?-2:pt?1:ac?2:sc?12.7:dt?12.2:au?3:wd?1.5:0,uw?-12:pt?19:ac?-38.5:sc?4.6:dt?-19:au?-12.3:wd?-24.5:focus[1]);
-    if(uw||pt||ac||sc||dt||au||wd){const R=cam.position.distanceTo(ctl.target),az=uw?.8:pt?-.62:sc?.06:dt?.12:au?.12:wd?.08:.3,pol=uw?1.02:pt?.92:sc?1.25:dt?1.1:au?.92:wd?1.02:.8;tween={t:0,p0:ctl.target.clone(),p1:tg,z0:cam.zoom,z1:uw?3.3:pt?2.5:sc?3.1:dt?3.1:au?2.9:wd?2.1:2.2,resetOff:true,o0:cam.position.clone().sub(ctl.target),off:new THREE.Vector3(R*Math.sin(pol)*Math.sin(az),R*Math.cos(pol),R*Math.sin(pol)*Math.cos(az))};}
+  b.onclick=()=>{const uw=txt==='기후적응형 스마트양식',pt=txt==='피지컬 AI 첨단항만 구현',ac=txt==='AI 기반 북극항로 안전운항 체계 구축',sc=txt==='해상 공급망 조기경보',dt=txt==='해양수산 데이터·실증 기반',au=txt==='자율운항 완전무인화',wd=txt==='해상풍력·해저 전력망',mv=txt==='AI 해양감시',fh=txt==='AI 조업 안전',rm=txt==='어획량 기반 자원관리';UW.t=uw?1:0;PORT.on=pt;ARC.on=ac;SCM.on=sc;DAT.on=dt;if(au&&!AUT.on&&AUT.b<=0){AUT.hy=auto.rotation.y;AUT.pp.copy(auto.position);}if(!au&&AUT.on){AUT.hy=auto.rotation.y;}AUT.on=au;AUT._lv=-1;WND.on=wd;if(mv&&!MSV.on)MSV.c=0;MSV.on=mv;if(fh&&!FSH.on)FSH.c=0;FSH.on=fh;if(rm&&!RES.on)RES.c=0;RES.on=rm;if(au)focusOn(AUT.keep);else if(wd)focusOn(WND.keep);else if(mv)focusOn(MSV.keep);else if(fh)focusOn(FSH.keep);else if(rm)focusOn(RES.keep);else focusOff();PORT.t0=ARC.t0=SCM.t0=DAT.t0=AUT.t0=WND.t0=performance.now();tagBox.style.display=(pt||ac||sc||dt||au||wd||mv||fh||rm)?'none':'';
+    const tg=new THREE.Vector3(uw?-28.5:pt?-31:ac?-40:sc?-50.3:dt?-48:au?-28:wd?-12:mv?-21:fh?17:rm?22.5:focus[0],uw?-2:pt?1:ac?2:sc?12.7:dt?12.2:au?3:wd?1.5:mv?2:fh?2:rm?2:0,uw?-12:pt?19:ac?-38.5:sc?4.6:dt?-19:au?-12.3:wd?-24.5:mv?-43.5:fh?1:rm?1:focus[1]);
+    if(uw||pt||ac||sc||dt||au||wd||mv||fh||rm){const R=cam.position.distanceTo(ctl.target),az=uw?.8:pt?-.62:sc?.06:dt?.12:au?.12:wd?.08:mv?.05:fh?.1:rm?.08:.3,pol=uw?1.02:pt?.92:sc?1.25:dt?1.1:au?.92:wd?1.02:mv?1:fh?.95:rm?.95:.8;tween={t:0,p0:ctl.target.clone(),p1:tg,z0:cam.zoom,z1:uw?3.3:pt?2.5:sc?3.1:dt?3.1:au?2.9:wd?2.1:mv?2.3:fh?3:rm?3.7:2.2,d:au?AUT.TRS:1.3,resetOff:true,o0:cam.position.clone().sub(ctl.target),off:new THREE.Vector3(R*Math.sin(pol)*Math.sin(az),R*Math.cos(pol),R*Math.sin(pol)*Math.cos(az))};}
     else fly(tg,zoom);};return b;});
 function placeTags(){const w=innerWidth,h=innerHeight;TAGS.forEach((d,i)=>{const a=typeof d[2]==='function'?d[2]():tv.set(...d[2]);tv.copy(a).project(cam);
   const el=tagEls[i],x=(tv.x*.5+.5)*w,y=(-tv.y*.5+.5)*h;
   el.style.visibility=(REC?(x<20||x>w-20||y<40||y>h-10):(x<-60||x>w+60||y<10||y>h+40))?'hidden':'visible';
-  const hw=el.offsetWidth/2+6;const xc=Math.min(Math.max(x,hw),w-hw);el.style.transform=`translate(${xc}px,${y}px) translate(-50%,-100%)`;});if(window.placeCallouts)placeCallouts();if(window.placeCallouts2)placeCallouts2();if(window.placeCallouts3)placeCallouts3();if(window.placeCallouts4)placeCallouts4();if(window.placeCallouts5)placeCallouts5();if(window.placeCallouts6)placeCallouts6();}
+  const hw=el.offsetWidth/2+6;const xc=Math.min(Math.max(x,hw),w-hw);el.style.transform=`translate(${xc}px,${y}px) translate(-50%,-100%)`;});if(window.placeCallouts)placeCallouts();if(window.placeCallouts2)placeCallouts2();if(window.placeCallouts3)placeCallouts3();if(window.placeCallouts4)placeCallouts4();if(window.placeCallouts5)placeCallouts5();if(window.placeCallouts6)placeCallouts6();if(window.placeCallouts7)placeCallouts7();if(window.placeCallouts8)placeCallouts8();if(window.placeCallouts9)placeCallouts9();}
 
 // ================= 시점 이동 =================
 let tween=null;
 function fly(target,zoom){const off=cam.position.clone().sub(ctl.target);tween={t:0,p0:ctl.target.clone(),p1:target,z0:cam.zoom,z1:zoom,off};}
-function home(){focusOff();UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;AUT.on=false;WND.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
+function home(){focusOff();UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;if(AUT.on)AUT.hy=auto.rotation.y;AUT.on=false;WND.on=false;MSV.on=false;FSH.on=false;RES.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
 document.getElementById('all').onclick=home;addEventListener('keydown',e=>{if(e.key==='Escape')home();});
-function updTween(dt){if(!tween)return;tween.t=Math.min(1,tween.t+dt/1.3);const k=tween.t<.5?2*tween.t*tween.t:1-(-2*tween.t+2)**2/2;
+function updTween(dt){if(!tween)return;tween.t=Math.min(1,tween.t+dt/(tween.d||1.3));const k=tween.t<.5?2*tween.t*tween.t:1-(-2*tween.t+2)**2/2;
   ctl.target.lerpVectors(tween.p0,tween.p1,k);cam.zoom=tween.z0+(tween.z1-tween.z0)*k;
   const off=tween.resetOff?tween.o0.clone().lerp(tween.off,k):tween.off;cam.position.copy(ctl.target).add(off);cam.updateProjectionMatrix();if(tween.t>=1)tween=null;}
 function resize(){const w=innerWidth,h=innerHeight,a=w/h,H=Math.max(39.5,a<1?36/a:52/a);
@@ -1528,7 +1827,7 @@ for(let i=0;i<90;i++)step(1/30);
 document.getElementById('load').remove();
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;if(run)step(dt);updTween(dt);ctl.update();placeTags();renderer.render(scene,cam);requestAnimationFrame(frame);}
 if(!REC)requestAnimationFrame(frame);
-else{document.querySelector('.foot').style.display='none';document.querySelector('.src').style.display='none';
+else{document.querySelector('.foot').style.display='none';document.querySelector('.bl').style.display='none';
   const dyn={ice:()=>ice.position,auto:()=>auto.position};
   const f=document.createElement('div');f.id='fade';f.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none';document.body.appendChild(f);
   window.REC={frame(s){if(s.skip){for(let i=0;i<s.skip;i++)step(s.dt);return 1;}step(s.dt);const tg=typeof s.target==='string'?dyn[s.target]().clone().setY(s.ty||1):new THREE.Vector3(...s.target);
