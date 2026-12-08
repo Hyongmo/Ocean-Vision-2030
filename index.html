@@ -47,14 +47,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 .co{position:absolute;left:0;top:0;width:clamp(190px,15vw,280px);background:rgba(255,255,255,.32);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border-top:1px solid rgba(255,255,255,.65);border-right:1px solid rgba(255,255,255,.65);border-bottom:1px solid rgba(255,255,255,.65);border-radius:10px;border-left:5px solid var(--rd);box-shadow:0 4px 14px rgba(20,40,80,.18);padding:.55em .8em .6em;font:500 clamp(11px,.78vw,15px)/1.4 "Noto Sans KR",sans-serif;color:#3d4f72}
 .co b{display:block;font-weight:800;color:#1f2d4d;font-size:1.12em;margin-bottom:.15em}
 .co .yr{display:inline-block;margin-left:.35em;font-size:.82em;font-weight:700;color:#fff;background:var(--rd);border-radius:4px;padding:0 .35em;vertical-align:1px}
-#callouts,#callouts2,#callouts3,#callouts4,#callouts5,#callouts6,#callouts7,#callouts8,#callouts9,#callouts10,#callouts11,#callouts12,#callouts13,#callouts14{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+#callouts,#callouts2,#callouts3,#callouts4,#callouts5,#callouts6,#callouts7,#callouts8,#callouts9,#callouts10,#callouts11,#callouts12,#callouts13,#callouts14,#callouts15{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
 .co.gr{border-left-color:var(--gr)}.co.gr .yr{background:var(--gr)}
 #callouts svg,#callouts2 svg,#callouts3 svg,#callouts4 svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{position:absolute;right:clamp(10px,1.6vw,30px);top:clamp(80px,9vh,120px);background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4);border:1px solid rgba(255,255,255,.65);border-radius:12px;padding:.6em .9em;font:600 clamp(11px,.8vw,15px)/1.6 "Noto Sans KR",sans-serif;color:#1f2d4d;box-shadow:0 4px 18px rgba(20,40,80,.14)}
+.legend{transition:opacity .6s}.legend.lg-hide{opacity:0;pointer-events:none}
+.lgbtn{position:absolute;pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#1f2d4d;font:700 clamp(12px,.85vw,15px)/1 "Noto Sans KR",sans-serif;padding:.55em 1em;border-radius:999px;box-shadow:0 3px 10px rgba(20,40,80,.14);opacity:0;transition:opacity .4s;visibility:hidden}.lgbtn.on{opacity:1;visibility:visible}
 .legend i{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.4em;vertical-align:-1px}
 .legend small{display:block;font-weight:500;color:#5a6a88;font-size:.85em}
 #callouts12 .legend,#callouts11 .legend,#callouts4 .legend,#callouts3 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:auto;bottom:clamp(54px,5vw,80px);max-width:min(420px,40vw)}
-#callouts14 .legend,#callouts13 .legend,#callouts9 .legend,#callouts8 .legend,#callouts7 .legend,#callouts6 .legend,#callouts5 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:clamp(96px,12vh,140px);bottom:auto;max-width:min(420px,40vw)}
+#callouts15 .legend,#callouts14 .legend,#callouts13 .legend,#callouts9 .legend,#callouts8 .legend,#callouts7 .legend,#callouts6 .legend,#callouts5 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:clamp(96px,12vh,140px);bottom:auto;max-width:min(420px,40vw)}
 #callouts10 .legend{left:auto;right:clamp(10px,1.6vw,30px);top:clamp(96px,12vh,140px);bottom:auto;max-width:min(420px,32vw)}
 @media(max-width:700px){.foot span{display:none}.tag{font-size:12px}.co{width:160px;font-size:10px}}
 </style>
@@ -491,7 +493,7 @@ ups.push(t=>{sats[0].position.set(-30+Math.sin(t*.1)*3,14,-29);sats[1].position.
 
 // ================= 기후·해양 예측 =================
 const CLM={on:false,c:0,v:0};const CLM0=scene.children.length;
-{const geo=satellite();scene.add(geo);geo.position.set(9.5,10,-19);geo.scale.setScalar(.85);CLM.sat=geo;ups.push(t=>{geo.position.y=10+Math.sin(t*.6)*.15;geo.rotation.y=.4+Math.sin(t*.2)*.15;});
+{const geo=satellite();scene.add(geo);geo.position.set(9.5,4.3,-22);geo.scale.setScalar(.85);CLM.sat=geo;ups.push(t=>{geo.position.y=4.3+Math.sin(t*.6)*.15;geo.rotation.y=.4+Math.sin(t*.2)*.15;});
   const ty=G(17,8.5,-14);ty.scale.setScalar(1.6);CLM.ty=ty;const swirl=[];for(let k=0;k<2;k++){const arm=new THREE.Mesh(new THREE.TorusGeometry(1.6+k*.9,.32,6,28,PI*1.3),L(k?'#ef7a32':'#e2484d'));arm.rotation.x=PI/2;arm.rotation.z=k*PI;ty.add(arm);swirl.push(arm);}
   S(.5,'#f4f4f4',0,0,0,ty);ups.push((t,dt)=>{ty.rotation.y+=dt*1.2;});
   const cl=G(12,6.5,-10);CLM.cl=cl;cl.scale.setScalar(1.3);[[0,0,0,1.6],[1.6,.2,.3,1.3],[-1.5,.1,-.2,1.2],[.6,.8,-.6,1.2],[-.6,.7,.5,1.1]].forEach(([x,y,z,r])=>S(r,'#7b8496',x,y,z,cl,9,7));
@@ -560,7 +562,8 @@ const dd=drone('#ffffff');scene.add(dd);B(.7,.6,.7,'#c99b5a',0,-.75,0,dd);
 ups.push(t=>{const k=(Math.sin(t*.35)+1)/2;dd.position.set(55-k*17,6+Math.sin(k*PI)*3,-18-k*18);});
 const VIL_OBJS=scene.children.slice(VIL0);
 
-// ================= 해양관광(라벨 없음) =================
+const LEI={on:false,c:0};const LEI0=scene.children.length;
+// ================= 해양관광 =================
 {const ht=G(53,LT,-13,-.35);B(6,4,4,'#ffffff',0,0,0,ht);for(let i=0;i<3;i++)B(6.06,.5,4.06,'#7fc4e8',0,.8+i*1.1,0,ht);B(6.6,.3,4.6,'#2f6fb8',0,4,0,ht);
   B(3.4,.6,2.4,new THREE.MeshLambertMaterial({color:'#6fd0f0',transparent:true,opacity:.85}),-1.4,4.3,.2,ht);
   // 아쿠아리움 돔
@@ -580,6 +583,23 @@ const VIL_OBJS=scene.children.slice(VIL0);
   for(let i=0;i<2;i++){const d=new THREE.Group();person(0,0,'#2b3550',0,d,{y:0,s:.7});d.rotation.x=-PI/2.2;scene.add(d);const bub=[];for(let k=0;k<4;k++){const b=S(.12,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7}),0,0,0);bub.push(b);}
     ups.push(t=>{const x=31.6+i*2.2+Math.sin(t*.3+i)*.8,z=-20.6+i*.6;d.position.set(x,-.25,z);bub.forEach((b,k)=>{const q=(t*.8+k/4)%1;b.position.set(x+.3,-.2+q*.9,z-.2);b.material.opacity=.8*(1-q);});});}}
 
+// ================= 해양레저관광: 거점형 마리나(부잔교·요트·비즈센터) =================
+function yacht(c='#ffffff',band='#2f6fb8',sail=true){const g=new THREE.Group();const s=new THREE.Shape();s.moveTo(-1.1,-.42);s.lineTo(.5,-.42);s.quadraticCurveTo(1.05,-.3,1.3,0);s.quadraticCurveTo(1.05,.3,.5,.42);s.lineTo(-1.1,.42);s.closePath();
+  const geo=new THREE.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false});geo.rotateX(-PI/2);const h=new THREE.Mesh(geo,L(c));h.position.y=-.15;h.castShadow=true;g.add(h);
+  B(2.3,.07,.86,band,-.02,.08,0,g);B(.9,.3,.6,'#ffffff',-.35,.38,0,g);B(.6,.14,.62,'#26375e',-.25,.45,0,g);
+  if(sail){C(.03,.03,2.6,'#dfe3ea',.1,1.5,0,g,5);const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0,2.3);sh.lineTo(-1.1,0);sh.closePath();const sm=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:'#fdfdfd',side:THREE.DoubleSide}));sm.position.set(.05,.3,0);g.add(sm);g.userData.sail=sm;}
+  return g;}
+{const MZ=-14;// 부잔교: 해안(35) → 서쪽(29.2)으로 뻗은 본선 + 손가락 잔교
+  B(5.8,.16,.7,'#d9c7a3',32.1,.12,MZ);for(const x of[29.8,31.6,33.4])B(.4,.14,4.2,'#d9c7a3',x,.12,MZ);
+  for(const x of[29.4,30.8,32.2,33.6,34.6])C(.08,.08,.8,'#8a7a5a',x,.05,MZ-.4,undefined,6);
+  const berths=[[30.7,MZ-1.3,'#ffffff','#2f6fb8'],[32.5,MZ-1.3,'#ffffff','#e2484d'],[30.7,MZ+1.4,'#f4f1ea','#2f9e8a'],[32.5,MZ+1.4,'#ffffff','#ef7a32']];
+  LEI.docked=berths.map(([x,z,c,b])=>{const y=yacht(c,b);y.scale.setScalar(.72);y.rotation.y=PI/2;y.position.set(x,.05,z);scene.add(y);bob(y,x*3,.04);return y;});
+  // 마리나 비즈센터(정비·판매) — 해변 뒤 육지
+  const bz=G(43.6,LT,-11.8,-.4);B(3.2,1.6,2.2,'#ffffff',0,0,0,bz);B(3.3,.14,2.3,'#2f6fb8',0,1.6,0,bz);B(1.3,1.1,.06,'#7fc4e8',-.6,.15,1.12,bz);B(.9,.12,.06,'#2f6fb8',.8,1.25,1.12,bz);LEI.bz=bz;
+  const sy=yacht('#ffffff','#2f6fb8');sy.scale.setScalar(.75);scene.add(sy);LEI.sy=sy;
+  const loopC=new THREE.CatmullRomCurve3([[28.6,-17.4],[27.6,-20.2],[30.6,-21.8],[33.8,-20.4],[31.4,-17.6]].map(([x,z])=>new THREE.Vector3(x,0,z)),true);
+  const lp=new THREE.Vector3(),lt=new THREE.Vector3();ups.push(t=>{if(LEI.on)return;const u=(t*.02)%1;loopC.getPointAt(u,lp);loopC.getTangentAt(u,lt);sy.position.set(lp.x,.05+wave(lp.x,lp.z,t)*.5,lp.z);sy.rotation.y=Math.atan2(-lt.z,lt.x);});}
+const LEI_OBJS=scene.children.slice(LEI0);
 // ================= 습지보전 및 블루카본(해변 옆 연안 습지) =================
 const WET={on:false,c:0,v:0};const WET0=scene.children.length;
 {const WET=[[46.5,-23.4],[50,-24.6],[60,-27.2],[72,-27.2],[72,-35.5],[62,-37.8],[55,-37.2],[49.5,-33.5],[47,-28]];
@@ -2249,6 +2269,63 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   });
   CLM.keep=[g,...CLM_OBJS];}
 
+
+// ================= 해양레저관광 상세: 거점형 마리나 · 체류형 관광 · 친환경·AI 마리나 선박 =================
+{const g=new THREE.Group();scene.add(g);g.visible=false;
+  const lab=(t,x,y,z,w,bg='#ffffff',fg='#1f2d4d',par=g,h=.66)=>{const W=w*1.25*1.3;h*=1.3;const m=panel(txtTx(t,bg,fg,Math.round(160*W/h),160),W,h,x,y,z,par,0,0);m.children[0].visible=false;return m;};
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);const CYC=30;const ease=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u);};const MZ=-14;
+  // ① 입항 요트 · 이력관리 · 비즈센터
+  const inY=yacht('#ffffff','#7a5cff');inY.scale.setScalar(.72);g.add(inY);
+  const inC=new THREE.CatmullRomCurve3([V(26.8,0,-6),V(27.6,0,-10.4),V(29,0,-12.55),V(32.5,0,-12.6)]);
+  const ids=['No.0231','No.0874','No.1102','No.0517'];const idL=LEI.docked.map((y,i)=>lab('✔ '+ids[i],y.position.x,i<2?2.6:1.7,y.position.z,1.1,'#2f9e4a','#ffffff'));
+  const regL=lab('선박 이력관리 · 고유번호',31.6,3.4,-16.8,2.8,'#2f9e4a','#ffffff');
+  const cr=G(46.4,LT,-11,-.4,g);B(.2,.7,.2,'#8a8f99',-.6,.35,0,cr);B(.2,.7,.2,'#8a8f99',.6,.35,0,cr);const cy=yacht('#ffffff','#e2484d',false);cy.scale.setScalar(.6);cy.position.set(0,.85,0);cr.add(cy);person(1.1,.5,'#ef7a32',-1.2,cr,{helmet:'#f2c04b'});
+  const bzL=lab('마리나 비즈센터 · 정비·판매',44.4,3.6,-10.6,3.2,'#2f6fb8','#ffffff');
+  const mL=lab('거점형 마리나',29.6,1.4,-11,1.9,'#ffffff','#2f6fb8');
+  // ② 요트 투어 → 리조트(체류형)
+  const tour=yacht('#ffffff','#ef7a32');tour.scale.setScalar(.8);g.add(tour);for(let i=0;i<3;i++)person(-.6+i*.35,(i%2?.18:-.18),['#e2484d','#2f9e9a','#f2c04b'][i],0,tour,{y:.25,s:.55});
+  const tC=new THREE.CatmullRomCurve3([V(29,0,-12.3),V(27.4,0,-15),V(27.9,0,-19),V(31.5,0,-20.8),V(34.4,0,-18.8),V(33.6,0,-17),V(29.6,0,-16.9),V(28.8,0,-14.4)]);
+  const tLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(tC.getPoints(80).map(p=>p.clone().setY(.3))),new THREE.LineDashedMaterial({color:'#ef7a32',dashSize:.4,gapSize:.25}));tLine.computeLineDistances();g.add(tLine);
+  const tourL=lab('요트 투어',0,0,0,1.6,'#ef7a32','#ffffff');
+  const HOT=V(53,LT+4.6,-13);const arcC=new THREE.QuadraticBezierCurve3(V(35,1,-14),V(44,9,-16),HOT);const arc=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcC.getPoints(40)),new THREE.LineDashedMaterial({color:'#f2c04b',dashSize:.5,gapSize:.3}));arc.computeLineDistances();g.add(arc);
+  const arcDots=[0,1,2].map(()=>S(.2,glow('#ffe27a'),0,0,0,g,8,6));
+  const stayL=lab('리조트 숙박 · 체류형 관광',HOT.x-6,HOT.y+2.4,HOT.z+1,3.2,'#f2c04b','#1f2d4d');
+  // ③ 친환경·AI 마리나 선박(전기 추진)
+  const ey=yacht('#ffffff','#2f9e4a',false);ey.scale.setScalar(.85);g.add(ey);B(.5,.06,.4,'#2b3550',-.55,.56,0,ey);
+  const ped=G(29.4,.2,MZ,0,g);B(.3,.7,.3,'#ffffff',0,.35,0,ped);B(.32,.12,.32,'#2f9e4a',0,.62,0,ped);
+  const cab=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(29.4,.75,MZ),V(29,.9,MZ),V(28.6,.45,MZ)),10,.05,6),L('#2b3550'));g.add(cab);
+  const eL=lab('전기 추진 · 친환경·AI 마리나 선박',0,0,0,3.6,'#2f9e4a','#ffffff');const chL=lab('충전 중',29.4,1.7,MZ,1.1,'#ffffff','#2f9e4a');
+  const rip=Array.from({length:4},()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.3,.38,24),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-PI/2;g.add(m);return m;});
+  // ── 화면 위
+  const hud=document.createElement('div');hud.style.cssText='position:absolute;left:50%;top:clamp(70px,9vh,110px);transform:translateX(-50%);background:rgba(15,28,58,.9);border-radius:12px;padding:.55em 1em .6em;font:700 clamp(12px,.92vw,17px)/1.3 "Noto Sans KR",sans-serif;color:#cfe3ff;box-shadow:0 4px 14px rgba(0,0,0,.2);min-width:min(540px,44vw)';
+  const PH=[['거점형 마리나','#2f6fb8'],['체류형 관광','#ef7a32'],['친환경·AI 마리나 선박','#2f9e4a']];
+  const bar=(t,marks,max,c)=>`<div style="margin-top:.45em">${t}</div><div style="position:relative;height:1.05em;background:#24365f;border-radius:5px;margin-top:.2em">`+marks.map(([v,l],i)=>`<span style="position:absolute;left:0;top:0;bottom:0;width:${v/max*100}%;background:${c};opacity:${.45+.4*i};border-radius:5px"></span>`).join('')+`</div><div style="font-size:.88em;margin-top:.15em">`+marks.slice().reverse().map(([v,l])=>l).join(' → ')+'</div>';
+  hud.innerHTML='<div style="display:flex;gap:.35em;justify-content:center">'+PH.map(p=>`<div class="ls" style="padding:.22em .8em;border-radius:6px;white-space:nowrap">${p[0]}</div>`).join('')+'</div>'
+    +bar('마리나 이용객',[[210,"210만 명 ('30)"],[160,"160만 명 ('25)"]],210,'#ef7a32')+bar('마리나 선박·장비 수출',[[3200,"3,200만 달러 ('30)"],[1600,"1,600만 달러 ('25)"]],3200,'#2f9e4a');
+  const ls=[...hud.querySelectorAll('.ls')];
+  const box=document.createElement('div');box.id='callouts15';document.body.appendChild(box);box.appendChild(hud);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#2f6fb8"></i>거점형 마리나항만 6곳 · 마리나 비즈센터 2곳(제조·정비·판매 중개) 조속 완공</div><div><i style="background:#2f9e4a"></i>마리나 선박 이력관리제: 고유식별번호로 소유권·정비·사고 이력 관리(단계적 도입)</div><div><i style="background:#ef7a32"></i>마리나와 지역 관광을 묶은 체류형 관광</div><div><i style="background:#7fae3b"></i>친환경·AI 마리나 선박 R&D·기술이전 (~\'27)</div><div style="color:#5a6a88;font-weight:500">마리나 위치·요트 움직임은 연출</div><small>근거: 해양수산부 「수요자 맞춤형 마리나 활성화 방안」(2026.6.19, 경제관계장관회의)</small>';box.appendChild(lg);
+  window.placeCallouts15=()=>{box.style.opacity=LEI.on&&LEI.c>.9?1:0;};
+  const P=V(0,0,0),T=V(0,0,0);
+  ups.push((t,dt)=>{dt=dt||.033;const on=LEI.on;g.visible=on;
+    if(!on){if(LEI._was){LEI._was=0;LEI.docked[3].visible=true;LEI.sy.visible=true;}LEI.c=0;LEI._ph=-1;return;}LEI._was=1;
+    LEI.c+=dt;const c=LEI.c%CYC,ph=c<10?0:c<20?1:2,k=c-ph*10;
+    if(LEI._ph!==ph){LEI._ph=ph;ls.forEach((m,i)=>{m.style.background=i===ph?PH[i][1]:'#24365f';m.style.color=i===ph?'#ffffff':'#cfe3ff';});}
+    LEI.docked[3].visible=false;LEI.sy.visible=false;
+    // ①
+    const A=ph===0,u1=A?ease(k/6):1;inY.visible=true;inC.getPointAt(u1,P);inC.getTangentAt(Math.min(.999,u1),T);inY.position.set(P.x,.05+(u1<1?Math.sin(t*1.4)*.04:0),P.z);inY.rotation.y=u1<1?Math.atan2(-T.z,T.x):0;
+    idL.forEach((m,i)=>{m.visible=A&&k>6.2+i*.4;});regL.visible=A&&k>6.2;bzL.visible=A&&k>2;mL.visible=A;cr.visible=true;
+    // ②
+    const B2=ph===1;tour.visible=B2;tLine.visible=tourL.visible=B2;arc.visible=stayL.visible=B2&&k>6.5;
+    if(B2){const u=ease(k/7.5);tC.getPointAt(u,P);tC.getTangentAt(Math.min(.999,u),T);tour.position.set(P.x,.05+Math.sin(t*1.3)*.05,P.z);tour.rotation.y=Math.atan2(-T.z,T.x);tourL.position.set(P.x,2.4,P.z);}
+    arcDots.forEach((d,i)=>{d.visible=B2&&k>6.5;if(d.visible)arcC.getPoint(((t*.35)+i/3)%1,d.position);});
+    // ③
+    const C3=ph===2,u3=C3?ease((k-3.5)/5.5):0;ey.visible=C3;ped.visible=C3;cab.visible=chL.visible=C3&&k<3.5;eL.visible=C3;
+    {const x=28.6-u3*1.6,z=MZ-u3*8;ey.position.set(x,.05+Math.sin(t*1.5)*.03,z);ey.rotation.y=u3>0?Math.atan2(8,-1.6):PI;eL.position.set(x,2.4,z);
+      rip.forEach((r,i)=>{r.visible=C3&&u3>0&&u3<1;if(!r.visible)return;const w=((t*.8)+i/4)%1;const dd=.8+w*1.6;r.position.set(x+dd*.2,.25,z+dd*.98);r.scale.setScalar(1+w*2.5);r.material.opacity=.5*(1-w);});}
+  });
+  LEI.keep=[g,...LEI_OBJS];}
+
 // ================= 라벨 =================
 const TAGS=[
  ['AI 기반 북극항로 안전운항 체계 구축','gr',[-38,5,-37],[-40,-39],2.1],
@@ -2267,23 +2344,36 @@ const TAGS=[
  ['어획량 기반 자원관리','gr',[31,8.6,6.5],[12,6],1.8],
  ['깨끗하고 믿을 수 있는 수산물','gr',[47,6.8,4],[47,8],2.3],
  ['습지보전 및 블루카본','gr',[57.5,5.5,-31.5],[57,-30],2.4],
+ ['해양레저관광','or',[36,6.8,-14],[33,-13],2.4],
  ['자율운항 수거로봇','gr',[19.5,4.2,18.6],[19.5,19.5],2.8],
  ['AI 기반 해양바이오 산업혁신','or',[30,6,33],[33,38],2.6]];
 const tagBox=document.getElementById('tags'),tv=new THREE.Vector3();
 const tagEls=TAGS.map(([txt,c,anchor,focus,zoom])=>{const b=document.createElement('button');b.type='button';b.className='tag '+c;b.textContent=txt;tagBox.appendChild(b);
-  b.onclick=()=>{const uw=txt==='기후적응형 스마트양식',pt=txt==='피지컬 AI 첨단항만 구현',ac=txt==='AI 기반 북극항로 안전운항 체계 구축',sc=txt==='해상 공급망 조기경보',dt=txt==='해양수산 데이터·실증 기반',au=txt==='자율운항 완전무인화',wd=txt==='해상풍력·해저 전력망',mv=txt==='AI 해양감시',fh=txt==='AI 조업 안전',rm=txt==='어획량 기반 자원관리',ec=txt==='친환경 선박전환',il=txt==='섬을 잇는 생활교통',vl=txt==='살기 좋은 어촌과 섬',wt=txt==='습지보전 및 블루카본',cf=txt==='기후·해양 예측';UW.t=uw?1:0;PORT.on=pt;ARC.on=ac;SCM.on=sc;DAT.on=dt;if(au&&!AUT.on&&AUT.b<=0){AUT.hy=auto.rotation.y;AUT.pp.copy(auto.position);}if(!au&&AUT.on){AUT.hy=auto.rotation.y;}AUT.on=au;AUT._lv=-1;WND.on=wd;if(mv&&!MSV.on)MSV.c=0;MSV.on=mv;if(fh&&!FSH.on)FSH.c=0;FSH.on=fh;if(rm&&!RES.on)RES.c=0;RES.on=rm;if(ec&&!ECO.on)ECO.c=0;ECO.on=ec;if(il&&!ISL.on)ISL.c=0;ISL.on=il;if(vl&&!VIL.on)VIL.c=0;VIL.on=vl;if(wt&&!WET.on)WET.c=0;WET.on=wt;if(cf&&!CLM.on)CLM.c=0;CLM.on=cf;if(au)focusOn(AUT.keep);else if(wd)focusOn(WND.keep);else if(mv)focusOn(MSV.keep);else if(fh)focusOn(FSH.keep);else if(rm)focusOn(RES.keep);else if(ec)focusOn(ECO.keep);else if(il)focusOn(ISL.keep);else if(vl)focusOn(VIL.keep);else if(wt)focusOn(WET.keep);else if(cf)focusOn(CLM.keep);else focusOff();PORT.t0=ARC.t0=SCM.t0=DAT.t0=AUT.t0=WND.t0=performance.now();tagBox.style.display=(pt||ac||sc||dt||au||wd||mv||fh||rm||ec||il||vl||wt||cf)?'none':'';
-    const tg=new THREE.Vector3(uw?-28.5:pt?-31:ac?-40:sc?-50.3:dt?-48:au?-28:wd?-12:mv?-21:fh?17:rm?22.5:ec?-3:il?31:vl?40.5:wt?55:cf?16:focus[0],uw?-2:pt?1:ac?2:sc?12.7:dt?12.2:au?3:wd?1.5:mv?2:fh?2:rm?2:ec?2:il?2:vl?1.5:wt?1:cf?2.5:0,uw?-12:pt?19:ac?-38.5:sc?4.6:dt?-19:au?-12.3:wd?-24.5:mv?-43.5:fh?1:rm?1:ec?22.5:il?-30:vl?-35:wt?-30:cf?-12:focus[1]);
-    if(uw||pt||ac||sc||dt||au||wd||mv||fh||rm||ec||il||vl||wt||cf){const R=cam.position.distanceTo(ctl.target),az=uw?.8:pt?-.62:sc?.06:dt?.12:au?.12:wd?.08:mv?.05:fh?.1:rm?.08:ec?.1:il?.08:vl?.08:wt?.08:cf?.08:.3,pol=uw?1.02:pt?.92:sc?1.25:dt?1.1:au?.92:wd?1.02:mv?1:fh?.95:rm?.95:ec?.85:il?.9:vl?.82:wt?.9:cf?.9:.8;tween={t:0,p0:ctl.target.clone(),p1:tg,z0:cam.zoom,z1:uw?3.3:pt?2.5:sc?3.1:dt?3.1:au?2.9:wd?2.1:mv?2.3:fh?3:rm?3.7:ec?3:il?2.8:vl?3.6:wt?3.4:cf?2.7:2.2,d:au?AUT.TRS:1.3,resetOff:true,o0:cam.position.clone().sub(ctl.target),off:new THREE.Vector3(R*Math.sin(pol)*Math.sin(az),R*Math.cos(pol),R*Math.sin(pol)*Math.cos(az))};}
+  b.onclick=()=>{const uw=txt==='기후적응형 스마트양식',pt=txt==='피지컬 AI 첨단항만 구현',ac=txt==='AI 기반 북극항로 안전운항 체계 구축',sc=txt==='해상 공급망 조기경보',dt=txt==='해양수산 데이터·실증 기반',au=txt==='자율운항 완전무인화',wd=txt==='해상풍력·해저 전력망',mv=txt==='AI 해양감시',fh=txt==='AI 조업 안전',rm=txt==='어획량 기반 자원관리',ec=txt==='친환경 선박전환',il=txt==='섬을 잇는 생활교통',vl=txt==='살기 좋은 어촌과 섬',wt=txt==='습지보전 및 블루카본',cf=txt==='기후·해양 예측',lr=txt==='해양레저관광';UW.t=uw?1:0;PORT.on=pt;ARC.on=ac;SCM.on=sc;DAT.on=dt;if(au&&!AUT.on&&AUT.b<=0){AUT.hy=auto.rotation.y;AUT.pp.copy(auto.position);}if(!au&&AUT.on){AUT.hy=auto.rotation.y;}AUT.on=au;AUT._lv=-1;WND.on=wd;if(mv&&!MSV.on)MSV.c=0;MSV.on=mv;if(fh&&!FSH.on)FSH.c=0;FSH.on=fh;if(rm&&!RES.on)RES.c=0;RES.on=rm;if(ec&&!ECO.on)ECO.c=0;ECO.on=ec;if(il&&!ISL.on)ISL.c=0;ISL.on=il;if(vl&&!VIL.on)VIL.c=0;VIL.on=vl;if(wt&&!WET.on)WET.c=0;WET.on=wt;if(cf&&!CLM.on)CLM.c=0;CLM.on=cf;if(lr&&!LEI.on)LEI.c=0;LEI.on=lr;if(au)focusOn(AUT.keep);else if(wd)focusOn(WND.keep);else if(mv)focusOn(MSV.keep);else if(fh)focusOn(FSH.keep);else if(rm)focusOn(RES.keep);else if(ec)focusOn(ECO.keep);else if(il)focusOn(ISL.keep);else if(vl)focusOn(VIL.keep);else if(wt)focusOn(WET.keep);else if(cf)focusOn(CLM.keep);else if(lr)focusOn(LEI.keep);else focusOff();PORT.t0=ARC.t0=SCM.t0=DAT.t0=AUT.t0=WND.t0=performance.now();tagBox.style.display=(pt||ac||sc||dt||au||wd||mv||fh||rm||ec||il||vl||wt||cf||lr)?'none':'';
+    const tg=new THREE.Vector3(uw?-28.5:pt?-31:ac?-40:sc?-50.3:dt?-48:au?-28:wd?-12:mv?-21:fh?17:rm?22.5:ec?-3:il?31:vl?40.5:wt?55:cf?16:lr?34:focus[0],uw?-2:pt?1:ac?2:sc?12.7:dt?12.2:au?3:wd?1.5:mv?2:fh?2:rm?2:ec?2:il?2:vl?1.5:wt?1:cf?2.5:lr?1.5:0,uw?-12:pt?19:ac?-38.5:sc?4.6:dt?-19:au?-12.3:wd?-24.5:mv?-43.5:fh?1:rm?1:ec?22.5:il?-30:vl?-35:wt?-30:cf?-12:lr?-15:focus[1]);
+    if(uw||pt||ac||sc||dt||au||wd||mv||fh||rm||ec||il||vl||wt||cf||lr){const R=cam.position.distanceTo(ctl.target),az=uw?.8:pt?-.62:sc?.06:dt?.12:au?.12:wd?.08:mv?.05:fh?.1:rm?.08:ec?.1:il?.08:vl?.08:wt?.08:cf?.08:lr?.08:.3,pol=uw?1.02:pt?.92:sc?1.25:dt?1.1:au?.92:wd?1.02:mv?1:fh?.95:rm?.95:ec?.85:il?.9:vl?.82:wt?.9:cf?.9:lr?.9:.8;tween={t:0,p0:ctl.target.clone(),p1:tg,z0:cam.zoom,z1:uw?3.3:pt?2.5:sc?3.1:dt?3.1:au?2.9:wd?2.1:mv?2.3:fh?3:rm?3.7:ec?3:il?2.8:vl?3.6:wt?3.4:cf?2.7:lr?3.4:2.2,d:au?AUT.TRS:1.3,resetOff:true,o0:cam.position.clone().sub(ctl.target),off:new THREE.Vector3(R*Math.sin(pol)*Math.sin(az),R*Math.cos(pol),R*Math.sin(pol)*Math.cos(az))};}
     else fly(tg,zoom);};return b;});
 function placeTags(){const w=innerWidth,h=innerHeight;TAGS.forEach((d,i)=>{const a=typeof d[2]==='function'?d[2]():tv.set(...d[2]);tv.copy(a).project(cam);
   const el=tagEls[i],x=(tv.x*.5+.5)*w,y=(-tv.y*.5+.5)*h;
   el.style.visibility=(REC?(x<20||x>w-20||y<40||y>h-10):(x<-60||x>w+60||y<10||y>h+40))?'hidden':'visible';
-  const hw=el.offsetWidth/2+6;const xc=Math.min(Math.max(x,hw),w-hw);el.style.transform=`translate(${xc}px,${y}px) translate(-50%,-100%)`;});if(window.placeCallouts)placeCallouts();if(window.placeCallouts2)placeCallouts2();if(window.placeCallouts3)placeCallouts3();if(window.placeCallouts4)placeCallouts4();if(window.placeCallouts5)placeCallouts5();if(window.placeCallouts6)placeCallouts6();if(window.placeCallouts7)placeCallouts7();if(window.placeCallouts8)placeCallouts8();if(window.placeCallouts9)placeCallouts9();if(window.placeCallouts10)placeCallouts10();if(window.placeCallouts11)placeCallouts11();if(window.placeCallouts12)placeCallouts12();if(window.placeCallouts13)placeCallouts13();if(window.placeCallouts14)placeCallouts14();}
+  const hw=el.offsetWidth/2+6;const xc=Math.min(Math.max(x,hw),w-hw);el.style.transform=`translate(${xc}px,${y}px) translate(-50%,-100%)`;});if(window.placeCallouts)placeCallouts();if(window.placeCallouts2)placeCallouts2();if(window.placeCallouts3)placeCallouts3();if(window.placeCallouts4)placeCallouts4();if(window.placeCallouts5)placeCallouts5();if(window.placeCallouts6)placeCallouts6();if(window.placeCallouts7)placeCallouts7();if(window.placeCallouts8)placeCallouts8();if(window.placeCallouts9)placeCallouts9();if(window.placeCallouts10)placeCallouts10();if(window.placeCallouts11)placeCallouts11();if(window.placeCallouts12)placeCallouts12();if(window.placeCallouts13)placeCallouts13();if(window.placeCallouts14)placeCallouts14();if(window.placeCallouts15)placeCallouts15();}
 
+// ================= 설명창: 3초 보인 뒤 사라지고 '설명' 버튼으로 다시 열기 (항만은 제외) =================
+{const items=[...document.querySelectorAll('.legend')].filter(l=>l.parentElement&&l.parentElement.id!=='callouts').map(l=>{const b=document.createElement('button');b.className='lgbtn';b.textContent='설명';l.parentElement.appendChild(b);
+    const it={l,b,box:l.parentElement,on:false,t0:0,open:false,auto:true};
+    b.addEventListener('click',e=>{e.stopPropagation();it.open=!it.open;it.auto=false;l.classList.toggle('lg-hide',!it.open);b.textContent=it.open?'닫기':'설명';});return it;});
+  const place=it=>{const r=it.l.getBoundingClientRect(),b=it.b.style,bh=it.b.offsetHeight||30;const topA=r.top<innerHeight/2;
+    if(r.left<innerWidth/2){b.left=r.left+'px';b.right='auto';}else{b.right=(innerWidth-r.right)+'px';b.left='auto';}
+    if(topA){b.bottom='auto';b.top=(it.open?r.bottom+8:r.top)+'px';}else{b.top='auto';b.bottom=(it.open?innerHeight-r.top+8:innerHeight-r.bottom)+'px';}};
+  setInterval(()=>{if(REC)return;const now=performance.now();for(const it of items){const vis=it.box.style.opacity==='1';
+      if(vis&&!it.on){it.on=true;it.t0=now;it.open=false;it.auto=true;it.l.classList.remove('lg-hide');it.b.classList.remove('on');it.b.textContent='설명';}
+      else if(!vis&&it.on){it.on=false;it.b.classList.remove('on');}
+      if(it.on&&it.auto&&now-it.t0>3000){it.auto=false;it.l.classList.add('lg-hide');}
+      if(it.on&&!it.auto){it.b.classList.add('on');place(it);}}},150);}
 // ================= 시점 이동 =================
 let tween=null;
 function fly(target,zoom){const off=cam.position.clone().sub(ctl.target);tween={t:0,p0:ctl.target.clone(),p1:target,z0:cam.zoom,z1:zoom,off};}
-function home(){focusOff();UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;if(AUT.on)AUT.hy=auto.rotation.y;AUT.on=false;WND.on=false;MSV.on=false;FSH.on=false;RES.on=false;ECO.on=false;ISL.on=false;VIL.on=false;WET.on=false;CLM.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
+function home(){focusOff();UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;if(AUT.on)AUT.hy=auto.rotation.y;AUT.on=false;WND.on=false;MSV.on=false;FSH.on=false;RES.on=false;ECO.on=false;ISL.on=false;VIL.on=false;WET.on=false;CLM.on=false;LEI.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
 document.getElementById('all').onclick=home;addEventListener('keydown',e=>{if(e.key==='Escape')home();});
 function updTween(dt){if(!tween)return;tween.t=Math.min(1,tween.t+dt/(tween.d||1.3));const k=tween.t<.5?2*tween.t*tween.t:1-(-2*tween.t+2)**2/2;
   ctl.target.lerpVectors(tween.p0,tween.p1,k);cam.zoom=tween.z0+(tween.z1-tween.z0)*k;
