@@ -44,13 +44,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 .org img{height:17px;width:auto;display:block}
 .src{}
 .load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;color:var(--navy);font-size:18px}
-.co{position:absolute;left:0;top:0;width:clamp(190px,15vw,280px);background:#fff;border-radius:10px;border-left:5px solid var(--rd);box-shadow:0 4px 14px rgba(20,40,80,.18);padding:.55em .8em .6em;font:500 clamp(11px,.78vw,15px)/1.4 "Noto Sans KR",sans-serif;color:#3d4f72}
+.co{position:absolute;left:0;top:0;width:clamp(190px,15vw,280px);background:rgba(255,255,255,.32);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border-top:1px solid rgba(255,255,255,.65);border-right:1px solid rgba(255,255,255,.65);border-bottom:1px solid rgba(255,255,255,.65);border-radius:10px;border-left:5px solid var(--rd);box-shadow:0 4px 14px rgba(20,40,80,.18);padding:.55em .8em .6em;font:500 clamp(11px,.78vw,15px)/1.4 "Noto Sans KR",sans-serif;color:#3d4f72}
 .co b{display:block;font-weight:800;color:#1f2d4d;font-size:1.12em;margin-bottom:.15em}
 .co .yr{display:inline-block;margin-left:.35em;font-size:.82em;font-weight:700;color:#fff;background:var(--rd);border-radius:4px;padding:0 .35em;vertical-align:1px}
 #callouts,#callouts2,#callouts3,#callouts4,#callouts5,#callouts6,#callouts7,#callouts8,#callouts9,#callouts10,#callouts11,#callouts12,#callouts13,#callouts14{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
 .co.gr{border-left-color:var(--gr)}.co.gr .yr{background:var(--gr)}
 #callouts svg,#callouts2 svg,#callouts3 svg,#callouts4 svg{position:absolute;inset:0;width:100%;height:100%}
-.legend{position:absolute;right:clamp(10px,1.6vw,30px);top:clamp(80px,9vh,120px);background:rgba(255,255,255,.92);border-radius:10px;padding:.6em .9em;font:600 clamp(11px,.8vw,15px)/1.6 "Noto Sans KR",sans-serif;color:#1f2d4d;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.legend{position:absolute;right:clamp(10px,1.6vw,30px);top:clamp(80px,9vh,120px);background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4);border:1px solid rgba(255,255,255,.65);border-radius:12px;padding:.6em .9em;font:600 clamp(11px,.8vw,15px)/1.6 "Noto Sans KR",sans-serif;color:#1f2d4d;box-shadow:0 4px 18px rgba(20,40,80,.14)}
 .legend i{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.4em;vertical-align:-1px}
 .legend small{display:block;font-weight:500;color:#5a6a88;font-size:.85em}
 #callouts12 .legend,#callouts11 .legend,#callouts4 .legend,#callouts3 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:auto;bottom:clamp(54px,5vw,80px);max-width:min(420px,40vw)}
@@ -300,7 +300,7 @@ ups.push((t,dt)=>{for(const c of cranes){c.k+=dt;const K=x=>Math.min(1,c.k/x);
   else if(c.st==='upS'){c.yb=YSHIP+(YTOP-YSHIP)*ez(K(1.2));if(c.k>=1.2){c.st='toL';c.k=0;}}
   else if(c.st==='toL'){c.zt=ZS+(ZL-ZS)*ez(K(1.8));if(c.k>=1.8){c.st='ready';c.k=0;}}
   craneDraw(c);}});
-// 장치장: 위아래 두 블록(사이 통로로 자율주행 YT와 외부 트럭이 함께 다님)
+// 장치장: 위아래 두 블록(사이 통로로 자율주행 이송장비와 외부 트럭이 함께 다님)
 {const cells=[];for(const zs of[[14.6,18.65],[25.8,29.85]])for(let x=-38.5;x<=-22;x+=2.3)for(let z=zs[0];z<=zs[1]+.01;z+=1.35){const h=1+Math.floor(Math.random()*3);for(let k=0;k<h;k++)cells.push([x,LT+.43+k*.88,z]);}
   const by=pal.map(()=>[]);cells.forEach(c=>by[Math.floor(Math.random()*pal.length)].push(c));
   by.forEach((arr,i)=>{const im=new THREE.InstancedMesh(cGeo,boxMats[i],arr.length);const m4=new THREE.Matrix4();arr.forEach((c,j)=>{m4.makeTranslation(c[0],c[1],c[2]);im.setMatrixAt(j,m4);});im.castShadow=true;im.receiveShadow=true;scene.add(im);});
@@ -336,12 +336,12 @@ ups.push((t,dt)=>{for(const a of YASC){a.k+=dt;const K=x=>Math.min(1,a.k/x);cons
   else if(a.st==='put'){a.drop=.4+1.3*ez(K(.8));if(a.k>=.8){a.box.visible=false;a.st='lift';a.k=0;}}
   else if(a.st==='lift'){a.drop=1.7-1.3*ez(K(.7));if(a.k>=.7){a.st='idle';a.k=0;}}
   a.tr.position.z=a.z;a.box.position.set(0,4.3-a.drop-.43,a.z);a.cab.scale.y=a.drop;a.cab.position.set(0,4.3-a.drop/2,a.z);}});
-// 무인 자율주행 YT(운전석 없는 전기 트럭): 안벽 ↔ 블록 사이 통로 순환
-function ytruck(){const g=new THREE.Group();B(3.3,.28,1.3,'#3a4660',-.25,.32,0,g);
-  for(const x of[-1.5,-.5,1.1])for(const z of[-.6,.6]){const w=C(.28,.28,.2,'#1d2230',x,0,z,g,10);w.rotation.x=PI/2;w.position.y=.28;}
-  B(.85,.72,1.36,'#f4f6f8',1.78,.3,0,g);B(.87,.12,1.38,'#2f6fb8',1.78,.6,0,g);B(.05,.14,1.1,glow('#5fe0f5'),2.22,.8,0,g);
-  C(.11,.11,.16,'#2b3550',1.7,1.02,0,g,8);for(const z of[-.62,.62])C(.07,.07,.13,'#2b3550',2.16,.45,z,g,8);
-  g.userData.led=S(.07,glow('#7fe08a'),1.45,1.08,.52,g,6,4);return g;}
+// 무인 자율주행 이송장비(운전석 없는 납작한 양방향 플랫폼): 안벽 ↔ 블록 사이 통로 순환
+function ytruck(){const g=new THREE.Group();
+  for(const x of[-1.3,-.45,.45,1.3])for(const z of[-.66,.66]){const w=C(.22,.22,.16,'#1d2230',x,0,z,g,10);w.rotation.x=PI/2;w.position.y=.22;}
+  B(3.9,.18,1.36,'#2b3550',0,.26,0,g);B(3.8,.3,1.5,'#e9eef2',0,.48,0,g);B(3.62,.07,1.53,'#2f9e8a',0,.42,0,g);
+  for(const sx of[-1,1]){B(.12,.3,1.3,'#ffd36b',sx*1.96,.4,0,g);B(.04,.07,1.0,glow('#5fe0f5'),sx*2.03,.5,0,g);for(const z of[-.6,.6])C(.08,.08,.12,'#2b3550',sx*1.78,.69,z,g,8);}
+  g.userData.led=S(.07,glow('#7fe08a'),0,.66,.76,g,6,4);return g;}
 {const V=(x,z)=>new THREE.Vector3(x,0,z);const base=new THREE.CurvePath();
   const segs=[[V(-39.5,12.6),V(-21,12.6)],[V(-21,12.6),V(-19.4,12.6),V(-19.4,14.2)],[V(-19.4,14.2),V(-19.4,20.1)],[V(-19.4,20.1),V(-19.4,21.7),V(-21,21.7)],[V(-21,21.7),V(-39.5,21.7)],[V(-39.5,21.7),V(-41.1,21.7),V(-41.1,20.1)],[V(-41.1,20.1),V(-41.1,14.2)],[V(-41.1,14.2),V(-41.1,12.6),V(-39.5,12.6)]];
   segs.forEach(q=>base.add(q.length===2?new THREE.LineCurve3(q[0],q[1]):new THREE.QuadraticBezierCurve3(q[0],q[1],q[2])));
@@ -351,7 +351,7 @@ function ytruck(){const g=new THREE.Group();B(3.3,.28,1.3,'#3a4660',-.25,.32,0,g
   const BAYS=[];for(let x=-38.5;x<=-24;x+=2.3)BAYS.push(x);
   const cs=cranes.map(c=>sAt(c.cx+OFF,12.6));
   const P=new THREE.Vector3(),T=new THREE.Vector3();
-  for(let i=0;i<6;i++){const y=ytruck();const bx=new THREE.Mesh(cGeo,pick());bx.position.set(-.3,1.03,0);bx.castShadow=true;bx.visible=false;y.add(bx);y.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  for(let i=0;i<6;i++){const y=ytruck();const bx=new THREE.Mesh(cGeo,pick());bx.position.set(0,1.03,0);bx.castShadow=true;bx.visible=false;y.add(bx);y.traverse(o=>{if(o.isMesh)o.castShadow=true;});
     y.scale.setScalar(.9);scene.add(y);YTS.push(y);Object.assign(y,{box:bx,cr:i%3,s:md(cs[i%3]-6-Math.floor(i/3)*BL/2),st:'toC',s0:null,D:0,lat:0,res:null,ang:0});y.s0=cs[y.cr];y.D=1.5;}
   const latAt=(y,s)=>{if(y.s0==null)return 0;const a=md(y.s0-s),b=md(s-y.s0);if(a<=RAMP)return y.D*ez(1-a/RAMP);if(b<=RAMP&&(y.st==='leaveC'||y.st==='leaveY'))return y.D*ez(1-b/RAMP);return 0;};
   const dez=x=>6*x*(1-x);
@@ -491,7 +491,8 @@ ups.push(t=>{sats[0].position.set(-30+Math.sin(t*.1)*3,14,-29);sats[1].position.
 
 // ================= 기후·해양 예측 =================
 const CLM={on:false,c:0,v:0};const CLM0=scene.children.length;
-{const ty=G(17,8.5,-14);ty.scale.setScalar(1.6);CLM.ty=ty;const swirl=[];for(let k=0;k<2;k++){const arm=new THREE.Mesh(new THREE.TorusGeometry(1.6+k*.9,.32,6,28,PI*1.3),L(k?'#ef7a32':'#e2484d'));arm.rotation.x=PI/2;arm.rotation.z=k*PI;ty.add(arm);swirl.push(arm);}
+{const geo=satellite();scene.add(geo);geo.position.set(9.5,10,-19);geo.scale.setScalar(.85);CLM.sat=geo;ups.push(t=>{geo.position.y=10+Math.sin(t*.6)*.15;geo.rotation.y=.4+Math.sin(t*.2)*.15;});
+  const ty=G(17,8.5,-14);ty.scale.setScalar(1.6);CLM.ty=ty;const swirl=[];for(let k=0;k<2;k++){const arm=new THREE.Mesh(new THREE.TorusGeometry(1.6+k*.9,.32,6,28,PI*1.3),L(k?'#ef7a32':'#e2484d'));arm.rotation.x=PI/2;arm.rotation.z=k*PI;ty.add(arm);swirl.push(arm);}
   S(.5,'#f4f4f4',0,0,0,ty);ups.push((t,dt)=>{ty.rotation.y+=dt*1.2;});
   const cl=G(12,6.5,-10);CLM.cl=cl;cl.scale.setScalar(1.3);[[0,0,0,1.6],[1.6,.2,.3,1.3],[-1.5,.1,-.2,1.2],[.6,.8,-.6,1.2],[-.6,.7,.5,1.1]].forEach(([x,y,z,r])=>S(r,'#7b8496',x,y,z,cl,9,7));
   const bolt=new THREE.Shape();bolt.moveTo(0,0);bolt.lineTo(.5,-1.4);bolt.lineTo(.15,-1.4);bolt.lineTo(.6,-3);bolt.lineTo(-.4,-1);bolt.lineTo(0,-1);bolt.lineTo(-.4,0);bolt.closePath();
@@ -980,7 +981,7 @@ const PORT={on:false,v:0};
   const CO=[
     {a:()=>new THREE.Vector3(-29.5,LT+8.6,8.5),dx:40,dy:-150,t:'피지컬 AI 자율하역',y:"~'31",s:'안벽 크레인이 카메라·센서로 선박·적재 상태 인식 · 사람 개입 없는 하역'},
     {a:()=>ASCS[1].position.clone().setY(LT+4.6),dx:30,dy:40,t:'야드 자율하역',y:"~'31",s:'야드 크레인 자율제어·컨테이너 자동인식'},
-    {a:()=>YTS[0].position.clone().setY(LT+1.3),dx:-300,dy:30,t:'자율주행 이송장비(YT)',y:"~'28",s:'위치 스스로 인식 · 주행경로 생성 · 목적지까지 자율 이송'},
+    {a:()=>YTS[0].position.clone().setY(LT+1.3),dx:-300,dy:30,t:'자율주행 이송장비',y:"~'28",s:'위치 스스로 인식 · 주행경로 생성 · 목적지까지 자율 이송'},
     {a:()=>ctr.clone(),dx:-60,dy:140,t:'AI TOS · 장비 관제',y:"~'30",s:'선석·야드·이송 AI 에이전트의 최적 운영방안 추천과 통합 조율'},
     {a:()=>new THREE.Vector3(-42.6,LT+3.2,22.6),dx:40,dy:80,t:'AI 안전관리',y:"~'30",s:'영상·센서로 작업자 안전구역·장비 상태 실시간 감지'}];
   const els=CO.map(c=>{const d=document.createElement('div');d.className='co';d.innerHTML=`<b>${c.t}<span class="yr">${c.y}</span></b>${c.s}`;box.appendChild(d);return d;});
@@ -2129,8 +2130,13 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const mkGl=()=>{const q=G(0,0,0,0,g);q.scale.setScalar(1.4);const b=C(.22,.22,1.6,'#f2c04b',0,0,0,q,10);b.rotation.z=PI/2;B(.06,.04,1.5,'#f2c04b',0,0,0,q);B(.04,.4,.04,'#2b3550',-.7,.2,0,q);return q;};
   const gls=[-7.5,-11,-15].map((z,i)=>({o:mkGl(),z,ph:i*2.3,sp:.55+i*.08,x0:X0+1.5+i*1.5,last:0,pk:9,P:V(0,0,0)}));
   const glL=lab('해양글라이더',0,0,0,1.9,'#f2c04b','#1f2d4d');
-  const sat=satellite();g.add(sat);sat.position.set(9,11.5,-22);sat.scale.setScalar(.8);
+  const sat=CLM.sat;
   const pkts=gls.map(()=>S(.22,glow('#c8f6ff'),0,0,0,g,8,6));
+  // 위성 관측: 바다 표면을 넓게 훑음(천리안위성 2B호 해양 관측)
+  const fpW=2.6,fpD=Z1-Z0-1;const foot=new THREE.Mesh(new THREE.PlaneGeometry(fpW,fpD),mb('#ffe27a',.35));foot.rotation.x=-PI/2;g.add(foot);
+  const bmG=new THREE.BufferGeometry();bmG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(36),3));const beam=new THREE.Mesh(bmG,mb('#ffe27a',.18));g.add(beam);
+  const patches=[[8,-15,1.5,'#b5523b'],[11.5,-6.5,1.2,'#5fbf6a'],[14.5,-16.5,1.1,'#5fbf6a'],[18.5,-9,1.4,'#b5523b'],[20,-15,1,'#5fbf6a']].map(([x,z,r,c])=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,24),mb(c,0));m.rotation.x=-PI/2;m.scale.set(1,.7,1);m.position.set(x,.36,z);g.add(m);return {m,x};});
+  const redL=lab('적조 의심 해역',8,1.3,-15,2,'#b5523b','#ffffff');
   // 무인관측선과 해저 스캔
   const usv=new THREE.Group();g.add(usv);const ub=smallBoat('#f2c04b','#ffffff',1.1);usv.add(ub);
   const cone=new THREE.Mesh(new THREE.ConeGeometry(1.5,-DEP-.2,20,1,true),mb('#7fe3ff',.22));cone.position.y=(DEP-.2)/2+.1;usv.add(cone);
@@ -2145,8 +2151,8 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const drawP=(ph,k)=>{px.fillStyle='#0f1c3a';px.fillRect(0,0,520,360);px.fillStyle='#5fe0f5';px.font='bold 30px '+F;px.fillText('AI 해양예측',20,42);
     px.fillStyle='#24365f';px.fillRect(20,64,480,276);px.fillStyle='#b7d38a';px.beginPath();px.moveTo(430,64);px.lineTo(500,64);px.lineTo(500,340);px.lineTo(400,340);px.quadraticCurveTo(450,200,430,64);px.fill();
     px.font='22px '+F;
-    if(ph===0){for(let i=0;i<3;i++){const on=k>1.5+i*2.2;px.fillStyle=on?'#7fe3ff':'#4a5f8a';px.fillText((on?'● ':'○ ')+'글라이더 '+(i+1)+' 수온·염분 수신',40,110+i*40);}
-      px.fillStyle=k>6?'#ffd36b':'#4a5f8a';px.fillText((k>6?'● ':'○ ')+'해저 스캔 · 이상 물체 판정',40,230);px.fillStyle='#cfe3ff';px.fillText('관측자료 1~2시간 이내 반영',40,300);}
+    if(ph===0){px.fillStyle=k>3?'#ffe27a':'#4a5f8a';px.fillText((k>3?'● ':'○ ')+'위성 · 적조·수질 영상 수신',40,100);for(let i=0;i<3;i++){const on=k>1.5+i*2.2;px.fillStyle=on?'#7fe3ff':'#4a5f8a';px.fillText((on?'● ':'○ ')+'글라이더 '+(i+1)+' 수온·염분 수신',40,140+i*34);}
+      px.fillStyle=k>6?'#ffd36b':'#4a5f8a';px.fillText((k>6?'● ':'○ ')+'해저 스캔 · 이상 물체 판정',40,250);px.fillStyle='#cfe3ff';px.fillText('관측자료 1~2시간 이내 반영',40,300);}
     else if(ph===1){const r=40+110*ease(k/7);const gr=px.createRadialGradient(190,220,10,190,220,r);gr.addColorStop(0,'rgba(226,72,77,.95)');gr.addColorStop(1,'rgba(226,72,77,0)');px.fillStyle=gr;px.beginPath();px.arc(190,220,r,0,7);px.fill();
       if(k>5){px.strokeStyle='#b49cff';px.lineWidth=10;px.beginPath();px.moveTo(395,90);px.quadraticCurveTo(360,200,385,330);px.stroke();}
       px.fillStyle='#ffffff';px.fillText('고수온 해역 예측',40,100);if(k>5){px.fillStyle='#d9ccff';px.fillText('높은 파도 위험',250,330);}}
@@ -2205,9 +2211,9 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const PH=[['바닷속 관측','#5fe0f5'],['고수온과 태풍','#e2484d'],['예측이 바꾸는 바다','#ffd36b'],['장기 대응','#43d17a']];
   hud.innerHTML='<div style="display:flex;gap:.35em;justify-content:center">'+PH.map(p=>`<div class="cs" style="padding:.22em .8em;border-radius:6px;white-space:nowrap">${p[0]}</div>`).join('')+'</div><div class="cl" style="margin-top:.45em"></div><div class="cg" style="margin-top:.4em;display:flex;align-items:center;gap:.5em;justify-content:center"><span>수심</span><div style="position:relative;width:min(300px,24vw);height:.9em;background:#24365f;border-radius:5px"><div class="cb" style="position:absolute;left:0;top:0;bottom:0;background:#f2c04b;border-radius:5px"></div></div><span class="cn" style="min-width:4.2em;text-align:left">0m</span><span style="color:#8fa3c8;font-weight:500">/ 800m</span></div>';
   const cs=[...hud.querySelectorAll('.cs')],cl=hud.querySelector('.cl'),cg=hud.querySelector('.cg'),cb=hud.querySelector('.cb'),cn=hud.querySelector('.cn');
-  const LINE=['글라이더·무인관측선 · 표층~수심 800m 수온·염분 · 1~2시간 이내 수신','바다가 뜨거울수록 강해지는 태풍 · 한반도 해양기후 예측모델(국내 기술, ~\'30)','<span class="o0">안전</span> · <span class="o1">재해 예방</span> · <span class="o2">효율 운항</span>','생태계 장기 변화 예측(~\'29) · AI 해양환경 누적영향평가'];
+  const LINE=['위성은 표면을 넓게 · 글라이더는 깊이를 · 표층~수심 800m 수온·염분 · 1~2시간 이내 수신','바다가 뜨거울수록 강해지는 태풍 · 한반도 해양기후 예측모델(국내 기술, ~\'30)','<span class="o0">안전</span> · <span class="o1">재해 예방</span> · <span class="o2">효율 운항</span>','생태계 장기 변화 예측(~\'29) · AI 해양환경 누적영향평가'];
   const box=document.createElement('div');box.id='callouts14';document.body.appendChild(box);box.appendChild(hud);
-  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#f2c04b"></i>해양 관측 고도화: 글라이더·무인관측선, 동해 시범해역 200km×200km(\'26 하반기~)·제주(\'27 예정), 표층~수심 800m 수온·염분 1~2시간 이내 확보 (~\'28)</div><div><i style="background:#3b3f48"></i>AI 해저지형 분석: 해저 지형지물·이상 침입체 자동 판정</div><div><i style="background:#e2484d"></i>해양기후 예측모델: 우리 해역 특성을 반영한 국내 기술, 한반도 맞춤 기후변화 시나리오 (~\'30)</div><div><i style="background:#ef7a32"></i>고수온은 태풍을 키우는 열원 · 태풍 정보는 기상청</div><div><i style="background:#43d17a"></i>생태계 장기 변화 예측 → 해양보호구역 지정 등 적응 전략 (~\'29) · AI 누적영향평가</div><div><i style="background:#ffd36b"></i>예측 활용: 어선 위험 회피·귀항, 선박 항로 계획(1-❷ 해사 안전 예방·대응 지능화) · 양식장 고수온·태풍 대응(3-❷)</div><div style="color:#5a6a88;font-weight:500">태풍 강화 정도·예측 구역·항로·출하 장면·보호구역 위치는 연출</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 4-❷ 해양환경 변화 예측 역량 제고 · NOAA(열대저기압 발달 조건) · 기상청 해양 기후변화 전망(2024.12)</small>';box.appendChild(lg);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#f2c04b"></i>해양 관측 고도화: 글라이더·무인관측선, 동해 시범해역 200km×200km(\'26 하반기~)·제주(\'27 예정), 표층~수심 800m 수온·염분 1~2시간 이내 확보 (~\'28)</div><div><i style="background:#ffe27a"></i>위성 관측: 천리안위성 2B호 적조·수질·유류 감시(해양수산부) · 해수면 온도는 기상위성(천리안위성 2A호) · 후속 천리안위성 6호(\'33 발사 목표)</div><div><i style="background:#3b3f48"></i>AI 해저지형 분석: 해저 지형지물·이상 침입체 자동 판정</div><div><i style="background:#e2484d"></i>해양기후 예측모델: 우리 해역 특성을 반영한 국내 기술, 한반도 맞춤 기후변화 시나리오 (~\'30)</div><div><i style="background:#ef7a32"></i>고수온은 태풍을 키우는 열원 · 태풍 정보는 기상청</div><div><i style="background:#43d17a"></i>생태계 장기 변화 예측 → 해양보호구역 지정 등 적응 전략 (~\'29) · AI 누적영향평가</div><div><i style="background:#ffd36b"></i>예측 활용: 어선 위험 회피·귀항, 선박 항로 계획(1-❷ 해사 안전 예방·대응 지능화) · 양식장 고수온·태풍 대응(3-❷)</div><div style="color:#5a6a88;font-weight:500">태풍 강화 정도·예측 구역·항로·출하 장면·보호구역 위치는 연출</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 4-❷ 해양환경 변화 예측 역량 제고 · NOAA(열대저기압 발달 조건) · 기상청 해양 기후변화 전망(2024.12)</small>';box.appendChild(lg);
   window.placeCallouts14=()=>{box.style.opacity=CLM.on&&CLM.c>.9?1:0;};
   // ── 매 프레임
   const tmp=V(0,0,0),tmp2=V(0,0,0);
@@ -2219,13 +2225,14 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const pk=Math.floor(k*4);if(pk!==CLM._pk){CLM._pk=pk;drawP(ph,k);}
     CLM.cl.visible=ph===1;
     // ①
-    const A=ph===0;bed.visible=boxE.visible=ph<2;areaL.visible=A;
+    const A=ph===0;{const sx=X0+fpW/2+(X1-X0-fpW)*ease(k/5.5),cz=(Z0+Z1)/2;foot.visible=beam.visible=A&&k<6.2;foot.position.set(sx,.42,cz);
+      if(beam.visible){const P=sat.position,a=bmG.attributes.position.array;const cs=[[sx-fpW/2,cz-fpD/2],[sx+fpW/2,cz-fpD/2],[sx+fpW/2,cz+fpD/2],[sx-fpW/2,cz+fpD/2]];for(let e=0;e<4;e++){const c1=cs[e],c2=cs[(e+1)%4];a.set([P.x,P.y-.6,P.z,c1[0],.42,c1[1],c2[0],.42,c2[1]],e*9);}bmG.attributes.position.needsUpdate=true;bmG.computeBoundingSphere();}
+      patches.forEach(q=>{const o=A&&sx+fpW/2>q.x-1?.55:0;q.m.material.opacity+=(o-q.m.material.opacity)*.15;q.m.visible=q.m.material.opacity>.01;});redL.visible=A&&sx>9.5;}bed.visible=boxE.visible=ph<2;areaL.visible=A;
     gls.forEach((q,i)=>{q.o.visible=ph<2;const T=6.4,u=((c+q.ph)%T)/T,tri=u<.5?u*2:2-u*2;const y=-.25+(DEP+.5+.25)*tri;
       const x=q.x0+((c*q.sp+i*3)%(X1-X0-4));q.o.position.set(x,y,q.z);q.o.rotation.z=(u<.5?-.35:.35);
       if(i===0){glL.visible=A;glL.position.set(x,y+1.1,q.z);const d=Math.round(-((y+.25)/(DEP+.25))*800);cb.style.width=Math.max(0,Math.min(100,d/8))+'%';cn.textContent=Math.max(0,d)+'m';}
       if(u<q.last&&A){q.pk=0;q.P.set(x,.2,q.z);}q.last=u;q.pk+=dt;const m=pkts[i];m.visible=A&&q.pk<2.4;
       if(m.visible){const w=q.pk/2.4;if(w<.5)m.position.lerpVectors(q.P,sat.position,w*2);else m.position.lerpVectors(sat.position,PN,(w-.5)*2);}});
-    sat.visible=ph<2;sat.rotation.y=t*.2;
     usv.visible=cone.visible=usvL.visible=A;{const L0=X0+1.5,L1=X1-2,span=L1-L0,s=(k*1.6)%(2*span),fw=s<span,x=fw?L0+s:L1-(s-span);usv.position.set(x,.05,-13.5);usv.rotation.y=fw?0:PI;usvL.position.set(x,2.1,-13.5);
       const hit=A&&(k>4.5);aBox.visible=aL.visible=hit;if(hit)aBox.material.color.set(Math.sin(t*8)>0?'#ff5a5a':'#ffd36b');}
     ano.visible=ph<2;
