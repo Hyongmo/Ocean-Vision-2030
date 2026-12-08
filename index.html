@@ -1239,7 +1239,7 @@ const SCM={on:false,t0:0};
     T4.forEach(([n,c],i)=>{const on=i===3;const m=lab(n,CX-3.15+i*2.1,QY0+QH-1.25,1.45,on?c:'#24365f',on?'#0f1c3a':c,.3,.56);if(on)SCM.tierM=m;});}
   // 체계 표시(작게): KMI 공급망 AI 모니터링
   lab('KMI 공급망 AI 모니터링 · 뉴스 수집 → AI 분류 → 지식그래프 → 주간 판정',M(31,-3.9).x+4.8,M(31,-3.9).y,8.6,'#0f1c3a','#5fe0f5',.3,.5);
-  const ALL=STEPS.flat();const DUR=2.8,HOLD=8,CYC=DUR*6+HOLD;const vq=new THREE.Vector3();
+  const ALL=STEPS.flat();const DUR=1,HOLD=10,CYC=DUR*6+HOLD;const vq=new THREE.Vector3();
   ups.push(t=>{g.visible=SCM.on;SCMSCR.m.material.map=SCM.on?sTx:mapTx;if(!SCM.on)return;
     if(Math.floor(t*10)!==SCM._f){SCM._f=Math.floor(t*10);drawS(t);}
     const c=REC?(t-(SCM.recT0??(SCM.recT0=t)))%CYC:((performance.now()-SCM.t0)/1000)%CYC,k=Math.min(5,Math.floor(c/DUR));
