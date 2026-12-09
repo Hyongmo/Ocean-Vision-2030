@@ -70,7 +70,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 </style>
 <div id="stage"></div>
 <div class="sky"><svg viewBox="0 0 1600 160" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-  <circle cx="610" cy="150" r="70" fill="#fff3c4" opacity=".75"/><circle cx="610" cy="150" r="44" fill="#ffe08a" opacity=".85"/>
   <g fill="#fff" opacity=".92">
     <path d="M700 80c0-26 22-44 48-40 10-22 44-30 64-10 24-8 50 8 52 32 22 2 34 18 30 36H700z"/>
     <path d="M1120 64c0-20 18-34 38-30 8-18 34-22 50-8 18-6 40 6 40 24 18 2 26 14 24 28h-152z"/>
@@ -176,7 +175,7 @@ function ghost(objs,on,op=.3){for(const o of objs)o.traverse(c=>{if(!c.material)
   else if(c.userData.gm){const g=c.material;c.material=c.userData.gm;delete c.userData.gm;(Array.isArray(g)?g:[g]).forEach(m=>m.dispose());}});}
 // 상세 화면별 반투명 대상
 const GHOST=()=>[[PORT_OBJS,['au','uw','sc','dt']],[UW_OBJS,['wd','dt']],[[auto],['uw','fh','rm','mv']],[[...WIND_OBJS,...WIND_EXT],['au','il']],
-  [ARC_OBJS,['dt','mv']],[[...FISH_OBJS,...FSH.ext],['cf']],[CLM.bg,['rm']],[ROB.mv,['rm','bi']],[CLM.dis,['il']],[ISL.ferries,['mv']]];
+  [ARC_OBJS,['dt','mv']],[[...FISH_OBJS,...FSH.ext],['cf']],[CLM.bg,['rm']],[ROB.mv,['rm','bi','fh']],[CLM.dis,['il']],[ISL.ferries,['mv']]];
 function applyGhost(md){const on=new Set(),all=new Set();for(const [l,ms] of GHOST())for(const o of l){all.add(o);if(ms.includes(md))on.add(o);}for(const o of all)ghost([o],on.has(o));}
 // 월드는 모두 보이고, 걸리는 것만 숨김
 function focusHide(hide){focusOff();for(const o of hide)o.traverse(c=>c.layers.set(2));}
@@ -230,7 +229,10 @@ function drone(c='#f4f4f4'){const g=new THREE.Group();B(.9,.3,.9,c,0,0,0,g);for(
 // 사람(단순 인형): 서 있거나 앉은 모습
 const SKIN='#f3c9a0';
 function person(x,z,c='#2f6fb8',ry=0,par=scene,o={}){const g=G(x,o.y??LT,z,ry,par,o.s??.8);
-  if(o.sit){C(.2,.24,.55,c,0,.45,0,g,7);S(.18,SKIN,0,1.2,0,g,7,5);}
+  if(o.swim){const top=o.swim===2?c:SKIN;
+    if(o.sit){C(.22,.24,.22,c,0,.45,0,g,7);C(.2,.22,.33,top,0,.67,0,g,7);S(.18,SKIN,0,1.2,0,g,7,5);}
+    else{C(.12,.14,.5,SKIN,0,0,0,g,6);C(.22,.24,.24,c,0,.5,0,g,7);C(.2,.22,.38,top,0,.74,0,g,7);S(.18,SKIN,0,1.3,0,g,7,5);}}
+  else if(o.sit){C(.2,.24,.55,c,0,.45,0,g,7);S(.18,SKIN,0,1.2,0,g,7,5);}
   else{C(.12,.14,.5,o.leg||'#3a4660',0,0,0,g,6);C(.2,.24,.62,c,0,.5,0,g,7);S(.18,SKIN,0,1.3,0,g,7,5);}
   if(o.helmet)S(.2,o.helmet,0,o.sit?1.28:1.38,0,g,7,4).scale.y=.55;
   if(o.hair)S(.19,o.hair,0,o.sit?1.25:1.35,-.03,g,7,4).scale.y=.7;
@@ -604,13 +606,13 @@ const LEI={on:false,c:0};const LEI0=scene.children.length;
   const dl=G(0,4.4,0,0,aq);S(.5,'#6f8fd0',0,0,0,dl,8,6).scale.set(2,.7,.7);put(new THREE.ConeGeometry(.25,.5,4),'#5f7fc0',0,.45,0,dl);ups.push((t,dt)=>{dl.rotation.y+=dt*.8;dl.position.y=4.4+Math.sin(t*2)*.3;});
   const uc=['#e2484d','#ef7a32','#2f9e9a','#f2c04b','#7fae3b'];
   [[36,-6],[37.5,-12],[40,-16.5],[42.6,-19.5],[38.5,-3]].forEach(([x,z],i)=>{C(.05,.05,1.6,'#888',x,LT,z);put(new THREE.ConeGeometry(1,.5,8),uc[i%5],x,LT+1.75,z);B(1.2,.06,.6,uc[(i+2)%5],x+.9,LT,z+.4).rotation.y=.4;});
-  for(let i=0;i<8;i++){const x=rnd(35.5,42),z=rnd(-17,-2);if(!inPoly(x,z,[[33.4,-3],[34.3,-12],[38.3,-19],[45.5,-22.6],[43.5,-14],[40.5,-6],[38.5,-1]]))continue;person(x,z,uc[i%5],rnd(-1,1));}
+  for(let i=0;i<8;i++){const x=rnd(35.5,42),z=rnd(-17,-2);if(!inPoly(x,z,[[33.4,-3],[34.3,-12],[38.3,-19],[45.5,-22.6],[43.5,-14],[40.5,-6],[38.5,-1]]))continue;person(x,z,uc[i%5],rnd(-1,1),scene,{swim:1+(i%2)});}
   // 이안류 경고 감시탑
-  const lg=G(39.4,LT,-9.5,-.3);for(const [x,z] of[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])B(.14,2.4,.14,'#8a5a3a',x,0,z,lg);B(1.6,.2,1.6,'#e2484d',0,2.4,0,lg);B(1.4,1,.1,'#ffffff',0,2.6,-.7,lg);person(0,0,'#e2484d',0,lg,{y:2.6});
+  const lg=G(39.4,LT,-9.5,-.3);for(const [x,z] of[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])B(.14,2.4,.14,'#8a5a3a',x,0,z,lg);B(1.6,.2,1.6,'#e2484d',0,2.4,0,lg);B(1.4,1,.1,'#ffffff',0,2.6,-.7,lg);person(0,0,'#e2484d',0,lg,{y:2.6,swim:1});
   const ws=G(1.4,0,.4,0,lg);C(.05,.05,1.8,'#888',0,0,0,ws);panel(tex((x,w,h)=>{x.fillStyle='#ffd23f';x.beginPath();x.moveTo(w/2,10);x.lineTo(w-14,h-10);x.lineTo(14,h-10);x.closePath();x.fill();x.strokeStyle='#1d2a44';x.lineWidth=8;x.stroke();
     x.strokeStyle='#2f5fb3';x.lineWidth=7;x.beginPath();x.moveTo(w/2-30,h-40);x.quadraticCurveTo(w/2,h-80,w/2+30,h-40);x.stroke();x.fillStyle='#1d2a44';x.beginPath();x.arc(w/2,62,9,0,7);x.fill();},160,140),.9,.8,0,2.2,0,ws,0);}
 // 서핑·다이버·바나나보트
-{const sf=[];for(let i=0;i<3;i++){const g=new THREE.Group();B(1.6,.12,.5,['#f2c04b','#ef7a32','#2f9e9a'][i],0,0,0,g);person(0,0,['#2f6fb8','#e2484d','#7fae3b'][i],PI/2,g,{y:.12,s:.7});scene.add(g);sf.push({g,ph:i*2.1});}
+{const sf=[];for(let i=0;i<3;i++){const g=new THREE.Group();B(1.6,.12,.5,['#f2c04b','#ef7a32','#2f9e9a'][i],0,0,0,g);person(0,0,['#2f6fb8','#e2484d','#7fae3b'][i],PI/2,g,{y:.12,s:.7,swim:1+(i%2)});scene.add(g);sf.push({g,ph:i*2.1});}
   ups.push(t=>{sf.forEach(({g,ph},i)=>{const k=((t*.12+ph*.1)%1);g.position.set(32.4-k*6,wave(32.4-k*6,-5-i*2.6,t)+.1,-5-i*2.6+Math.sin(t+ph)*.3);g.rotation.y=PI;g.rotation.z=Math.sin(t*1.6+ph)*.12;});});
   for(let i=0;i<2;i++){const d=new THREE.Group();person(0,0,'#2b3550',0,d,{y:0,s:.7});d.rotation.x=-PI/2.2;scene.add(d);const bub=[];for(let k=0;k<4;k++){const b=S(.12,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7}),0,0,0);bub.push(b);}
     ups.push(t=>{const x=35+i*1.5+Math.sin(t*.3+i)*.5,z=-18.3-i*.4;d.position.set(x,-.25,z);bub.forEach((b,k)=>{const q=(t*.8+k/4)%1;b.position.set(x+.3,-.2+q*.9,z-.2);b.material.opacity=.8*(1-q);});});}}
@@ -2412,33 +2414,34 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const BLK=[[36,-6,1.5],[37.5,-12,1.5],[40,-16.5,1.5],[38.5,-3,1.5],[39.4,-9.5,1.3],[37.4,-9,1.7],[35.9,-7.1,.9],[34.6,-3.2,.5],[35.1,-8,.5],[35.8,-12.6,.5]];
     const free=(x,z,r=.55)=>inPoly(x,z,SAND)&&BLK.every(([a,b,q])=>Math.hypot(x-a,z-b)>q+r);
     const AN=[];// 흔들림
-    const lie=(x,z,ry,c,par=g)=>{const p=person(x,z,c,ry,par,{y:LT+.16,s:.7});p.rotation.z=PI/2;return p;};
+    let swn=0;const sw=()=>1+(swn++%2);
+    const lie=(x,z,ry,c,par=g)=>{const p=person(x,z,c,ry,par,{y:LT+.16,s:.7,swim:sw()});p.rotation.z=PI/2;return p;};
     const towel=(x,z,ry)=>{const t=B(1.3,.04,.62,cl(),x,LT,z,g);t.rotation.y=ry;};
     // 파라솔 아래 돗자리에 누운 사람
     for(const [x,z] of [[36,-6],[37.5,-12],[40,-16.5],[38.5,-3]])lie(x+.9,z+.4,.4,cl());
     // 돗자리 더 깔기
     let n=0;for(let k=0;k<60&&n<6;k++){const x=R(34.8,40.6),z=R(-14.5,-2);if(!free(x,z,.8))continue;const ry=R(-.6,.6);towel(x,z,ry);lie(x,z,ry,cl());BLK.push([x,z,.9]);n++;}
     // 서 있거나 앉아 노는 사람
-    n=0;for(let k=0;k<200&&n<24;k++){const x=R(34.6,40.8),z=R(-14.8,-1.5);if(!free(x,z,.35))continue;const sit=R(0,1)<.3;const p=person(x,z,cl(),R(0,6.28),g,{sit,y:sit?LT-.15:LT,s:.75,hair:R(0,1)<.5?'#2a2a33':undefined});BLK.push([x,z,.4]);if(!sit&&R(0,1)<.5)AN.push([p,R(0,6),LT]);n++;}
+    n=0;for(let k=0;k<200&&n<24;k++){const x=R(34.6,40.8),z=R(-14.8,-1.5);if(!free(x,z,.35))continue;const sit=R(0,1)<.3;const p=person(x,z,cl(),R(0,6.28),g,{sit,y:sit?LT-.15:LT,s:.75,hair:R(0,1)<.5?'#2a2a33':undefined,swim:sw()});BLK.push([x,z,.4]);if(!sit&&R(0,1)<.5)AN.push([p,R(0,6),LT]);n++;}
     // 비치발리볼
     const vc=G(37.4,LT+.02,-9,.5,g);B(1.5,.02,2.8,'#f6e6b8',0,0,0,vc);for(const [w,d,x,z] of[[1.5,.06,0,-1.4],[1.5,.06,0,1.4],[.06,2.8,-.75,0],[.06,2.8,.75,0]])B(w,.03,d,'#ffffff',x,0,z,vc);
     for(const x of[-.85,.85])C(.04,.04,1.3,'#ffffff',x,0,0,vc,5);B(1.7,.3,.03,'#2b3550',0,.95,0,vc);
-    const vp=[[-.4,-.9],[.4,-.7],[-.35,.8],[.4,.95]].map(([x,z],i)=>{const p=person(x,z,i<2?'#e2484d':'#2f6fb8',i<2?0:PI,vc,{y:0,s:.72});AN.push([p,i*1.3,0,1]);return p;});
+    const vp=[[-.4,-.9],[.4,-.7],[-.35,.8],[.4,.95]].map(([x,z],i)=>{const p=person(x,z,i<2?'#e2484d':'#2f6fb8',i<2?0:PI,vc,{y:0,s:.72,swim:sw()});AN.push([p,i*1.3,0,1]);return p;});
     const ball=S(.16,'#ffd23f',0,0,0,vc,10,8);
     // 모래성과 아이들
     const sc=G(35.9,LT,-7.1,0,g);C(.45,.55,.3,'#e8cf8a',0,0,0,sc,8);for(const [x,z] of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]]){C(.1,.12,.5,'#e8cf8a',x,.3,z,sc,6);put(new THREE.ConeGeometry(.13,.2,6),'#e2484d',x,.9,z,sc);}
-    person(-.6,.3,'#ff7fa8',1.4,sc,{sit:true,y:-.15,s:.5});person(.6,-.2,'#f2c04b',-1.6,sc,{sit:true,y:-.15,s:.5});person(.1,.75,'#2f9e9a',3,sc,{y:0,s:.5});
+    person(-.6,.3,'#ff7fa8',1.4,sc,{sit:true,y:-.15,s:.5,swim:2});person(.6,-.2,'#f2c04b',-1.6,sc,{sit:true,y:-.15,s:.5,swim:1});person(.1,.75,'#2f9e9a',3,sc,{y:0,s:.5,swim:1});
     // 물가를 걷는 사람
     const WK=[];const sh=[[34.3,-3.2],[34.9,-8],[35.6,-12.6]];const shC=new THREE.CatmullRomCurve3(sh.map(([x,z])=>new THREE.Vector3(x+.2,LT,z)));
-    for(let i=0;i<6;i++){const p=person(0,0,cl(),0,g,{s:.75});WK.push([p,i/6,R(.025,.045),i%2?1:-1]);}
+    for(let i=0;i<6;i++){const p=person(0,0,cl(),0,g,{s:.75,swim:sw()});WK.push([p,i/6,R(.025,.045),i%2?1:-1]);}
     // 얕은 물: 튜브·물장구
     const SW=[];for(const [x,z,c] of[[33.1,-4.4,'#ff7fa8'],[32.6,-6.6,'#f2c04b'],[33.4,-9.2,'#2f9e9a'],[32.4,-10.6,'#e2484d'],[33.8,-7.6,'#ffffff']]){const t=new THREE.Group();t.position.set(x,0,z);g.add(t);
-      const tor=new THREE.Mesh(new THREE.TorusGeometry(.42,.15,8,16),L(c));tor.rotation.x=PI/2;t.add(tor);person(0,0,cl(),R(0,6),t,{sit:true,y:-.35,s:.6});SW.push([t,R(0,6)]);}
+      const tor=new THREE.Mesh(new THREE.TorusGeometry(.42,.15,8,16),L(c));tor.rotation.x=PI/2;t.add(tor);person(0,0,cl(),R(0,6),t,{sit:true,y:-.35,s:.6,swim:sw()});SW.push([t,R(0,6)]);}
     for(const [x,z] of[[33.9,-5.6],[34.2,-10],[33.5,-11.6],[34,-3.6]]){const t=new THREE.Group();t.position.set(x,0,z);g.add(t);S(.2,SKIN,0,.15,0,t,7,5);const sp=new THREE.Mesh(new THREE.RingGeometry(.25,.33,16),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}));sp.rotation.x=-PI/2;sp.position.y=.12;t.add(sp);SW.push([t,R(0,6),sp]);}
     // 바나나보트
     const bb=new THREE.Group();g.add(bb);const js=B(.9,.3,.45,'#e2484d',0,0,0,bb);person(-.05,0,'#2b3550',PI/2,bb,{sit:true,y:.05,s:.55});
     const ban=new THREE.Mesh(new THREE.CapsuleGeometry(.22,2.2,4,8),L('#ffd23f'));ban.rotation.z=PI/2;ban.position.set(-2.6,.12,0);bb.add(ban);
-    for(let i=0;i<4;i++)person(-1.8-i*.55,0,['#2f9e9a','#ff7fa8','#2f6fb8','#ef7a32'][i],PI/2,bb,{sit:true,y:.05,s:.5});
+    for(let i=0;i<4;i++)person(-1.8-i*.55,0,['#2f9e9a','#ff7fa8','#2f6fb8','#ef7a32'][i],PI/2,bb,{sit:true,y:.05,s:.5,swim:1+(i%2)});
     const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.45,.2,0),new THREE.Vector3(-1.4,.2,0)]),new THREE.LineBasicMaterial({color:'#ffffff'}));bb.add(rope);
     const wk=Array.from({length:3},()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.2,.3,16),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-PI/2;g.add(m);return m;});
     // 카약·패들보드
@@ -2452,11 +2455,11 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const ft=G(43.2,LT,-6.6,-.4,g);B(2.4,1.3,1.2,'#ffffff',0,.25,0,ft);B(2.42,.3,1.22,'#ef7a32',0,1.25,0,ft);B(1.3,.5,.06,'#2b3550',.1,.75,-.61,ft);B(1.5,.06,.5,'#ef7a32',.1,1.25,-.85,ft);
     for(const [x,z] of[[-.8,.6],[.8,.6]])C(.22,.22,.15,'#2b3550',x,0,z,ft,10).rotation.x=PI/2;
     const ftL=lab('카페·푸드트럭',43.2,3.2,-6.6,1.7,'#ef7a32','#ffffff');
-    for(let i=0;i<4;i++)person(-.6+i*.75,-1.25-(i%2)*.25,cl(),PI,ft,{s:.72});
+    for(let i=0;i<4;i++)person(-.6+i*.75,-1.25-(i%2)*.25,cl(),PI,ft,{s:.72,swim:i%2?sw():0});
     const tb=G(41.3,LT,-4.4,0,g);C(.4,.4,.08,'#ffffff',0,.6,0,tb,10);C(.05,.05,.6,'#888',0,0,0,tb,5);C(.04,.04,1.4,'#888',0,.6,0,tb,5);put(new THREE.ConeGeometry(.9,.4,8),'#2f9e9a',0,2.1,0,tb);
     person(-.6,0,'#f2c04b',PI/2,tb,{sit:true,y:.1,s:.65});person(.6,0,'#2f6fb8',-PI/2,tb,{sit:true,y:.1,s:.65});
     // 리조트 옥상 수영장·테라스
-    const hp=G(53,LT,-13,-.35,g);[[-2.4,-.5],[-1.2,.6],[-.4,-.2]].forEach(([x,z],i)=>person(x,z,['#ff7fa8','#2f6fb8','#f2c04b'][i],i,hp,{sit:true,y:4.5,s:.6}));
+    const hp=G(53,LT,-13,-.35,g);[[-2.4,-.5],[-1.2,.6],[-.4,-.2]].forEach(([x,z],i)=>person(x,z,['#ff7fa8','#2f6fb8','#f2c04b'][i],i,hp,{sit:true,y:4.5,s:.6,swim:sw()}));
     for(const [x,z] of[[1.4,-.9],[2.3,-.9]]){B(.5,.12,1.1,'#ffffff',x,4.3,z,hp);}lie(1.4,-.9,PI/2,'#e2484d',hp).position.y=4.48;
     person(2,1,'#7fae3b',3,hp,{y:4.3,s:.65});person(2.6,.7,'#9b5cd6',2.5,hp,{y:4.3,s:.65});
     const V3=new THREE.Vector3();
