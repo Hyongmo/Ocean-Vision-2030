@@ -174,7 +174,7 @@ function ghost(objs,on,op=.3){for(const o of objs)o.traverse(c=>{if(!c.material)
   else if(c.userData.gm){const g=c.material;c.material=c.userData.gm;delete c.userData.gm;(Array.isArray(g)?g:[g]).forEach(m=>m.dispose());}});}
 // 상세 화면별 반투명 대상
 const GHOST=()=>[[PORT_OBJS,['au','uw','sc','dt']],[UW_OBJS,['wd','dt']],[[auto],['uw','fh','rm','mv']],[[...WIND_OBJS,...WIND_EXT],['au','il']],
-  [ARC_OBJS,['dt','mv']],[[...FISH_OBJS,...FSH.ext],['cf']],[CLM.bg,['rm']],[ROB.mv,['rm','bi']],[CLM.dis,['il']],[ISL.ferries,['mv']],[DAT_OBJS,['mv']]];
+  [ARC_OBJS,['dt','mv']],[[...FISH_OBJS,...FSH.ext],['cf']],[CLM.bg,['rm']],[ROB.mv,['rm','bi']],[CLM.dis,['il']],[ISL.ferries,['mv']]];
 function applyGhost(md){const on=new Set(),all=new Set();for(const [l,ms] of GHOST())for(const o of l){all.add(o);if(ms.includes(md))on.add(o);}for(const o of all)ghost([o],on.has(o));}
 // 월드는 모두 보이고, 걸리는 것만 숨김
 function focusHide(hide){focusOff();for(const o of hide)o.traverse(c=>c.layers.set(2));}
@@ -1746,7 +1746,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     wait.visible=ph===0&&k>2.6;wait.position.set(AG[k<7.2?1:k<11.4?0:2].P.x,LT+6.2,AG[k<7.2?1:k<11.4?0:2].P.z);
     const bk=ph===1?Math.min(6,Math.floor(k/0.8)):0;if(bk!==MSV._bk||ph===1&&Math.floor(t*4)!==MSV._bt){MSV._bk=bk;MSV._bt=Math.floor(t*4);drawBoard(bk);}
   });
-  MSV.keep=[g,patrol,dr,ray];MSV.hide=[...WIND_OBJS,...WIND_EXT];}
+  MSV.keep=[g,patrol,dr,ray];MSV.hide=[...WIND_OBJS,...WIND_EXT,...DAT_OBJS];}
 
 
 // ================= AI 조업 안전 상세: 위험 작업 기계화 · 어선 상태 진단 · 불법어업 감시 · 어선 설계 플랫폼 =================
