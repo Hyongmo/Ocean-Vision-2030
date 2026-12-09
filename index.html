@@ -153,16 +153,18 @@ flat([[-58,-30.5],[-56.6,-30.5],[-56.6,35],[-58,35]],'#b8bdc6');
 flat([[57,14],[58.6,14],[58.6,26.6],[57,26.6]],'#b8bdc6');
 flat([[-14.5,24.6],[30,24.6],[30,26.4],[-14.5,26.4]],'#c7ccd4');
 function island(cx,cz,r,seed){const p=[];for(let i=0;i<12;i++){const a=i/12*PI*2;const k=.8+.2*Math.sin(i*2.3+seed);p.push([cx+Math.cos(a)*r*k*1.3,cz+Math.sin(a)*r*k*.82]);}return land(p);}
-island(12,-40,4.6,1);island(36,-37,7.2,2);
+const ISLE_A=island(12,-40,4.6,1),ISLE_B=island(36,-37,7.2,2);
 // 나무
 function inPoly(x,z,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
 const NOT=[[-62,-22,-36,-6],[-62,-2,-36,30],[-46,8,-13,36.5],[-16,24,32,30],[32,-24,58,16],[50,-26,66,-6],[-16,28,50,46.5],[-60,-31,-54,30],[55,12,61,28]];
 const trees=[];for(let i=0;i<900&&trees.length<130;i++){const x=rnd(-66,68),z=rnd(-30,48);if(!inPoly(x,z,MAIN))continue;if(NOT.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d))continue;if(trees.some(([u,v])=>Math.hypot(u-x,v-z)<3))continue;trees.push([x,z]);}
-for(const p of[[33,-38],[39,-35],[41,-39],[10,-41],[30,-36]])trees.push(p);
+for(const p of[[33,-38],[39,-35],[41,-39],[30,-36]])trees.push(p);
 {const tg=new THREE.ConeGeometry(1,2.4,7),tk=new THREE.CylinderGeometry(.18,.22,.8,6);
   const im=new THREE.InstancedMesh(tg,L('#5fae5a'),trees.length),ik=new THREE.InstancedMesh(tk,L('#8a6a4a'),trees.length);im.castShadow=true;ik.castShadow=true;
   const m4=new THREE.Matrix4();trees.forEach(([x,z],i)=>{const s=rnd(.7,1.15);m4.compose(new THREE.Vector3(x,LT+.8+1.2*s,z),new THREE.Quaternion(),new THREE.Vector3(s,s,s));im.setMatrixAt(i,m4);
     m4.makeTranslation(x,LT+.4,z);ik.setMatrixAt(i,m4);});scene.add(im,ik);}
+// 작은 섬(섬 교통)의 나무: 섬과 함께 숨길 수 있게 따로
+const ISLE_A_T=new THREE.Group();scene.add(ISLE_A_T);{const g=ISLE_A_T;g.position.set(10,0,-41);put(new THREE.ConeGeometry(1,2.4,7),'#5fae5a',0,LT+.8+1.2*.95,0,g).scale.setScalar(.95);put(new THREE.CylinderGeometry(.18,.22,.8,6),'#8a6a4a',0,LT+.4,0,g);}
 
 // 집중 모드: 바탕(바다·땅·나무·빛)과 지정한 것만 남기고 나머지는 잠시 그리지 않음
 const BASE=new Set(scene.children);
@@ -504,6 +506,7 @@ const autoLoop=loop([[-16,-12],[-8,-16],[1,-15],[3,-9],[-6,-6.5],[-14,-7]]);foll
   ups.push(t=>{const u0=(t*2.2/L0)%1;dots.forEach((m,i)=>{const u=(u0+(i+1)*.014)%1;autoLoop.getPointAt(u,p);m.position.set(p.x,.32,p.z);const tn=autoLoop.getTangentAt(u);m.rotation.y=Math.atan2(-tn.z,tn.x);});
     if(auto.userData.lidar)auto.userData.lidar.rotation.y=t*4;});}
 
+const MSV0=scene.children.length;
 // ================= AI 해양감시 =================
 const patrol=new THREE.Group();{const s=smallBoat('#ffffff','#e9eef4',1.35);patrol.add(s);B(.05,.45,1.5,'#2f5fb3',1.2,.3,0,s);B(.05,.2,1.5,'#e2484d',1.2,.8,0,s);
   C(.05,.05,1.3,'#999',-.9,1.6,0,s);B(.8,.08,.14,'#f2c04b',-.9,2.9,0,s);B(.06,.4,.4,'#2f5fb3',-1.95,.4,0,s);}
@@ -515,6 +518,7 @@ ups.push(t=>{dr.position.set(-5+Math.cos(t*.5)*5,7.5+Math.sin(t*1.3)*.3,-40+Math
 {const scan=new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:'#ff6b6b',transparent:true,side:THREE.DoubleSide}));scan.rotation.x=-PI/2;scene.add(scan);
   ups.push(t=>{const k=(t*.45)%1;scan.scale.setScalar(1+k*5);scan.material.opacity=.7*(1-k);scan.position.set(dr.position.x,.25,dr.position.z);});}
 
+const MSV_BASE=scene.children.slice(MSV0);
 // ================= 위성 =================
 function satellite(){const g=new THREE.Group();B(1,1.2,1,'#e9d9a6',0,-.6,0,g);for(const s of[-1,1])B(2.6,.08,1.1,'#3f62b8',s*1.9,-.04,0,g);return g;}
 const sats=[satellite(),satellite(),satellite()];sats.forEach(s=>scene.add(s));
@@ -1621,7 +1625,7 @@ const WND={on:false,t0:0,v:0};
     lh.rotation.y=t*2;beams.forEach((b,i)=>b.material.opacity=.35+.3*Math.sin(t*3+i*2));
     {const a=t*.6;dr.position.set(DT[0]+Math.cos(a)*3.2,10.6+Math.sin(t*.8)*1.2,DT[1]+.8+Math.sin(a)*1.2);dr.rotation.y=-a;dcone.position.set(dr.position.x,dr.position.y-1,dr.position.z);dcone.lookAt(DT[0],10.45,DT[1]+.8);dcone.rotateX(PI/2);}
   });
-  WND.keep=[g,...WIND_OBJS];WND.hide=[...CLM_OBJS,auto,...WIND_EXT];}
+  WND.keep=[g,...WIND_OBJS];WND.hide=[...CLM_OBJS,auto,...WIND_EXT,ISLE_A,ISLE_A_T,...ISL_OBJS,...ISL.ferries,...MSV_BASE];}
 
 
 // ================= AI 해양감시 상세: 흩어진 감시 → AI 융복합 분석 · MSI =================
