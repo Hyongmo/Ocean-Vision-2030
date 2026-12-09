@@ -1756,7 +1756,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     wait.visible=ph===0&&k>2.6;wait.position.set(AG[k<7.2?1:k<11.4?0:2].P.x,LT+6.2,AG[k<7.2?1:k<11.4?0:2].P.z);
     const bk=ph===1?Math.min(6,Math.floor(k/0.8)):0;if(bk!==MSV._bk||ph===1&&Math.floor(t*4)!==MSV._bt){MSV._bk=bk;MSV._bt=Math.floor(t*4);drawBoard(bk);}
   });
-  MSV.keep=[g,patrol,dr,ray];MSV.hide=[...WIND_OBJS,...WIND_EXT,...DAT_OBJS];}
+  MSV.keep=[g,patrol,dr,ray];MSV.hide=[...WIND_OBJS,...WIND_EXT,...DAT_OBJS,ice];}
 
 
 // ================= AI 조업 안전 상세: 위험 작업 기계화 · 어선 상태 진단 · 불법어업 감시 · 어선 설계 플랫폼 =================
