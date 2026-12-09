@@ -2359,7 +2359,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const C3=ph===3,pk3=C3?ease(k/2):0;paLine.visible=paF.visible=paL.visible=C3;paF.material.opacity=.3*pk3;
     DEV.forEach((d,i)=>{const s=C3?ease((k-3-i*.8)/1.2):0;d.m.visible=d.l.visible=s>0;d.m.scale.setScalar(Math.max(.01,s));});cumL.visible=C3&&k>6;
   });
-  CLM.keep=[g,...CLM_OBJS];}
+  CLM.keep=[g,...CLM_OBJS,...ISL_OBJS,...ISL.ferries,...VIL_OBJS,...LEI_OBJS,...CRU_OBJS];}
 
 
 // ================= 해양레저관광 상세: 거점형 마리나 · 체류형 관광 · 친환경·AI 마리나 선박 =================
