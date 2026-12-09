@@ -218,6 +218,15 @@ function dashes(curve,color,y,seg=.8,gap=.7,speed=2,w=.22){const Lc=curve.getLen
 function rings(x,y,z,color='#7fe3ff',n=3,period=2.4){for(let i=0;i<n;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.07,6,28),new THREE.MeshBasicMaterial({color,transparent:true}));
   r.rotation.x=PI/2;r.position.set(x,y,z);scene.add(r);ups.push(t=>{const k=((t/period)+i/n)%1;r.scale.setScalar(.3+k*2.2);r.material.opacity=1-k;});}}
 function tex(draw,w=256,h=160){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+// 냉장차 표시: 적재함 양옆 띠·눈송이·「냉장」 글자, 적재함 앞 위 냉각기
+let REEFER_TX=null;
+function reeferMark(par,L,y0,H,W,fx){if(!REEFER_TX)REEFER_TX=tex((x,w,h)=>{x.fillStyle='#2f86d0';x.fillRect(0,h*.72,w,h*.14);
+    x.save();x.translate(h*.36,h*.4);x.strokeStyle='#2f86d0';x.lineWidth=h*.06;x.lineCap='round';for(let i=0;i<3;i++){x.save();x.rotate(i*Math.PI/3);x.beginPath();x.moveTo(-h*.26,0);x.lineTo(h*.26,0);x.stroke();
+      for(const sg of[-1,1]){x.beginPath();x.moveTo(sg*h*.15,0);x.lineTo(sg*h*.22,-h*.07);x.moveTo(sg*h*.15,0);x.lineTo(sg*h*.22,h*.07);x.stroke();}x.restore();}x.restore();
+    x.fillStyle='#1f5fa8';x.font='bold '+Math.round(h*.4)+'px "Noto Sans KR",sans-serif';x.textBaseline='middle';x.fillText('냉장',h*.74,h*.42);},512,200);
+  const dw=Math.min(L*.86,H*2.56),dh=dw/2.56,m0=new THREE.MeshBasicMaterial({map:REEFER_TX,transparent:true,depthWrite:false});
+  for(const sg of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(dw,dh),m0);m.position.set(-L*.04,y0+H*.5,sg*(W/2+.012));m.rotation.y=sg>0?0:Math.PI;m.renderOrder=2;par.add(m);}
+  B(.3,.42,W*.7,'#cfd6de',fx+.15,y0+H-.42,0,par);for(let i=0;i<3;i++)B(.02,.06,W*.6,'#7a8696',fx+.31,y0+H-.34+i*.11,0,par);}
 const BILL=[],FACEHOOK=[];let BILLON=false;
 function panel(tx,w,h,x,y,z,par=scene,rx=-.25,ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);par.add(m);if(BILLON)BILL.push(m);
   const f=new THREE.Mesh(new THREE.BoxGeometry(w+.24,h+.24,.12),L('#2b3550'));f.position.set(0,0,-.07);m.add(f);return m;}
@@ -849,26 +858,62 @@ const SFD={on:false,c:0};const SFD0=scene.children.length;
 {const r=room(46,6,15,7,-.08,'#f3efe6','#e8eef4',3.6);SFD.r=r;B(15.4,.4,.5,'#8a4fb0',0,3.6,-3.3,r);B(.5,.4,7.4,'#8a4fb0',-7.5,3.6,0,r);B(.5,.4,7.4,'#8a4fb0',7.5,3.6,0,r);
   for(let i=0;i<5;i++){const ry=-7.2+i*.3;B(.06,3.6,.06,'#8a4fb0',-7.6,0,-3+i*1.5,r);}
   panel(fishTx,2.6,1.6,-3,2.4,-3.05,r,0);
-  B(6,.9,1.4,'#dfe6ee',-3.4,.2,-.4,r);for(let i=0;i<6;i++)B(.7,.35,.6,i%2?'#5aa7d9':'#ffffff',-5.6+i*.9,1.1,-.4,r);
-  for(const [x,z,c] of[[-5.2,1.1,'#ffffff'],[-3,1.2,'#ffffff'],[-.8,1,'#ffffff']])person(x,z,c,PI,r,{y:.2,helmet:'#ffffff'});
+  // 사람 최종 검수·포장 작업대(로봇 라인 다음 → 냉장차 적재, 연출)
+  B(6,.9,1.4,'#dfe6ee',3.4,.2,-.4,r);
+  const WK=[[1.6,.75],[3.8,.75],[6.0,.75]].map(([x,z])=>person(x,z,'#ffffff',PI/2,r,{y:.2,helmet:'#ffffff'}));SFD.wk=WK;
   // 로봇 팔과 컨베이어
-  B(5,.5,1,'#4a5568',3.6,.2,0,r);const cbx=[];for(let i=0;i<4;i++)cbx.push(B(.6,.35,.6,'#5aa7d9',0,.7,0,r));SFD.cbx=cbx;ups.push(t=>{cbx.forEach((b,i)=>{b.position.x=1.3+((t*.7+i*1.2)%4.6);});});
-  for(const [x,ph] of[[2.4,0],[5,1.7]]){const arm=G(x,.2,-1.4,0,r);C(.35,.4,.6,'#ef7a32',0,0,0,arm);const up=G(0,.6,0,0,arm);B(.3,1.8,.3,'#ef7a32',0,0,0,up);const fa=G(0,1.8,0,0,up);B(1.6,.26,.26,'#ef7a32',.8,0,0,fa);B(.2,.4,.4,'#555',1.6,-.3,0,fa);
-    ups.push(t=>{arm.rotation.y=Math.sin(t*.9+ph)*1.1+.6;up.rotation.z=Math.sin(t*1.2+ph)*.25;fa.rotation.z=-.5+Math.sin(t*1.5+ph)*.3;});}
+  B(5,.5,1,'#4a5568',-3.6,.2,0,r);const cbx=[];for(let i=0;i<4;i++)cbx.push(B(.6,.35,.6,'#5aa7d9',0,.7,0,r));SFD.cbx=cbx;ups.push(t=>{cbx.forEach((b,i)=>{b.position.x=-5.9+((t*.7+i*1.2)%4.6);});});
+  for(const [x,ph] of[[-4.8,0],[-2.2,1.7]]){const arm=G(x,.2,-1.4,0,r);C(.35,.4,.6,'#ef7a32',0,0,0,arm);const up=G(0,.6,0,0,arm);B(.3,1.8,.3,'#ef7a32',0,0,0,up);const fa=G(0,1.8,0,0,up);B(1.6,.26,.26,'#ef7a32',.8,0,0,fa);B(.2,.4,.4,'#555',1.6,-.3,0,fa);
+    ups.push(t=>{arm.rotation.y=-PI/2+Math.sin(t*.9+ph)*.6;up.rotation.z=Math.sin(t*1.2+ph)*.25;fa.rotation.z=-.5+Math.sin(t*1.5+ph)*.3;});}
   // 냉동탑차
-  const tk=G(0,LT,0);B(3.4,1.8,1.5,'#f4f8fc',0,.3,0,tk);B(1.1,1.3,1.5,'#2f6fb8',2.3,.3,0,tk);panel(tex((x,w,h)=>{x.fillStyle='#f4f8fc';x.fillRect(0,0,w,h);x.strokeStyle='#4aa6e0';x.lineWidth=8;for(let i=0;i<3;i++){x.save();x.translate(w/2,h/2);x.rotate(i*PI/3);x.beginPath();x.moveTo(-50,0);x.lineTo(50,0);x.stroke();x.restore();}},128,128),1,1,-.3,1.2,.78,tk,0);
+  const tk=G(0,LT,0);B(3.4,1.8,1.5,'#f4f8fc',0,.3,0,tk);B(1.1,1.3,1.5,'#2f6fb8',2.3,.3,0,tk);reeferMark(tk,3.4,.3,1.8,1.5,1.7);
   for(const [x,z] of[[-1.2,.65],[-1.2,-.65],[2.2,.65],[2.2,-.65]])C(.32,.32,.25,'#333',x,.05,z,tk,8).rotation.x=PI/2;
-  {const A=new THREE.Vector3(51.4,LT,11.1),Bp=new THREE.Vector3(58.6,LT,11),ang=-Math.atan2(Bp.z-A.z,Bp.x-A.x),sm=u=>u*u*(3-2*u);
-    ups.push(t=>{tk.visible=!SFD.on;const k=t%18;let u=0,back=false;if(k<3)u=0;else if(k<9)u=sm((k-3)/6);else if(k<12)u=1;else{u=1-sm((k-12)/6);back=true;}
+  {const A=new THREE.Vector3(51.4,LT,11.1),Bp=new THREE.Vector3(56.2,LT,11),ang=-Math.atan2(Bp.z-A.z,Bp.x-A.x),sm=u=>u*u*(3-2*u);
+    ups.push(t=>{tk.visible=!SFD.on;const k=t%24;let u=0,back=false;if(k<18)u=0;else if(k<20.5)u=sm((k-18)/2.5);else if(k<21.5)u=1;else{u=1-sm((k-21.5)/2.5);back=true;}
       tk.position.lerpVectors(A,Bp,u);tk.rotation.y=back?ang+PI:ang;});}
-  const t2=G(54,LT,14.5,PI/2);B(3,1.6,1.4,'#f4f8fc',0,.3,0,t2);B(1,1.2,1.4,'#7fae3b',2,.3,0,t2);}
+  // 검수·포장 흐름: 로봇 라인 끝 → 검수(1) → 포장(2) → 끝자리(3) → 냉장차 적재(작업자 3이 운반)
+  {const SL=[[1.6,-.4],[3.8,-.4],[6.0,-.4]],IN=[-1.3,.875,0],TY=1.275,REAR=[3.19,4.76],HOME=[6.0,.75],PER=6,WSP=1.8;
+    const pool=Array.from({length:5},()=>{const m=B(.7,.35,.6,'#ffffff',0,0,0,r);const lid=B(.72,.07,.62,'#2f6fb8',0,.35,0,m);m.userData.lid=lid;m.visible=false;return m;});
+    const st=[{m:pool[0],sl:0,from:null,s:-9},{m:pool[1],sl:1,from:null,s:-9},{m:pool[2],sl:2,from:null,s:-9}];let carry=null,last=-99,free=pool.slice(3);
+    const truckHere=(t,ahead)=>{if(SFD.on){const c=SFD.c%30;return !(c+ahead>=11&&c<20);}const k=t%24;return k+ahead<18;};
+    const lerp=(a,b,u)=>a+(b-a)*u,sm2=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u);};
+    const w3=WK[2];
+    ups.push((t,dt)=>{if(t<last)last=t-PER;
+      if(t-last>=PER&&truckHere(t,3.4)){last=t;
+        const end=st.find(q=>q.sl===2);if(end){st.splice(st.indexOf(end),1);carry={m:end.m,s:t};}
+        st.forEach(q=>{q.from=q.sl;q.sl++;q.s=t;});
+        const nm=free.shift();if(nm){nm.userData.lid.visible=false;st.push({m:nm,sl:0,from:-1,s:t});}}
+      for(const q of st){const u=sm2((t-q.s)/1.0),[x1,z1]=SL[q.sl];q.m.visible=true;
+        if(q.from===null||u>=1){q.m.position.set(x1,TY,z1);}
+        else if(q.from<0){q.m.position.set(lerp(IN[0],x1,u),lerp(IN[1],TY,u)+Math.sin(u*PI)*.35,lerp(IN[2],z1,u));}
+        else{const [x0,z0]=SL[q.from];q.m.position.set(lerp(x0,x1,u),TY+Math.sin(u*PI)*.12,lerp(z0,z1,u));}
+        if(q.sl===1&&t-q.s>2.6)q.m.userData.lid.visible=true;if(q.sl===0)q.m.userData.lid.visible=false;}
+      // 작업자 1·2: 상자를 살피고 포장하는 동작
+      WK.slice(0,2).forEach((w,i)=>{const busy=st.some(q=>q.sl===i&&t-q.s>.8);w.rotation.z=busy?-.12-Math.max(0,Math.sin(t*(i?3.2:2.4)+i))*.14:0;});
+      // 작업자 3: 냉장차로 운반
+      let wx=HOME[0],wz=HOME[1],ry=PI/2,lean=0;
+      if(carry){const e=t-carry.s,d=Math.hypot(REAR[0]-HOME[0],REAR[1]-HOME[1]),tw=d/WSP;const go=Math.atan2(-(REAR[1]-HOME[1]),REAR[0]-HOME[0]),bk=Math.atan2(-(HOME[1]-REAR[1]),HOME[0]-REAR[0]);
+        if(e<.4){lean=-.2;}
+        else if(e<.4+tw){const u=(e-.4)/tw;wx=lerp(HOME[0],REAR[0],u);wz=lerp(HOME[1],REAR[1],u);ry=go;}
+        else if(e<.9+tw){wx=REAR[0];wz=REAR[1];ry=0;lean=-.15;}
+        else if(e<.9+2*tw){const u=(e-.9-tw)/tw;wx=lerp(REAR[0],HOME[0],u);wz=lerp(REAR[1],HOME[1],u);ry=bk;}
+        const walking=(e>=.4&&e<.4+tw)||(e>=.9+tw&&e<.9+2*tw);
+        if(e<.4+tw+.3){const fx=Math.cos(ry),fz=-Math.sin(ry);if(e<.4){const u=e/.4;carry.m.position.set(lerp(SL[2][0],wx+fx*.35,u),lerp(TY,1.05,u),lerp(SL[2][1],wz+fz*.35,u));}
+          else carry.m.position.set(wx+fx*.35,1.05+(walking?Math.abs(Math.sin(t*9))*.04:0),wz+fz*.35);carry.m.visible=true;}
+        else if(e<.9+tw){const u=(e-.4-tw-.3)/.2;carry.m.position.set(lerp(wx+.35,wx+1.1,u),1.05,wz);carry.m.visible=u<1;}
+        else{carry.m.visible=false;}
+        if(e>=.9+2*tw){carry.m.visible=false;free.push(carry.m);carry=null;}
+        w3.position.y=.2+(walking?Math.abs(Math.sin(t*9))*.06:0);}
+      else w3.position.y=.2;
+      w3.position.x=wx;w3.position.z=wz;w3.rotation.y=ry;w3.rotation.z=lean;});}
+}
 const SFD_OBJS=scene.children.slice(SFD0);
 
 const AMR0=scene.children.length;
 // ================= 부두 ↔ 위판장 자동 이송 로봇(AMR) =================
 {const PL=(x,z)=>[22+.99875*x-.05*z,8+.05*x+.99875*z],ML=(x,z)=>[46+.9968*x-.0799*z,6+.0799*x+.9968*z];
   flat([[36.1,8.3],[48.6,9.4],[48.4,12.7],[36.1,11.5]],'#d3d7de');flat([[48.5,9.5],[54,9.7],[54,12.7],[48.4,12.7]],'#d3d7de');
-  const pts=[PL(7.25,1.3),PL(8.8,.5),PL(13.8,.5),ML(-4.4,4.2),ML(-.4,3.3),ML(.9,1.6),ML(2.6,1.9),ML(3.3,3.6),ML(2,5.6),[39.2,11.9],PL(13.8,2.25),PL(8.8,2.25)];
+  const pts=[PL(7.25,1.3),PL(8.8,.5),PL(13.8,.5),ML(-8.2,4.4),ML(-6.6,3.9),ML(-5.8,1.75),ML(-4.2,2.1),ML(-3.4,3.6),ML(-3.6,5.4),[39.2,11.9],PL(13.8,2.25),PL(8.8,2.25)];
   const R=loop(pts);dashes(R,'#5fe0f5',LT+.05,.3,.5,0,.07);
   const STP=[pts[0],pts[5]],DW=2.6,sp=1.3,N=600,Lr=R.getLength();
   const us=STP.map(([x,z])=>{let best=0,bd=1e9;for(let i=0;i<N;i++){const q=R.getPointAt(i/N);const d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;best=i/N;}}return best;});
@@ -2513,15 +2558,15 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const lab=(t,x,y,z,w,bg='#ffffff',fg='#1f2d4d',par=g,h=.66)=>{const W=w*1.25*1.3;h*=1.3;const m=panel(txtTx(t,bg,fg,Math.round(160*W/h),160),W,h,x,y,z,par,0,0);m.children[0].visible=false;return m;};
   const V=(x,y,z)=>new THREE.Vector3(x,y,z);const CYC=30;const ease=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u);};const F='"Noto Sans KR",sans-serif';
   // ① AI 가공: 센서 게이트 → 불량 분리 → 포장
-  const gate=G(2.1,.7,0,0,sub);for(const z of[-.62,.62])B(.12,1.3,.12,'#2b3550',0,0,z,gate);B(.2,.2,1.4,'#2b3550',0,1.3,0,gate);const gl=B(.5,.08,1.1,glow('#5fe0f5'),0,1.22,0,gate);
+  const gate=G(-5.1,.7,0,0,sub);for(const z of[-.62,.62])B(.12,1.3,.12,'#2b3550',0,0,z,gate);B(.2,.2,1.4,'#2b3550',0,1.3,0,gate);const gl=B(.5,.08,1.1,glow('#5fe0f5'),0,1.22,0,gate);
   const beam=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4,1,true),new THREE.MeshBasicMaterial({color:'#7fe3ff',transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));beam.position.set(0,.68,0);gate.add(beam);
-  const bin=G(5,0,1.7,0,sub);B(1.1,.6,.9,'#e2484d',0,0,0,bin);B(1.12,.06,.92,'#b0303a',0,.6,0,bin);
+  const bin=G(-2.2,0,1.7,0,sub);B(1.1,.6,.9,'#e2484d',0,0,0,bin);B(1.12,.06,.92,'#b0303a',0,.6,0,bin);
   const packs=[];for(let i=0;i<6;i++){const p=B(.55,.4,.55,'#ffffff',0,0,0,sub);B(.57,.08,.57,'#2f6fb8',0,.2,0,p);p.visible=false;packs.push(p);}
   const fish=Array.from({length:7},(_,i)=>{const f=S(.22,'#ff8a5c',0,0,0,sub,8,6);f.scale.set(1.9,.6,.9);const tg=lab(i%3===1?'✕ 불량':'✔ 신선도 A',0,0,0,1.1,i%3===1?'#e2484d':'#2f9e4a','#ffffff',sub);tg.scale.setScalar(.75);return {f,tg,bad:i%3===1,o:i/7};});
-  const gateL=lab('시각·촉각 센서 · 신선도·크기·불량 인식',.6,3.1,0,3.6,'#0f1c3a','#7fe3ff',sub);
-  const binL=lab('불량 자동 분리',5,1.7,2.4,1.8,'#e2484d','#ffffff',sub);const packL=lab('AI 로봇 전처리·포장',6.6,4.2,-1.2,2.4,'#ef7a32','#ffffff',sub);
+  const gateL=lab('시각·촉각 센서 · 신선도·크기·불량 인식',-6.6,3.1,0,3.6,'#0f1c3a','#7fe3ff',sub);
+  const binL=lab('불량 자동 분리',-2.2,1.7,2.4,1.8,'#e2484d','#ffffff',sub);const packL=lab('AI 로봇 전처리·포장',-1.6,4.2,-1.2,2.4,'#ef7a32','#ffffff',sub);const qcL=lab('최종 검수·포장 → 냉장차 적재',3.6,3.4,-.4,3.2,'#2f6fb8','#ffffff',sub);
   // ② 콜드체인과 이력: 냉동탑차 → 매장 → 소비자 QR
-  const tr=G(0,LT,0,0,g);B(3.2,1.7,1.4,'#f4f8fc',0,.3,0,tr);B(1.05,1.25,1.4,'#2f6fb8',2.15,.3,0,tr);for(const [x,z] of[[-1.1,.62],[-1.1,-.62],[2.1,.62],[2.1,-.62]])C(.3,.3,.22,'#333',x,.05,z,tr,8).rotation.x=PI/2;
+  const tr=G(0,LT,0,0,g);B(3.2,1.7,1.4,'#f4f8fc',0,.3,0,tr);B(1.05,1.25,1.4,'#2f6fb8',2.15,.3,0,tr);reeferMark(tr,3.2,.3,1.7,1.4,1.6);for(const [x,z] of[[-1.1,.62],[-1.1,-.62],[2.1,.62],[2.1,-.62]])C(.3,.3,.22,'#333',x,.05,z,tr,8).rotation.x=PI/2;
   const tL=lab('❄ 운송 온도 기록 중',0,0,0,2.4,'#5aa7d9','#ffffff');
   const shop=G(60.8,LT,10.4,-.3,scene);B(3,2,2.2,'#ffffff',0,0,0,shop);B(3.3,.3,2.5,'#2f9e4a',0,2,0,shop);B(1.6,1.1,.06,'#bfe6ff',0,.4,1.12,shop);
   const cons=person(59.6,12.6,'#7a5cff',-.4,g);const phone=B(.22,.36,.05,'#1f2d4d',59.75,1.85,12.45,g);
@@ -2547,20 +2592,20 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   hud.innerHTML='<div style="display:flex;gap:.35em;justify-content:center">'+PH.map(p=>`<div class="fs" style="padding:.22em .8em;border-radius:6px;white-space:nowrap">${p[0]}</div>`).join('')+'</div><div class="fl" style="margin-top:.45em"></div>';
   const fs=[...hud.querySelectorAll('.fs')],fl=hud.querySelector('.fl');
   const box=document.createElement('div');box.id='callouts16';document.body.appendChild(box);box.appendChild(hud);
-  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#ef7a32"></i>피지컬 AI 수산물 가공: 시각·촉각 멀티모달 센서로 신선도·크기·불량 실시간 인식·분류, 전처리·가공·포장 AI 로봇 자동 수행 (~\'31)</div><div><i style="background:#5aa7d9"></i>스마트 유통: 생산~소비 품질·환경·이력 데이터 연계, 품질·등급 판별, 콜드체인 최적화, 물량·가격 예측 (~\'31)</div><div><i style="background:#e2484d"></i>AI 수산관측: 뉴스·통계·보고서 지식그래프로 수급 현안 원인 즉시 분석, LLM 정책 질의응답·대응 시나리오 추천 (\'27~)</div><div style="color:#5a6a88;font-weight:500">QR 이력 조회·원인 예시는 연출</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 3-❸ 수산물 유통·가공 구조 혁신</small>';box.appendChild(lg);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#ef7a32"></i>피지컬 AI 수산물 가공: 시각·촉각 멀티모달 센서로 신선도·크기·불량 실시간 인식·분류, 전처리·가공·포장 AI 로봇 자동 수행 (~\'31)</div><div><i style="background:#5aa7d9"></i>스마트 유통: 생산~소비 품질·환경·이력 데이터 연계, 품질·등급 판별, 콜드체인 최적화, 물량·가격 예측 (~\'31)</div><div><i style="background:#e2484d"></i>AI 수산관측: 뉴스·통계·보고서 지식그래프로 수급 현안 원인 즉시 분석, LLM 정책 질의응답·대응 시나리오 추천 (\'27~)</div><div style="color:#5a6a88;font-weight:500">QR 이력 조회·원인 예시·검수 작업자 동선은 연출</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 3-❸ 수산물 유통·가공 구조 혁신</small>';box.appendChild(lg);
   window.placeCallouts16=()=>{box.style.opacity=SFD.on&&SFD.c>.9?1:0;};
-  const TR0=V(44.2,0,10.4),TR1=V(57.2,0,11.4);
+  const TR0=V(51.4,0,11.1),TR1=V(56.2,0,11);
   ups.push((t,dt)=>{dt=dt||.033;const on=SFD.on;g.visible=sub.visible=on;
     if(!on){if(SFD._was){SFD._was=0;SFD.cbx.forEach(b=>b.visible=true);}SFD.c=0;SFD._ph=-1;return;}SFD._was=1;
     SFD.c+=dt;const c=SFD.c%CYC,ph=c<10?0:c<20?1:2,k=c-ph*10;
     if(SFD._ph!==ph){SFD._ph=ph;fs.forEach((m,i)=>{m.style.background=i===ph?PH[i][1]:'rgba(36,54,95,.55)';m.style.color=i===ph?'#ffffff':'#cfe3ff';});fl.textContent=LN[ph];SFD._k=-1;}
     SFD.cbx.forEach(b=>b.visible=false);
     // ①
-    const A=ph===0;gate.visible=bin.visible=true;gateL.visible=A;binL.visible=A&&k>3;packL.visible=A&&k>4;gl.material.color.set(Math.sin(t*6)>0?'#7fe3ff':'#ffffff');
-    let packed=0;fish.forEach(q=>{const w=((k*.16)+q.o)%1;const x=.9+w*5.6;q.f.visible=A;q.tg.visible=A&&x>2.3&&!(q.bad&&x>4.9);
-      if(q.bad&&x>4.7){const j=Math.min(1,(x-4.7)/.5);q.f.position.set(4.7+.3*j,.82+Math.sin(j*PI)*.8-.3*j,1.7*j);}else{q.f.position.set(x,.82,0);}
-      if(!q.bad&&x>6.1)q.f.visible=false;q.tg.position.set(x,1.55,0);if(!q.bad&&x>5.8)packed++;});
-    const np=A?Math.min(6,Math.floor(k*.6)):6;packs.forEach((p,i)=>{p.visible=i<np;p.position.set(6.8,.2+Math.floor(i/3)*.42,-1.6+(i%3)*.6);});
+    const A=ph===0;gate.visible=bin.visible=true;gateL.visible=A;binL.visible=A&&k>3;packL.visible=A&&k>4;qcL.visible=A&&k>5.5;gl.material.color.set(Math.sin(t*6)>0?'#7fe3ff':'#ffffff');
+    let packed=0;fish.forEach(q=>{const w=((k*.16)+q.o)%1;const x=-6.3+w*5.6;q.f.visible=A;q.tg.visible=A&&x>-4.9&&!(q.bad&&x>-2.3);
+      if(q.bad&&x>-2.5){const j=Math.min(1,(x-(-2.5))/.5);q.f.position.set(-2.5+.3*j,.82+Math.sin(j*PI)*.8-.3*j,1.7*j);}else{q.f.position.set(x,.82,0);}
+      if(!q.bad&&x>-1.1)q.f.visible=false;q.tg.position.set(x,1.55,0);if(!q.bad&&x>-1.4)packed++;});
+    const np=A?Math.min(6,Math.floor(k*.6)):6;packs.forEach((p,i)=>{p.visible=i<np;p.position.set(-.4,.2+Math.floor(i/3)*.42,-1.6+(i%3)*.6);});
     // ②
     const B2=ph===1,u=ease((k-1)/6);tr.visible=true;const P=V(0,0,0).lerpVectors(TR0,TR1,B2?u:0);tr.position.set(P.x,LT,P.z);tr.rotation.y=-Math.atan2(TR1.z-TR0.z,TR1.x-TR0.x);
     tL.visible=B2&&k>.8;tL.position.set(P.x,3.4,P.z);shop.visible=cons.visible=true;phone.visible=B2&&k>7.2;qr.visible=B2&&k>7.4;shopL.visible=B2&&k>2;
@@ -2736,6 +2781,29 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     prods.forEach((b,i)=>{const s=k-4.8-i*.5;b.visible=C3&&s>0;if(!b.visible)return;const a=V(24.4,LT+2.6,42.4),e=V(28.6+i*.75,LT+2.03,42.95);b.position.lerpVectors(a,e,ease(s/1.2));b.position.y+=Math.sin(Math.min(1,s/1.2)*PI)*1.6;});
     const vu=C3?ease((k-7)/3):0;van.visible=vanL.visible=C3&&k>6.9;{const x=31-vu*24;van.position.set(x,LT,27.1);van.rotation.y=PI;vanL.position.set(x,3.2,27.1);}
   });
+  // 연구원 동선(세부 화면에서만, 연출): 정거장 사이를 오가며 작업
+  {const LAB=[21.6,32.4,32.4,38.7],inLab=(x,z)=>x>LAB[0]&&x<LAB[1]&&z>LAB[2]&&z<LAB[3];
+    const item=(k,pg)=>{if(k==='flask'){C(.08,.1,.28,glow('#7fe08a'),.32,.95,0,pg,8);}else if(k==='cool'){B(.42,.28,.3,'#ffffff',.36,.85,0,pg);B(.44,.06,.32,'#2f6fb8',.36,1.0,0,pg);}
+      else if(k==='box'){B(.36,.26,.26,'#f2b8d0',.34,.9,0,pg);}else{const t=B(.05,.34,.26,'#1a2440',.3,1.05,0,pg);t.rotation.z=-.5;B(.02,.28,.2,glow('#5fe0f5'),.33,1.06,0,pg).rotation.z=-.5;}};
+    // [경로점 x,z, 머무는 시간(초), 바라보는 방향(라디안, 없으면 진행 방향)]
+    const RT=[
+      ['#3a4660','#2a2a33','flask',[[26.4,37.2,2.5,PI/2],[26.4,39.2],[37.75,39.2],[37.75,36.9,3.5,PI/2],[37.75,39.2],[26.4,39.2]]],
+      ['#5a6170','#5a3a2a','cool',[[43.5,37.9,3,-.57],[43.5,40.1],[31.4,40.1],[31.4,37.4,2.5,PI/2],[31.4,40.1],[43.5,40.1]]],
+      ['#3a4660','#1a1a22','box',[[24.0,40.9,3,-PI/2],[26.8,41.0],[29.5,41.7,2.5,-PI/2],[32.6,41.2],[29.5,41.7,1.5,-PI/2],[26.8,41.0]]],
+      ['#2b3550','#2a2a33','tab',[[19.4,33.4,3,0],[20.6,31.2],[33.6,31.2],[35.4,34.2,3,0],[33.6,31.2],[20.6,31.2]]],
+      ['#3a4660','#6a4a2a','tab',[[40.6,41.3,3,-PI/2],[38.2,41.0],[35.2,41.1,2.5,-PI/2],[38.2,41.0]]],
+      ['#5a6170','#2a2a33','tab',[[42.7,34.4,3,PI],[44.6,34.8],[46.7,35.2,2.5,0],[44.6,34.8]]],
+      ['#3a4660','#3a2a22','flask',[[23.0,34.2,2.5,PI/2],[25.2,34.3],[27.4,34.2,2.5,PI/2],[25.2,34.3]]]];
+    const SPD=1.15,W=RT.map(([leg,hair,it,pts],j)=>{const pg=person(pts[0][0],pts[0][1],'#ffffff',0,g,{hair,leg});item(it,pg);
+      // 구간 표: 이동 시간과 머무는 시간
+      const seg=[];let T=0;pts.forEach((q,i)=>{const nx=pts[(i+1)%pts.length];if(q[2]){seg.push({t0:T,t1:T+q[2],a:q,b:q,dw:1});T+=q[2];}
+        const d=Math.hypot(nx[0]-q[0],nx[1]-q[1]);seg.push({t0:T,t1:T+d/SPD,a:q,b:nx,dw:0});T+=d/SPD;});
+      return {pg,seg,T,off:j*2.3,ry:0};});
+    ups.push((t,dt)=>{if(!BIO.on)return;dt=dt||.033;for(const w of W){const c=(BIO.c+w.off)%w.T;const s=w.seg.find(q=>c>=q.t0&&c<q.t1)||w.seg[0];
+      const u=s.dw?0:(c-s.t0)/(s.t1-s.t0),x=s.a[0]+(s.b[0]-s.a[0])*u,z=s.a[1]+(s.b[1]-s.a[1])*u;
+      let ry=s.dw?(s.a[3]??w.ry):Math.atan2(-(s.b[1]-s.a[1]),s.b[0]-s.a[0]);let d=ry-w.ry;d=Math.atan2(Math.sin(d),Math.cos(d));w.ry+=d*Math.min(1,dt*8);
+      const bob=s.dw?Math.max(0,Math.sin(t*2.2+w.off))*.03:Math.abs(Math.sin(t*9+w.off))*.07;
+      w.pg.position.set(x,(inLab(x,z)?LT+.2:LT)+bob,z);w.pg.rotation.y=w.ry;w.pg.rotation.z=s.dw?0:Math.sin(t*9+w.off)*.05;}});}
   BIO.keep=[g,...BIO_OBJS];BIO.hide=[...ROB.deb];}
 
 // ================= 크루즈 관광 활성화 상세: 입항·접안 → 기항지 관광·오버나이트 → 준모항 승선·출항 =================
