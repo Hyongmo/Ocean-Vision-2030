@@ -291,6 +291,7 @@ const DAT_CO=[];
 const SCMSCR={};{const r=room(-50,5,12,6.5,.1,'#f3efe6');SCMSCR.m=panel(mapTx,7.6,4.2,0,2.6,-3,r,0);
   [[-3.4,-.2],[0,-.2],[3.4,-.2]].forEach(([x,z],i)=>desk(r,x,z,i===1?mapTx:chartTx,['#f2c04b','#3b4f9a','#f2c04b'][i]));}
 
+const PORT0=scene.children.length;
 // ================= 자율하역 실증(원격조종실과 무인 항만) =================
 {const r=room(-50,21,11,6,.08,'#eef1f5');
   const tos=tex((x,w,h)=>{x.fillStyle='#0f1c3a';x.fillRect(0,0,w,h);x.fillStyle='#5fe0f5';x.font='bold 40px "Noto Sans KR",sans-serif';x.fillText('AI TOS · 장비 관제',22,52);
@@ -406,6 +407,7 @@ function xtruck(c){const g=new THREE.Group();B(3.6,.24,1.2,'#4a5568',-.7,.42,0,g
 {const xLoop=loop([[-43,33.2],[-43,25],[-42.4,23.9],[-41,23.6],[-21,23.6],[-19,24.1],[-18.4,25.4],[-18.4,32.6],[-19.2,34.1],[-20.6,34.4],[-41,34.4],[-42.6,34]]);
   ['#e2484d','#ef7a32','#2f9e9a'].forEach((c,i)=>{const x=xtruck(c);x.scale.setScalar(.9);scene.add(x);follow(x,xLoop,2.6,i/3,LT,0);});}
 
+const PORT_OBJS=scene.children.slice(PORT0);
 // ================= 기후적응형 스마트양식 =================
 {const cx=-29,cz=-12;const ring=new THREE.Mesh(new THREE.TorusGeometry(4.4,.3,8,36),L('#f2c04b'));ring.rotation.x=PI/2;ring.position.set(cx,.15,cz);ring.castShadow=true;scene.add(ring);
   const net=new THREE.Mesh(new THREE.CircleGeometry(4.2,36),new THREE.MeshLambertMaterial({color:'#3f7fae',transparent:true,opacity:.6}));net.rotation.x=-PI/2;net.position.set(cx,.08,cz);scene.add(net);
@@ -844,6 +846,7 @@ const SFD={on:false,c:0};const SFD0=scene.children.length;
   const t2=G(54,LT,14.5,PI/2);B(3,1.6,1.4,'#f4f8fc',0,.3,0,t2);B(1,1.2,1.4,'#7fae3b',2,.3,0,t2);}
 const SFD_OBJS=scene.children.slice(SFD0);
 
+const AMR0=scene.children.length;
 // ================= 부두 ↔ 위판장 자동 이송 로봇(AMR) =================
 {const PL=(x,z)=>[22+.99875*x-.05*z,8+.05*x+.99875*z],ML=(x,z)=>[46+.9968*x-.0799*z,6+.0799*x+.9968*z];
   flat([[36.1,8.3],[48.6,9.4],[48.4,12.7],[36.1,11.5]],'#d3d7de');
@@ -862,6 +865,7 @@ const SFD_OBJS=scene.children.slice(SFD0);
       R.getPointAt(u,p);R.getTangentAt(u,tn);b.g.position.set(p.x,LT+.06,p.z);b.g.rotation.y=Math.atan2(-tn.z,tn.x);
       b.crate.visible=b.lid.visible=load;b.lt.visible=Math.sin(t*5+b.ph*7)>0;}});}
 
+const AMR_OBJS=scene.children.slice(AMR0);
 // ================= 녹색해운항로 =================
 const ECO={on:false,c:0,bt:0};const ECO0=scene.children.length;
 // 메탄올 추진 컨테이너선(선체 녹색 띠) — 정박 중에는 육상전원 사용, 연료는 메탄올 벙커링선이 공급
@@ -1893,7 +1897,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     flowC.forEach((f,i)=>{const v=!A&&k>(i===0?1:2.5);f.ln.visible=v;f.dots.forEach((d,j)=>{d.visible=v;if(v)f.cv.getPoint((t*.45+j/3)%1,d.position);});});
     CH.forEach(c=>c.l.visible=!A&&k>2.5);hub.visible=hubL.visible=!A;
   });
-  RES.keep=[g,...RES_OBJS];}
+  RES.keep=[g,...RES_OBJS,...SFD_OBJS,...AMR_OBJS,...FISH_OBJS];}
 
 
 // ================= 친환경 선박전환 상세: 입항 → 육상전원 → 메탄올 벙커링 → 녹색해운항로 출항 =================
@@ -1985,7 +1989,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     fe.forEach((m,i)=>{m.visible=run&&gk>.3;if(m.visible)m.position.lerpVectors(FA,FB,(t*.9+i/4)%1);});
     pis.forEach((m,i)=>{m.position.y=1.8+(run?.25*Math.sin(t*12+i*1.6):0);});prop.rotation.x+=run?dt*8:0;
   });
-  ECO.keep=[g,...ECO_OBJS];}
+  ECO.keep=[g,...ECO_OBJS,...PORT_OBJS];}
 
 
 // ================= 섬을 잇는 생활교통 상세: 하루 생활권 · 공영 여객선 · 예비선 · 드론 역배송 =================
@@ -2080,7 +2084,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const dk=Math.min(1,Math.max(0,(c-13)/7));dr2.visible=drL.visible=c>=12.5&&c<20.5;
     if(dr2.visible){Q.lerpVectors(DA,DB,ease(dk));Q.y+=Math.sin(ease(dk)*PI)*6+.6;dr2.position.copy(Q);dr2.rotation.y=Math.atan2(-(DB.z-DA.z),DB.x-DA.x);crate.visible=dk<.98;drL.position.set(Q.x,Q.y+1.6,Q.z);}
   });
-  ISL.dbg={fA,fB,sp};ISL.keep=[g,...ISL_OBJS];}
+  ISL.dbg={fA,fB,sp};ISL.keep=[g,...ISL_OBJS,...VIL_OBJS];}
 
 
 // ================= 살기 좋은 어촌과 섬 상세: 어촌스테이션 · 빈집재생·청년 귀어 · 어촌안전형 =================
@@ -2154,7 +2158,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     waves.forEach((w,i)=>{w.visible=C3;if(!C3)return;const kk=((k*.3)+i/6)%1;const x=45.6+(i%3)*2.6+(i>2?1.3:0);const zb=BW0.z+BWD.z/BWD.x*(x-BW0.x)-.9;const z=-47+kk*(zb+47);w.position.set(x,.3+.2*Math.sin(kk*PI*4),z);w.rotation.y=-Math.atan2(BWD.z,BWD.x);w.scale.y=k<4?2:1.3;w.material.opacity=Math.min(1,(1-kk)*3);});
     spl.forEach((m,i)=>{const kk=((t*.9)+i/8)%1;m.visible=C3&&k>4;if(!m.visible)return;const d=(i/8)*len;m.position.set(BW0.x+BWD.x*d+BWD.z*1.2,1.2+kk*2.2-kk*kk*1.4,BW0.z+BWD.z*d-BWD.x*1.2);m.scale.setScalar(.6+kk*1.2);m.material.opacity=1-kk;});
   });
-  VIL.keep=[g,...VIL_OBJS];}
+  VIL.keep=[g,...VIL_OBJS,...ISL_OBJS,...ISL.ferries];}
 
 
 // ================= 습지보전 및 블루카본 상세: 폐양식장 → 블루카본 정원 · 탄소 흡수·저장 · 바다숲 =================
@@ -2372,7 +2376,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const mL=lab('거점형 마리나',29.6,1.4,-11,1.9,'#ffffff','#2f6fb8');
   // ② 요트 투어 → 리조트(체류형)
   const tour=yacht('#ffffff','#ef7a32');tour.scale.setScalar(.8);g.add(tour);for(let i=0;i<3;i++)person(-.6+i*.35,(i%2?.18:-.18),['#e2484d','#2f9e9a','#f2c04b'][i],0,tour,{y:.25,s:.55});
-  const tC=new THREE.CatmullRomCurve3([V(29,0,-12.3),V(27.4,0,-15),V(27.9,0,-19),V(31.5,0,-20.8),V(34.4,0,-18.8),V(33.6,0,-17),V(29.6,0,-16.9),V(28.8,0,-14.4)]);
+  const tC=new THREE.CatmullRomCurve3([V(29,0,-12.3),V(27.3,0,-14.8),V(27.6,0,-17.6),V(29.8,0,-18.4),V(32.4,0,-18),V(33.6,0,-17.2),V(31.6,0,-16.9),V(29.2,0,-16.9),V(28.4,0,-14.4)]);
   const tLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(tC.getPoints(80).map(p=>p.clone().setY(.3))),new THREE.LineDashedMaterial({color:'#ef7a32',dashSize:.4,gapSize:.25}));tLine.computeLineDistances();g.add(tLine);
   const tourL=lab('요트 투어',0,0,0,1.6,'#ef7a32','#ffffff');
   const HOT=V(53,LT+4.6,-13);const arcC=new THREE.QuadraticBezierCurve3(V(35,1,-14),V(44,9,-16),HOT);const arc=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcC.getPoints(40)),new THREE.LineDashedMaterial({color:'#f2c04b',dashSize:.5,gapSize:.3}));arc.computeLineDistances();g.add(arc);
@@ -2477,7 +2481,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     {const x=28.6-u3*1.6,z=MZ-u3*8;ey.position.set(x,.05+Math.sin(t*1.5)*.03,z);ey.rotation.y=u3>0?Math.atan2(8,-1.6):PI;eL.position.set(x,2.4,z);
       rip.forEach((r,i)=>{r.visible=C3&&u3>0&&u3<1;if(!r.visible)return;const w=((t*.8)+i/4)%1;const dd=.8+w*1.6;r.position.set(x+dd*.2,.25,z+dd*.98);r.scale.setScalar(1+w*2.5);r.material.opacity=.5*(1-w);});}
   });
-  LEI.keep=[g,...LEI_OBJS];}
+  LEI.keep=[g,...LEI_OBJS,...CRU_OBJS];}
 
 
 // ================= 깨끗하고 믿을 수 있는 수산물 상세: AI 가공 · 콜드체인과 이력 · AI 수산관측 =================
@@ -2539,7 +2543,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     // ③
     const C3=ph===2;kp.visible=C3;chat.visible=C3&&k>6.5;if(C3){const kk=Math.floor(k*6);if(kk!==SFD._k){SFD._k=kk;drawK(k);}}
   });
-  SFD.keep=[g,...SFD_OBJS,shop];}
+  SFD.keep=[g,...SFD_OBJS,shop,...RES_OBJS,...AMR_OBJS];}
 
 
 // ================= 자율운항 수거로봇 상세: 드론 식별·로봇 수거 → 부두 스테이션 자동 하역·분류 → AMR 배후 이송·반출 =================
@@ -2770,7 +2774,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const C3=ph===2;plane.visible=planeL.visible=C3&&k<3.2;if(plane.visible){const u=ease(k/3);PC.getPoint(u,P);PC.getTangent(u,T);plane.position.copy(P);plane.rotation.y=Math.atan2(-T.z,T.x);plane.rotation.z=Math.atan2(T.y,Math.hypot(T.x,T.z));planeL.position.copy(P).add(V(0,1.4,0));}
     boardL.visible=C3&&k>1&&k<5.8;
   });
-  CRU.keep=[g,...CRU_OBJS,...LEI_OBJS];}
+  CRU.keep=[g,...CRU_OBJS,...LEI_OBJS,...VIL_OBJS];}
 
 // ================= 라벨 =================
 const TAGS=[
