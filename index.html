@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 .sky svg{position:absolute;inset:0;width:100%;height:100%}
 .head{position:fixed;left:clamp(16px,2.6vw,52px);top:clamp(10px,1.8vw,34px);pointer-events:none}
 .head h1{margin:0;font-weight:900;color:var(--navy);font-size:clamp(26px,3vw,58px);line-height:1.05;letter-spacing:-.01em}
-#tags{position:fixed;inset:0;pointer-events:none}
+#tags{position:fixed;inset:0;pointer-events:none}#tags.det #tlg,#tags.det .tag:not(.show){display:none!important}
 .tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;color:#fff;font:700 clamp(12px,.92vw,19px)/1.25 "Noto Sans KR",sans-serif;
   padding:.36em .8em .4em;border-radius:.5em;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.14);transform:translate(-50%,-100%);will-change:transform}
 .tag:hover,.tag:focus-visible{outline:3px solid #fff;outline-offset:1px}
@@ -1048,7 +1048,7 @@ const BIO={on:false,c:0};const BIO0=scene.children.length;
   person(21.8,41.2,'#ef7a32',PI-.6,scene,{helmet:'#ffffff'});}
 const BIO_OBJS=scene.children.slice(BIO0);
 
-BILLON=true; // 이후 상세 보기에서 만드는 설명판은 항상 카메라를 향함
+BILLON=true;const DET0=scene.children.length; // 이후 상세 보기에서 만드는 설명판은 항상 카메라를 향함
 // ================= 피지컬 AI 첨단항만 상세 보기(라벨을 누르면 설명과 정보 흐름 표시) =================
 const PORT={on:false,v:0};
 {// 장치장 CCTV(AI 안전관리)
@@ -2809,21 +2809,37 @@ function placeTags(){const w=innerWidth,h=innerHeight;TAGS.forEach((d,i)=>{const
 {const REG=[[0,-42,-38,14],[1,-6,-38,8],[2,14,-37,8],[3,37,-37,8],[4,-3,-24,9],[5,16,-12,9],[6,-54,-14,11],[7,-28,-12,7],[8,null,null,6],[9,-50,5,7],[10,-30,27,12],[10,-30,8,8],[11,-4,28,9],[12,1,6,6],[13,22,7.5,8],[14,48,7,9],[14,60,10.5,4],[15,57,-29,9],[16,39,-9,7],[16,53,-13,5],[16,59,-20,5],[17,35,-21.5,6],[18,21,21,7],[19,33,38,9]];
   const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-.4),pt=new THREE.Vector3(),nd=new THREE.Vector2();let cur=-1,hideT=null,onTag=false,down=null;
   const shown=o=>{for(;o;o=o.parent){if(!o.visible||o.layers.mask===4)return false;}return true;};
+  const pt2=new THREE.Vector3();let has2=false;
+  const best=q=>{let bi=-1,bd=1;REG.forEach(([ti,x,z,r])=>{if(x===null){x=auto.position.x;z=auto.position.z;}const d=Math.hypot(q.x-x,q.z-z)/r;if(d<bd){bd=d;bi=ti;}});return bi;};
   const pick=(cx,cy)=>{nd.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(nd,cam);
-    // 실제로 보이는 물체에 닿은 지점(건물·배 위를 가리켜도 그 자리로 판정), 없으면 바닥면
-    let hit=null;for(const h of ray.intersectObjects(scene.children,true)){if(h.point.y<22&&shown(h.object)){hit=h.point;break;}}
-    if(hit)pt.copy(hit);else if(!ray.ray.intersectPlane(pl,pt))return -1;let bi=-1,bd=1;
-    REG.forEach(([ti,x,z,r])=>{if(x===null){x=auto.position.x;z=auto.position.z;}const d=Math.hypot(pt.x-x,pt.z-z)/r;if(d<bd){bd=d;bi=ti;}});return bi;};
+    // 실제로 보이는 물체에 닿은 지점(건물·배 위를 가리켜도 그 자리로 판정), 없거나 구역 밖이면 바닥면으로 다시 판정
+    has2=!!ray.ray.intersectPlane(pl,pt2);let hit=null;for(const h of ray.intersectObjects(scene.children,true)){if(h.point.y<22&&shown(h.object)){hit=h.point;break;}}
+    if(hit){pt.copy(hit);const i=best(pt);if(i>=0)return i;}else if(has2)pt.copy(pt2);else return -1;
+    return has2?best(pt2):-1;};
+  // 상세 화면: 옆에 실제로 보이는 다른 항목의 그림을 눌렀는지(바다·땅·나무와 지금 항목의 설명판에 닿으면 반응 없음)
+  let MODE=-1;const topOf=o=>{while(o.parent&&o.parent!==scene)o=o.parent;return o;};
+  const pickDet=(cx,cy)=>{nd.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(nd,cam);has2=false;
+    for(const h of ray.intersectObjects(scene.children,true)){if(h.point.y>=22||!shown(h.object))continue;const tp=topOf(h.object);if(BASE.has(tp))return -1;if(scene.children.indexOf(tp)>=DET0)return -1;
+      pt.copy(h.point);const i=best(pt);return i===MODE?-1:i;}return -1;};
+  const near=(ti,k)=>REG.some(([t,x,z,r])=>{if(t!==ti)return false;if(x===null){x=auto.position.x;z=auto.position.z;}return Math.hypot(pt.x-x,pt.z-z)/r<k||(has2&&Math.hypot(pt2.x-x,pt2.z-z)/r<k);});
+  if(location.search.includes('dbg')){window.__pd=(x,y)=>pickDet(x,y);window.__mode=()=>MODE;}if(location.search.includes('dbg'))window.__pan=(x,z)=>{const d=new THREE.Vector3(x-ctl.target.x,0,z-ctl.target.z);ctl.target.add(d);cam.position.add(d);ctl.update();};if(location.search.includes('dbg'))window.__pick=(x,y)=>[pick(x,y),pt.x.toFixed(1),pt.z.toFixed(1),cur];if(location.search.includes('dbg'))window.__REG=()=>REG.map(([ti,x,z,r])=>{if(x===null){x=auto.position.x;z=auto.position.z;}const v=new THREE.Vector3(x,LT,z).project(cam);return [ti,(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight];});
   const show=i=>{clearTimeout(hideT);hideT=null;if(i===cur)return;cur=i;tagEls.forEach((e,j)=>e.classList.toggle('show',j===i));};
-  const later=()=>{if(hideT||onTag)return;hideT=setTimeout(()=>{hideT=null;if(!onTag)show(-1);},900);};
+  const inDet=()=>tagBox.style.display==='none'||tagBox.classList.contains('det');const home0=()=>!inDet();
+  const detShow=i=>{tagBox.classList.add('det');tagBox.style.display='';show(i);};
+  const hideAny=()=>{show(-1);if(tagBox.classList.contains('det')){tagBox.classList.remove('det');tagBox.style.display='none';}};
+  const later=()=>{if(hideT||onTag)return;hideT=setTimeout(()=>{hideT=null;if(!onTag)hideAny();},900);};
   const cv=renderer.domElement;
-  const home0=()=>tagBox.style.display!=='none';
-  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!home0()){cv.style.cursor='';return;}const i=pick(e.clientX,e.clientY);cv.style.cursor=i>=0&&!e.buttons?'pointer':'';if(i>=0)show(i);else later();});
-  cv.addEventListener('pointerleave',()=>later());
+  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){cv.style.cursor='';return;}
+    if(inDet()){if(e.buttons){cv.style.cursor='';return;}const i=pickDet(e.clientX,e.clientY);cv.style.cursor=i>=0?'pointer':'';if(i>=0)detShow(i);else later();return;}
+    const i=pick(e.clientX,e.clientY);cv.style.cursor=i>=0&&!e.buttons?'pointer':'';if(i>=0)show(i);else later();});
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')later();});
   cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-  cv.addEventListener('pointerup',e=>{if(!down)return;const tap=Math.hypot(e.clientX-down[0],e.clientY-down[1])<6;down=null;if(!tap||!home0())return;const i=pick(e.clientX,e.clientY);if(i<0){show(-1);return;}
-    if(e.pointerType==='mouse'||cur===i){cv.style.cursor='';tagEls[i].click();}else show(i);});
-  tagEls.forEach(el=>{el.addEventListener('pointerenter',()=>{onTag=true;clearTimeout(hideT);hideT=null;});el.addEventListener('pointerleave',()=>{onTag=false;later();});el.addEventListener('click',()=>show(-1));});
+  cv.addEventListener('pointerup',e=>{if(!down)return;const ms=e.pointerType==='mouse';const tap=Math.hypot(e.clientX-down[0],e.clientY-down[1])<(ms?6:14);down=null;if(!tap)return;const det=inDet();let i=det?pickDet(e.clientX,e.clientY):pick(e.clientX,e.clientY);
+    if(!ms&&cur>=0&&i!==cur){if(!det){if(near(cur,1.6))i=cur;}else if(tagBox.classList.contains('det')&&ray.ray.intersectPlane(pl,pt2)){has2=true;pt.copy(pt2);if(near(cur,1))i=cur;}}if(i<0){hideAny();return;}
+    if(ms||cur===i){cv.style.cursor='';tagEls[i].click();}else{det?detShow(i):show(i);clearTimeout(tapT);tapT=setTimeout(()=>{if(!onTag)hideAny();},6000);}});
+  let tapT=null;
+  tagEls.forEach(el=>{el.addEventListener('pointerenter',()=>{onTag=true;clearTimeout(hideT);hideT=null;});el.addEventListener('pointerleave',()=>{onTag=false;later();});el.addEventListener('click',()=>{show(-1);tagBox.classList.remove('det');});});
+  tagEls.forEach((el,i)=>el.addEventListener('click',()=>{MODE=i;}));
   const lb=document.getElementById('lbl');let all=false;const setAll=v=>{all=v;tagBox.classList.toggle('all',v);if(lb)lb.textContent=v?'라벨 숨기기':'라벨 전체 보기';};
   if(lb)lb.onclick=()=>setAll(!all);if(REC)setAll(true);}
 // ================= 설명창: 3초 보인 뒤 사라지고 '설명' 버튼으로 다시 열기 (항만은 제외) =================
@@ -2841,7 +2857,7 @@ function placeTags(){const w=innerWidth,h=innerHeight;TAGS.forEach((d,i)=>{const
 // ================= 시점 이동 =================
 let tween=null;
 function fly(target,zoom){const off=cam.position.clone().sub(ctl.target);tween={t:0,p0:ctl.target.clone(),p1:target,z0:cam.zoom,z1:zoom,off};}
-function home(){focusOff();UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;if(AUT.on)AUT.hy=auto.rotation.y;AUT.on=false;WND.on=false;MSV.on=false;FSH.on=false;RES.on=false;ECO.on=false;ISL.on=false;VIL.on=false;WET.on=false;CLM.on=false;LEI.on=false;SFD.on=false;ROB.on=false;BIO.on=false;CRU.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
+function home(){focusOff();tagBox.classList.remove('det');UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;if(AUT.on)AUT.hy=auto.rotation.y;AUT.on=false;WND.on=false;MSV.on=false;FSH.on=false;RES.on=false;ECO.on=false;ISL.on=false;VIL.on=false;WET.on=false;CLM.on=false;LEI.on=false;SFD.on=false;ROB.on=false;BIO.on=false;CRU.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
 document.getElementById('all').onclick=home;addEventListener('keydown',e=>{if(e.key==='Escape')home();});
 function updTween(dt){if(!tween)return;tween.t=Math.min(1,tween.t+dt/(tween.d||1.3));const k=tween.t<.5?2*tween.t*tween.t:1-(-2*tween.t+2)**2/2;
   ctl.target.lerpVectors(tween.p0,tween.p1,k);cam.zoom=tween.z0+(tween.z1-tween.z0)*k;
