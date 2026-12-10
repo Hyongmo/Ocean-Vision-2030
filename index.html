@@ -41,7 +41,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 .foot{position:fixed;right:clamp(10px,1.6vw,30px);bottom:clamp(10px,1.6vw,26px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .foot span{background:rgba(255,255,255,.85);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500;color:#3d4f72}
 .foot button{font:700 14px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;cursor:pointer}
-.foot button.alt{background:#fff;color:var(--navy)}
+.foot button.alt{background:#fff;color:var(--navy)}.foot button#auto.on{background:var(--or);color:#fff}
+.tag.nx{opacity:1!important;animation:nxp 1.1s ease-in-out infinite}@keyframes nxp{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.95)}60%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
 .foot button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .bl{position:fixed;left:clamp(10px,1.6vw,30px);bottom:clamp(10px,1.6vw,26px);display:flex;align-items:center;max-width:62vw;min-height:44px;box-sizing:border-box;background:rgba(255,255,255,.85);border-radius:999px;padding:0 16px 0 14px;font-size:13px;color:#3d4f72}
 .org{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;padding-right:10px;margin-right:10px;border-right:1px solid #b9c3d6}
@@ -1388,6 +1389,7 @@ const DAT={on:false,t0:0};DAT.co=DAT_CO;
   const polyAt=(P,u,o)=>{let L=0;const d=[];for(let i=0;i<P.length-1;i++){d.push(P[i].distanceTo(P[i+1]));L+=d[i];}let s=u*L;for(let i=0;i<d.length;i++){if(s<=d[i]||i===d.length-1){o.lerpVectors(P[i],P[i+1],Math.min(1,s/d[i]));return o;}s-=d[i];}return o;};
   const STEPP=[V(SX[0],TY,.3),V(SX[1],TY,.3),V(SX[2],TY,.3),V(SX[3],TY,.3),V(-36,TY,.3)];
   const T=8,sm=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u);},tc=new THREE.Color();
+  DAT.cyc=T*SV.length;
   ups.push(t=>{g.visible=DAT.on;if(!DAT.on)return;
     const ci=Math.floor(t/T)%SV.length,u=(t%T)/T,act=SV[ci][1],fade=sm(0,.08,u)*(1-sm(.93,1,u));
     svLab.forEach((m,i)=>m.visible=i===ci);
@@ -2958,6 +2960,29 @@ let tween=null;
 function fly(target,zoom){const off=cam.position.clone().sub(ctl.target);tween={t:0,p0:ctl.target.clone(),p1:target,z0:cam.zoom,z1:zoom,off};}
 function home(){focusOff();applyGhost('');tagBox.classList.remove('det');UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;if(AUT.on)AUT.hy=auto.rotation.y;AUT.on=false;WND.on=false;MSV.on=false;FSH.on=false;RES.on=false;ECO.on=false;ISL.on=false;VIL.on=false;WET.on=false;CLM.on=false;LEI.on=false;SFD.on=false;ROB.on=false;BIO.on=false;CRU.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
 document.getElementById('all').onclick=home;addEventListener('keydown',e=>{if(e.key==='Escape')home();});
+// ================= 자동 보기: 해양 → 수산 → 해운 → 항만 → 데이터 순서로 세부 화면을 차례로 보여 줌 =================
+{const ORD=['gr','or','rd','bu','nv'],seq=[];ORD.forEach(c=>TAGS.forEach((d,i)=>{if(d[1]===c)seq.push(i);}));
+  // 세부 화면별 한 바퀴 길이(초): 장면 이야기가 끝까지 보이는 시간
+  const DURS={'AI 해양감시':26,'해상풍력·해저 전력망':25,'기후·해양 예측':36,'습지보전 및 블루카본':30,'해양레저관광':30,'자율운항 수거로봇':30,'AI 기반 해양바이오 산업혁신':30,
+    '살기 좋은 어촌과 섬':30,'기후적응형 스마트양식':25,'AI 조업 안전':35,'어획량 기반 자원관리':27,'깨끗하고 믿을 수 있는 수산물':30,
+    'AI 기반 북극항로 안전운항 체계 구축':25,'섬을 잇는 생활교통':30,'자율운항 완전무인화':27,'해상 공급망 조기경보':18,'친환경 선박전환':()=>ECO.bT,'크루즈 관광 활성화':30,
+    '피지컬 AI 첨단항만 구현':25,'해양수산 AI·데이터 실증 기반':()=>DAT.cyc||32};
+  const IN=2.5,OV=4.5;
+  const btn=document.createElement('button');btn.type='button';btn.id='auto';btn.className='alt';btn.textContent='자동 보기';
+  document.querySelector('.foot').insertBefore(btn,document.getElementById('all'));
+  let on=false,k=0,stage=0,tm=0,dur=0;
+  const label=()=>{btn.textContent=on?`■ 자동 보기 ${k+1}/${seq.length}`:'자동 보기';btn.classList.toggle('on',on);};
+  const clearNx=()=>tagEls.forEach(e=>e.classList.remove('nx'));
+  const stop=()=>{if(!on)return;on=false;clearNx();label();};
+  const start=()=>{on=true;k=0;stage=0;tm=0;home();label();};
+  btn.onclick=e=>{e.stopPropagation();on?stop():start();};
+  // 사용자가 화면을 누르거나 끌거나 휠·키를 쓰면 멈춤
+  addEventListener('pointerdown',e=>{if(on&&e.target!==btn)stop();},true);
+  addEventListener('wheel',()=>stop(),{passive:true});addEventListener('keydown',()=>stop());
+  ups.push((t,dt)=>{if(!on)return;tm+=dt||0;
+    if(stage===0){tagEls.forEach((e,i)=>e.classList.toggle('nx',i===seq[k]));
+      if(tm>=OV){clearNx();const d=DURS[TAGS[seq[k]][0]];dur=(typeof d==='function'?d():d||30)+IN;tagEls[seq[k]].click();stage=1;tm=0;}}
+    else if(tm>=dur){home();k=(k+1)%seq.length;stage=0;tm=0;label();}});}
 function updTween(dt){if(!tween)return;tween.t=Math.min(1,tween.t+dt/(tween.d||1.3));const k=tween.t<.5?2*tween.t*tween.t:1-(-2*tween.t+2)**2/2;
   ctl.target.lerpVectors(tween.p0,tween.p1,k);cam.zoom=tween.z0+(tween.z1-tween.z0)*k;
   const off=tween.resetOff?tween.o0.clone().lerp(tween.off,k):tween.off;cam.position.copy(ctl.target).add(off);cam.updateProjectionMatrix();if(tween.t>=1)tween=null;}
