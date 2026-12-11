@@ -96,6 +96,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+// 해양 3D 부품 견본실의 부품(실제 크기)을 그대로 가져다 씀. lib 폴더는 견본실에서 복사한 것
+import {tick as libTick} from './lib/ocean-parts.js';import {seinerIlluRaw} from './lib/ocean-parts-9.js';
+import {patrolIlluRaw,rescueIlluRaw,guidanceIlluRaw,eferryIlluRaw,fisherIlluRaw,smallIlluRaw,bargeIlluRaw,researchIlluRaw,usvIlluRaw,bananaIlluRaw,kayakIlluRaw,wtivIlluRaw} from './lib/ocean-parts-10.js';
+import {stsIlluRaw,yardIlluRaw} from './lib/ocean-parts-12.js';
 {
 // ================= 기본 설정 =================
 const REC=new URLSearchParams(location.search).has('rec');
@@ -208,6 +212,9 @@ function smallBoat(hullC='#2f6fb8',cab='#ffffff',len=1){const g=new THREE.Group(
   const s=new THREE.Shape();s.moveTo(-2,-.8);s.lineTo(1.2,-.8);s.quadraticCurveTo(2.2,-.6,2.6,0);s.quadraticCurveTo(2.2,.6,1.2,.8);s.lineTo(-2,.8);s.closePath();
   const geo=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});geo.rotateX(-PI/2);const h=new THREE.Mesh(geo,L(hullC));h.position.y=-.4;h.castShadow=true;g.add(h);
   B(3.6,.12,1.5,'#f4f4f0',0,.6,0,g);B(1.4,.9,1.2,cab,-.8,.7,0,g);B(.05,.3,1,'#26375e',-.08,1.2,0,g);g.scale.setScalar(len);return g;}
+// 견본실 일러스트형 배를 미래상 작은 배 자리에 끼움(같은 그린 단위: 길이 4.6 · 뱃머리 +X · 수면 0) — 배율만 맞춰 묶음에 넣고, 부품 자체 움직임은 매 프레임 돌림
+const LIBSHIPS=[];function libShip(raw,s=1){const g=new THREE.Group();g.add(raw);g.scale.setScalar(s);LIBSHIPS.push(raw);return g;}
+ups.push((t,dt)=>{for(const r of LIBSHIPS)libTick(r,t,dt||.033);});
 function bob(o,ph=0,amp=.07){const y0=o.position.y;ups.push(t=>{o.position.y=y0+Math.sin(t*1.3+ph)*amp;o.rotation.z=Math.sin(t*.9+ph)*.02;});}
 function follow(o,curve,speed,ph=0,yOff=0,amp=.07){const L0=curve.getLength(),tan=new THREE.Vector3(),p=new THREE.Vector3();
   ups.push(t=>{const u=((t*speed/L0+ph)%1+1)%1;curve.getPointAt(u,p);curve.getTangentAt(u,tan);o.position.set(p.x,yOff+Math.sin(t*1.3+ph*9)*amp,p.z);o.rotation.y=Math.atan2(-tan.z,tan.x);});}
@@ -245,6 +252,9 @@ function person(x,z,c='#2f6fb8',ry=0,par=scene,o={}){const g=G(x,o.y??LT,z,ry,pa
     else{C(.12,.14,.5,SKIN,0,0,0,g,6);C(.22,.24,.24,c,0,.5,0,g,7);C(.2,.22,.38,top,0,.74,0,g,7);S(.18,SKIN,0,1.3,0,g,7,5);}}
   else if(o.sit){C(.2,.24,.55,c,0,.45,0,g,7);S(.18,SKIN,0,1.2,0,g,7,5);}
   else{C(.12,.14,.5,o.leg||'#3a4660',0,0,0,g,6);C(.2,.24,.62,c,0,.5,0,g,7);S(.18,SKIN,0,1.3,0,g,7,5);}
+  // 팔: 견본실 사람 부품과 같은 모양(어깨에서 내려오는 팔 둘 · 손). arms:false면 뺌. g.userData.arms[0]=오른팔, [1]=왼팔
+  if(o.arms!==false){const sl=o.swim&&o.swim!==2?SKIN:c,shY=o.sit?(o.swim?.98:.96):1.06;
+    g.userData.arms=[-1,1].map(sx=>{const a=G(sx*.265,shY,0,0,g);B(.09,.44,.1,sl,0,-.44,0,a);S(.055,SKIN,0,-.48,0,a,6,5);return a;});}
   if(o.helmet)S(.2,o.helmet,0,o.sit?1.28:1.38,0,g,7,4).scale.y=.55;
   if(o.hair)S(.19,o.hair,0,o.sit?1.25:1.35,-.03,g,7,4).scale.y=.7;
   return g;}
@@ -327,14 +337,12 @@ const PORT0=scene.children.length;
   [[-2.4,-.1],[2.4,-.1]].forEach(([x,z])=>desk(r,x,z,craneTx,'#f2c04b'));}
 const portShip=boxShip('#3b4f9a');portShip.scale.setScalar(.95);portShip.position.set(-30,0,6.3);scene.add(portShip);bob(portShip,1,.04);
 const cranes=[];
-for(const cx of[-33.2,-28.2,-23.2]){const g=G(cx,LT,11.6),blue='#2f5fb3';
-  for(const [x,z] of[[-1.4,-1.5],[1.4,-1.5],[-1.4,2],[1.4,2]])B(.32,8,.32,blue,x,0,z,g);
-  B(3.2,.4,.4,blue,0,3.2,-1.5,g);B(3.2,.4,.4,blue,0,3.2,2,g);B(.5,.5,11.4,blue,-1.2,8,-2.7,g);B(.5,.5,11.4,blue,1.2,8,-2.7,g);B(3,.9,2.2,'#f2c04b',0,8.5,2.2,g);
-  const tr=B(2.8,.5,1.2,'#e8eef5',0,7.6,-5,g);const cable=B(.06,1,.06,'#444',0,0,0,g);const box=new THREE.Mesh(cGeo,pick());box.castShadow=true;g.add(box);
-  cranes.push({tr,cable,box,cx,st:'ready',k:0,zt:-.5,yb:6.6,yt:null});}
+// 안벽 크레인: 견본실 일러스트형 부품(트롤리 · 스프레더를 아래 하역 주기가 직접 움직임)
+for(const cx of[-33.2,-28.2,-23.2]){const g=G(cx,LT,11.6);const raw=stsIlluRaw({auto:false});g.add(raw);const ctl=raw.userData.crane;ctl.box.material=pick();
+  cranes.push({ctl,tr:ctl.tr.children[0],box:ctl.box,cx,st:'ready',k:0,zt:-.5,yb:6.6,yt:null});}
 // 안벽 크레인 하역 주기: 차로 위 대기 → YT 도착 시 내려놓기 → 배로 가서 새 컨테이너 집기 → 차로 위로 복귀
 const ZL=-.5,ZS=-5.2,YTOP=6.6,YLANE=.93,YSHIP=5.15;const ez=k=>k*k*(3-2*k);
-function craneDraw(c){c.tr.position.z=c.zt;c.box.position.set(0,c.yb,c.zt);const drop=7.6-c.yb;c.cable.scale.y=Math.max(.05,drop-.4);c.cable.position.set(0,c.yb+.43+(drop-.4)/2,c.zt);}
+function craneDraw(c){c.ctl.set(c.zt,c.yb);}
 ups.push((t,dt)=>{for(const c of cranes){c.k+=dt;const K=x=>Math.min(1,c.k/x);
   if(c.st==='ready'){c.zt=ZL;c.yb=YTOP;if(c.yt){c.st='downL';c.k=0;}}
   else if(c.st==='downL'){c.yb=YTOP+(YLANE-YTOP)*ez(K(1.4));if(c.k>=1.4){c.yt.box.material=c.box.material;c.yt.box.visible=true;c.box.visible=false;c.st='upL';c.k=0;}}
@@ -344,31 +352,45 @@ ups.push((t,dt)=>{for(const c of cranes){c.k+=dt;const K=x=>Math.min(1,c.k/x);
   else if(c.st==='upS'){c.yb=YSHIP+(YTOP-YSHIP)*ez(K(1.2));if(c.k>=1.2){c.st='toL';c.k=0;}}
   else if(c.st==='toL'){c.zt=ZS+(ZL-ZS)*ez(K(1.8));if(c.k>=1.8){c.st='ready';c.k=0;}}
   craneDraw(c);}});
-// 장치장: 위아래 두 블록(사이 통로로 자율주행 이송장비와 외부 트럭이 함께 다님)
-{const cells=[];for(const zs of[[14.6,18.65],[25.8,29.85]])for(let x=-38.5;x<=-22;x+=2.3)for(let z=zs[0];z<=zs[1]+.01;z+=1.35){const h=1+Math.floor(Math.random()*3);for(let k=0;k<h;k++)cells.push([x,LT+.43+k*.88,z]);}
+// 장치장: 위아래 두 블록(사이 통로로 자율주행 이송장비와 외부 트럭이 함께 다님) — 안벽 크레인 뒤에 작업 공간을 두려고 2.2만큼 뒤로 물림
+{const cells=[];for(const zs of[[16.8,20.85],[28,32.05]])for(let x=-38.5;x<=-22;x+=2.3)for(let z=zs[0];z<=zs[1]+.01;z+=1.35){const h=1+Math.floor(Math.random()*3);for(let k=0;k<h;k++)cells.push([x,LT+.43+k*.88,z]);}
   const by=pal.map(()=>[]);cells.forEach(c=>by[Math.floor(Math.random()*pal.length)].push(c));
   by.forEach((arr,i)=>{const im=new THREE.InstancedMesh(cGeo,boxMats[i],arr.length);const m4=new THREE.Matrix4();arr.forEach((c,j)=>{m4.makeTranslation(c[0],c[1],c[2]);im.setMatrixAt(j,m4);});im.castShadow=true;im.receiveShadow=true;scene.add(im);});
   // 차선 표시
-  for(let x=-40;x<=-21;x+=1.8){B(.9,.02,.12,'#ffffff',x,LT+.01,22.9,scene);B(.9,.02,.12,'#ffffff',x,LT+.01,12.9,scene);}
-  B(.12,.02,9.4,'#f2c04b',-42.2,LT+.01,28.4,scene);}
+  for(let x=-40;x<=-21;x+=1.8){B(.9,.02,.12,'#ffffff',x,LT+.01,25.1,scene);B(.9,.02,.12,'#ffffff',x,LT+.01,12.9,scene);}
+  B(.12,.02,7.2,'#f2c04b',-42.2,LT+.01,29.5,scene);}
 // 장치장 크레인(ASC) 2기
 const ASCS=[],YTS=[];
-function makeASC(z0,ph){const asc=G(-30,LT,z0);ASCS.push(asc);const o='#2f5fb3';
-  for(const x of[-1.3,1.3])for(const z of[-3.1,3.1])B(.3,4.2,.3,o,x,0,z,asc);
-  for(const z of[-3.1,3.1]){B(2.9,.3,.4,o,0,0,z,asc);B(2.9,.4,.4,o,0,3.9,z,asc);}
-  for(const x of[-1.3,1.3])B(.3,.4,6.6,o,x,3.9,0,asc);
-  const tr=B(2.4,.45,1.2,'#f2c04b',0,4.3,0,asc),cab=B(.06,1,.06,'#444',0,0,0,asc),box=new THREE.Mesh(cGeo,pick());box.castShadow=true;asc.add(box);
-  ups.push(t=>{asc.position.x=-30+Math.sin(t*.25+ph)*7.5;const z=-2.3+(Math.sin(t*.7+ph)+1)*2.3;tr.position.z=z;
-    const drop=.2+Math.max(0,Math.sin(t*1.4+ph))*2.4;box.position.set(0,4.3-drop-.43,z);cab.scale.y=drop;cab.position.set(0,4.3-drop/2,z);});}
-makeASC(27.8,2.1);
+// 장치장 크레인: 견본실 일러스트형 부품(양쪽 캔틸레버 붐 · 트롤리 · 스프레더를 장면이 직접 움직임)
+// 뒤 블록 크레인(UASC) 2기: 블록을 반씩 맡음. 평소엔 블록 안 옮겨 쌓기, 외부 트럭이 앞쪽 붐 아래 차로에 서면 트럭에 싣거나 내림
+const UASC=[],XLANE=25.8;
+function makeASC(z0,ph,cx,amp){const asc=G(cx,LT,z0);ASCS.push(asc);const raw=yardIlluRaw({auto:false,cf:2.4,cb:1.6});asc.add(raw);const ctl=raw.userData.crane;ctl.box.material=pick();ctl.box.visible=false;
+  const a={asc,ctl,cx,amp,z0,st:'idle',k:0,z:0,drop:.4,tx:cx,tz:0,req:null,toTruck:false};UASC.push(a);return a;}
+// 뒤 블록 크레인 주기: 목표로 이동 → 내려 집기/놓기 → 들어 올림. 트럭 요청(req)이 있으면 블록 일을 마친 뒤 트럭부터 처리
+{const DT=4.3-(LT+1.377-LT),GV=3.2;   // DT: 트럭 위 컨테이너 윗면까지 내리는 거리
+  const go=(a,dt)=>{const dx=a.tx-a.asc.position.x,dz=a.tz-a.z;a.asc.position.x+=Math.sign(dx)*Math.min(Math.abs(dx),GV*dt);a.z+=Math.sign(dz)*Math.min(Math.abs(dz),GV*dt);return Math.abs(dx)<.01&&Math.abs(dz)<.01;};
+  const WP=new THREE.Vector3(),aimT=(a,r)=>{r.box.getWorldPosition(WP);a.tx=WP.x;a.tz=WP.z-a.z0;};   // 트럭 위 컨테이너 자리에 정확히 맞춤
+  const blockSpot=a=>{a.tx=a.cx+rnd(-a.amp,a.amp);a.tz=rnd(-2.2,2.2);};
+  ups.push((t,dt)=>{dt=dt||.033;for(const a of UASC){a.k+=dt;const K=x=>Math.min(1,a.k/x);const c=a.ctl;
+    if(a.st==='idle'){a.drop=.4;
+      if(a.req){const r=a.req;if(r.box.visible){a.st='goT';aimT(a,r);}else{a.toTruck=true;blockSpot(a);a.st='goP';}a.k=0;}
+      else if(a.k>1.2){a.toTruck=false;blockSpot(a);a.st='goP';a.k=0;}}
+    else if(a.st==='goP'){if(go(a,dt)){a.st='pDn';a.k=0;}}
+    else if(a.st==='pDn'){a.drop=.4+2.1*ez(K(.9));if(a.k>=.9){c.box.material=pick();c.box.visible=true;a.st='pUp';a.k=0;}}
+    else if(a.st==='pUp'){a.drop=2.5-2.1*ez(K(.8));if(a.k>=.8){if(a.toTruck&&a.req){a.st='goT';aimT(a,a.req);}else{blockSpot(a);a.st='goD';}a.k=0;}}
+    else if(a.st==='goD'){if(go(a,dt)){a.st='dDn';a.k=0;}}
+    else if(a.st==='dDn'){a.drop=.4+2.1*ez(K(.9));if(a.k>=.9){c.box.visible=false;a.st='dUp';a.k=0;}}
+    else if(a.st==='dUp'){a.drop=2.5-2.1*ez(K(.8));if(a.k>=.8){a.st='idle';a.k=0;}}
+    else if(a.st==='goT'){if(go(a,dt)){a.st='tDn';a.k=0;}}
+    else if(a.st==='tDn'){a.drop=.4+(DT-.4)*ez(K(1.1));if(a.k>=1.1){const r=a.req;
+        if(c.box.visible){r.box.material=c.box.material;r.box.visible=true;c.box.visible=false;}else{c.box.material=r.box.material;c.box.visible=true;r.box.visible=false;}a.st='tUp';a.k=0;}}
+    else if(a.st==='tUp'){a.drop=DT-(DT-.4)*ez(K(1));if(a.k>=.4&&a.req){a.req.go=true;a.req=null;}if(a.k>=1){a.toTruck=false;if(c.box.visible){blockSpot(a);a.st='goD';}else a.st='idle';a.k=0;}}
+    c.set(a.z,a.drop);c.reel.rotation.x=a.asc.position.x*.5;}});}
+makeASC(30,2.1,-34.5,2.6);
 const YASC=[];
-function makeASC2(x0,lo,hi){const asc=G(x0,LT,16.6);ASCS.push(asc);const o='#2f5fb3';
-  for(const x of[-1.3,1.3])for(const z of[-3.1,3.1])B(.3,4.2,.3,o,x,0,z,asc);
-  for(const z of[-3.1,3.1]){B(2.9,.3,.4,o,0,0,z,asc);B(2.9,.4,.4,o,0,3.9,z,asc);}
-  for(const x of[-1.3,1.3])B(.3,.4,8.4,o,x,3.9,.9,asc);
-  const tr=B(2.4,.45,1.2,'#f2c04b',0,4.3,0,asc),cab=B(.06,1,.06,'#444',0,0,0,asc),box=new THREE.Mesh(cGeo,pick());box.castShadow=true;box.visible=false;asc.add(box);
-  const a={asc,tr,cab,box,lo,hi,st:'idle',k:0,q:[],cur:null,z:0,drop:.4,tz:0,ty:2.2};YASC.push(a);return a;}
-makeASC2(-34.5,-39,-30.6);makeASC2(-26,-30.2,-21.5);
+function makeASC2(x0,lo,hi){const asc=G(x0,LT,18.8);ASCS.push(asc);const raw=yardIlluRaw({auto:false,cf:.7,cb:2});asc.add(raw);const ctl=raw.userData.crane;const box=ctl.box;box.visible=false;
+  const a={asc,ctl,box,lo,hi,st:'idle',k:0,q:[],cur:null,z:0,drop:.4,tz:0,ty:2.2};YASC.push(a);return a;}
+makeASC2(-34.5,-39,-30.6);makeASC2(-26,-30.2,-21.5);makeASC(30,4.4,-26,2.6);
 // 야드 크레인 주기: YT 위로 이동 → 내려 집기 → 들어 올려 블록으로 → 내려놓기
 ups.push((t,dt)=>{for(const a of YASC){a.k+=dt;const K=x=>Math.min(1,a.k/x);const YZ=4.0;
   if(a.st==='idle'){a.drop=.4;if(a.q.length){a.cur=a.q.shift();a.st='move';a.k=0;}}
@@ -379,7 +401,7 @@ ups.push((t,dt)=>{for(const a of YASC){a.k+=dt;const K=x=>Math.min(1,a.k/x);cons
   else if(a.st==='carry'){a.z=a.z0+(a.tz-a.z0)*ez(K(1.1));if(a.k>=1.1){a.st='put';a.k=0;}}
   else if(a.st==='put'){a.drop=.4+1.3*ez(K(.8));if(a.k>=.8){a.box.visible=false;a.st='lift';a.k=0;}}
   else if(a.st==='lift'){a.drop=1.7-1.3*ez(K(.7));if(a.k>=.7){a.st='idle';a.k=0;}}
-  a.tr.position.z=a.z;a.box.position.set(0,4.3-a.drop-.43,a.z);a.cab.scale.y=a.drop;a.cab.position.set(0,4.3-a.drop/2,a.z);}});
+  a.ctl.set(a.z,a.drop);a.ctl.reel.rotation.x=a.asc.position.x*.5;}});
 // 무인 자율주행 이송장비(운전석 없는 납작한 양방향 플랫폼): 안벽 ↔ 블록 사이 통로 순환
 function ytruck(){const g=new THREE.Group();
   for(const x of[-1.3,-.45,.45,1.3])for(const z of[-.66,.66]){const w=C(.22,.22,.16,'#1d2230',x,0,z,g,10);w.rotation.x=PI/2;w.position.y=.22;}
@@ -387,7 +409,7 @@ function ytruck(){const g=new THREE.Group();
   for(const sx of[-1,1]){B(.12,.3,1.3,'#ffd36b',sx*1.96,.4,0,g);B(.04,.07,1.0,glow('#5fe0f5'),sx*2.03,.5,0,g);for(const z of[-.6,.6])C(.08,.08,.12,'#2b3550',sx*1.78,.69,z,g,8);}
   g.userData.led=S(.07,glow('#7fe08a'),0,.66,.76,g,6,4);return g;}
 {const V=(x,z)=>new THREE.Vector3(x,0,z);const base=new THREE.CurvePath();
-  const segs=[[V(-39.5,12.6),V(-21,12.6)],[V(-21,12.6),V(-19.4,12.6),V(-19.4,14.2)],[V(-19.4,14.2),V(-19.4,20.5)],[V(-19.4,20.5),V(-19.4,22.1),V(-21,22.1)],[V(-21,22.1),V(-39.5,22.1)],[V(-39.5,22.1),V(-41.1,22.1),V(-41.1,20.5)],[V(-41.1,20.5),V(-41.1,14.2)],[V(-41.1,14.2),V(-41.1,12.6),V(-39.5,12.6)]];
+  const segs=[[V(-39.5,12.6),V(-21,12.6)],[V(-21,12.6),V(-19.4,12.6),V(-19.4,14.2)],[V(-19.4,14.2),V(-19.4,22.7)],[V(-19.4,22.7),V(-19.4,24.3),V(-21,24.3)],[V(-21,24.3),V(-39.5,24.3)],[V(-39.5,24.3),V(-41.1,24.3),V(-41.1,22.7)],[V(-41.1,22.7),V(-41.1,14.2)],[V(-41.1,14.2),V(-41.1,12.6),V(-39.5,12.6)]];
   segs.forEach(q=>base.add(q.length===2?new THREE.LineCurve3(q[0],q[1]):new THREE.QuadraticBezierCurve3(q[0],q[1],q[2])));
   const BL=base.getLength(),CL=base.getCurveLengths();
   const sAt=(x,zl)=>zl<17?(x+39.5):(CL[3]+(-21-x));const yEntry=CL[3]-.2;
@@ -403,7 +425,7 @@ function ytruck(){const g=new THREE.Group();
   const inThrough=y=>y.lat<.7;
   function pickBay(y){const taken=YTS.filter(o=>o!==y&&o.res!=null).map(o=>o.res);const ok=BAYS.filter(b=>taken.every(r=>Math.abs(r-b)>3.2));return ok.length?ok[Math.floor(Math.random()*ok.length)]:null;}
   ups.push((t,dt)=>{for(const y of YTS){let v=SP;
-      if(y.st==='qY'){const b=pickBay(y);if(b!=null){y.res=b;y.st='toY';y.s0=sAt(b-OFF,22.1);y.D=1.5;}else if(md(yEntry-y.s)<.3)v=0;}
+      if(y.st==='qY'){const b=pickBay(y);if(b!=null){y.res=b;y.st='toY';y.s0=sAt(b-OFF,24.3);y.D=1.5;}else if(md(yEntry-y.s)<.3)v=0;}
       const waiting=y.st==='atC'||y.st==='atY'||(y.st==='qY'&&v===0);if(y.st==='atC'||y.st==='atY')v=0;y.wt=waiting;
       // 앞차 간격(통과 차로)
       if(v>0&&!(y.lat>=.7&&(y.st==='toC'||y.st==='toY'))){for(const o of YTS){if(o===y)continue;const ds=md(o.s-y.s);if(ds<3.9&&inThrough(o)&&!(y.st.startsWith('leave')&&y.lat>=.7)){v=0;break;}}}
@@ -423,14 +445,27 @@ function ytruck(){const g=new THREE.Group();
       y.lat=latAt(y,y.s);base.getPointAt(y.s/BL,P);base.getTangentAt(y.s/BL,T);
       y.position.set(P.x,LT,P.z-y.lat);const sl=latSlope(y,y.s);y.rotation.y=Math.atan2(-(T.z-sl),T.x);
       if(y.userData.led)y.userData.led.material=(waiting?BAT_Y:BAT_G);}});}
-window.PORTDBG={YTS,cranes,YASC};
+window.PORTDBG={YTS,cranes,YASC,UASC};
 // 외부 트럭(운전자 탑승): 도로 → 블록 사이 통로 → 반출
 function xtruck(c){const g=new THREE.Group();B(3.6,.24,1.2,'#4a5568',-.7,.42,0,g);
   for(const x of[-2.1,-1.4,1.9])for(const z of[-.55,.55]){const w=C(.3,.3,.2,'#1d2230',x,0,z,g,10);w.rotation.x=PI/2;w.position.y=.3;}
   B(1.15,1.2,1.3,c,1.85,.42,0,g);B(.05,.45,1.1,'#26375e',2.43,1.02,0,g);for(const z of[-.66,.66])B(.6,.35,.04,'#26375e',1.85,1.15,z,g);
   person(1.7,0,'#3b4f9a',-PI/2,g,{sit:true,y:.75,s:.55});const m=new THREE.Mesh(cGeo,pick());m.position.set(-.7,1.1,0);m.castShadow=true;g.add(m);return g;}
-{const xLoop=loop([[-43,33.2],[-43,25],[-42.4,23.9],[-41,23.6],[-21,23.6],[-19,24.1],[-18.4,25.4],[-18.4,32.6],[-19.2,34.1],[-20.6,34.4],[-41,34.4],[-42.6,34]]);
-  ['#e2484d','#ef7a32','#2f9e9a'].forEach((c,i)=>{const x=xtruck(c);x.scale.setScalar(.9);scene.add(x);follow(x,xLoop,2.6,i/3,LT,0);});}
+{const xLoop=loop([[-43,33.2],[-43,27.2],[-42.4,26.1],[-41,25.8],[-21,25.8],[-19,26.3],[-18.4,27.6],[-18.4,32.6],[-19.2,34.1],[-20.6,34.4],[-41,34.4],[-42.6,34]]);
+  // 외부 트럭: 블록 사이 통로(뒤 블록 크레인의 앞쪽 붐 아래)에 한 바퀴에 한 번 서서, 실려 있으면 내리고 비어 있으면 실어 감
+  const L0=xLoop.getLength(),N=600,P=new THREE.Vector3(),T=new THREE.Vector3(),md=v=>((v%L0)+L0)%L0;
+  const sOfX=x=>{let best=0,bd=1e9;for(let i=0;i<N;i++){xLoop.getPointAt(i/N,P);if(Math.abs(P.z-XLANE)>.3)continue;const d=Math.abs(P.x-x);if(d<bd){bd=d;best=i/N;}}return best*L0;};
+  const XT=[];const plan=(x,lap)=>{const a=UASC[(lap+XT.indexOf(x)+(x.i||0))%UASC.length];const cx=a.cx+rnd(-a.amp*.9,a.amp*.9);Object.assign(x,{cr:a,cx,stop:sOfX(cx+.63),go:false,st:'drive'});};
+  ['#e2484d','#ef7a32','#2f9e9a'].forEach((c,i)=>{const x=xtruck(c);x.scale.setScalar(.9);scene.add(x);x.box=x.children.find(o=>o.isMesh&&o.geometry===cGeo);
+    Object.assign(x,{i,s:i*L0/3,lap:0});XT.push(x);});
+  XT.forEach(x=>plan(x,0));
+  ups.push((t,dt)=>{dt=dt||.033;for(const x of XT){let v=2.6;
+    if(x.st==='drive'){const d=md(x.stop-x.s);if(d<v*dt+.001){x.s=x.stop;x.st='wait';}}
+    if(x.st==='wait'){v=0;if(!x.go&&!x.cr.req)x.cr.req=x;if(x.go){x.st='leave';x.lap++;}}   // 크레인이 다른 트럭을 처리 중이면 차례를 기다림
+    if(x.st==='leave'&&md(x.s-x.stop)>8)plan(x,x.lap);
+    if(v>0)for(const o of XT){if(o===x)continue;const ds=md(o.s-x.s);if(ds<4.3){v=0;break;}}
+    x.s=md(x.s+v*dt);xLoop.getPointAt(x.s/L0,P);xLoop.getTangentAt(x.s/L0,T);x.position.set(P.x,LT,P.z);x.rotation.y=Math.atan2(-T.z,T.x);}});
+  window.PORTDBG.XT=XT;}
 
 const PORT_OBJS=scene.children.slice(PORT0);const UW0=scene.children.length;
 // ================= 기후적응형 스마트양식 =================
@@ -521,8 +556,7 @@ const autoLoop=loop([[-16,-12],[-8,-16],[1,-15],[3,-9],[-6,-6.5],[-14,-7]]);foll
 
 const MSV0=scene.children.length;
 // ================= AI 해양감시 =================
-const patrol=new THREE.Group();{const s=smallBoat('#ffffff','#e9eef4',1.35);patrol.add(s);B(.05,.45,1.5,'#2f5fb3',1.2,.3,0,s);B(.05,.2,1.5,'#e2484d',1.2,.8,0,s);
-  C(.05,.05,1.3,'#999',-.9,1.6,0,s);B(.8,.08,.14,'#f2c04b',-.9,2.9,0,s);B(.06,.4,.4,'#2f5fb3',-1.95,.4,0,s);}
+const patrol=new THREE.Group();{const s=libShip(patrolIlluRaw(),1.35);patrol.add(s);}   // 해경 경비함: 견본실 일러스트형
 scene.add(patrol);follow(patrol,loop([[-14,-41],[-4,-44],[2,-40],[-4,-36],[-12,-37]]),1.8,.3,0);
 const dr=drone();scene.add(dr);
 const ray=new THREE.Mesh(new THREE.ConeGeometry(1.8,1,16,1,true),new THREE.MeshBasicMaterial({color:'#b6f08a',transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));scene.add(ray);
@@ -566,14 +600,10 @@ const ISL={on:false,c:0,ferries:[]};const ISL0=scene.children.length;
 // 전기 여객선: 번개 표시·초록 띠·태양광 지붕·배터리함
 const boltTx=tex((x,w,h)=>{x.fillStyle='#5fb84a';x.beginPath();x.roundRect(4,4,w-8,h-8,22);x.fill();x.fillStyle='#ffe34a';x.beginPath();x.moveTo(70,12);x.lineTo(32,70);x.lineTo(60,70);x.lineTo(46,118);x.lineTo(98,52);x.lineTo(68,52);x.lineTo(84,12);x.closePath();x.fill();},128,128);
 function decal(par,w,x,y,z,rx,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({map:boltTx,transparent:true}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);par.add(m);return m;}
-function eFerry(big){const f=smallBoat('#2f6fb8','#ffffff',big?1.1:.95);
-  B(3.2,.14,1.66,'#5fc25a',-.4,.02,0,f);
-  if(big){B(2.6,.6,1.3,'#ffffff',-.2,1.25,0,f);B(2.4,.18,.05,'#26375e',-.2,1.6,.66,f);B(2.4,.18,.05,'#26375e',-.2,1.6,-.66,f);B(2.5,.06,1.2,'#2c4f8a',-.2,1.88,0,f);
-    decal(f,.55,.75,1.55,.67,0,0);decal(f,.55,.75,1.55,-.67,0,PI);}
-  else{B(1.3,.06,1.1,'#2c4f8a',-.8,1.62,0,f);decal(f,.45,-.15,1.15,.62,0,0);decal(f,.45,-.15,1.15,-.62,0,PI);}
-  decal(f,.6,big?-1.1:-.8,big?1.95:1.69,0,-PI/2,0);
-  B(.55,.42,1,'#3a4660',-1.75,.6,0,f);const bl=B(.57,.07,1.02,glow('#7fe08a'),-1.75,.78,0,f);
-  f.userData.bat=bl;f.userData.batL=B(.57,.07,1.02,glow('#7fe08a'),-1.75,.9,0,f);scene.add(f);return f;}
+function eFerry(big,o={}){const raw=eferryIlluRaw({big,...o}),f=libShip(raw,big?1.1:.95);   // 전기 여객선: 견본실 일러스트형
+  // 배터리 표시(충전 중 노랑·깜빡임): 부품의 배터리함 덮개를 그대로 씀
+  let bl=null;raw.traverse(m=>{if(!bl&&m.isMesh&&Math.abs(m.position.x+2.05)<.01&&m.position.y>.8)bl=m;});
+  f.userData.bat=bl||B(.42,.05,.52,glow('#7fe08a'),-2.05,.87,0,raw);f.userData.batL=B(.3,.05,.4,glow('#7fe08a'),-2.05,1.0,0,raw);scene.add(f);return f;}
 // 충전기
 const BAT_Y=glow('#ffe34a'),BAT_G=glow('#7fe08a'),BAT_R=glow('#ff5a4a'),BAT_C=glow('#7fe3ff');
 const chargers=[];function charger(x,z,ry){const g=G(x,.5,z,ry);B(.5,1.4,.4,'#7fae3b',0,0,0,g);decal(g,.42,0,1,.21,0,0);const lt=S(.1,glow('#b8ff7a'),0,1.52,0,g,6,4);const c={g,lt,top:new THREE.Vector3(x,1.7,z)};chargers.push(c);return c;}
@@ -755,9 +785,7 @@ const RES={on:false,c:0,ext:[]};const RES0=scene.children.length;
   const ins=person(-3.6,2,'#3b4f9a',PI-.6,pr,{y:D,helmet:'#f2c04b'});B(.4,.3,.05,'#2b3550',.2,.75,-.3,ins);
   person(-5.4,-1.8,'#ef7a32',.5,pr,{y:D,helmet:'#ffffff'});person(5.2,-.4,'#f2c04b',-.4,pr,{y:D,helmet:'#ffffff'});
   // 어선(선상 CCTV · AI 옵서버)
-  const fv=G(20,0,2.4,PI);const sb=smallBoat('#2f6fb8','#ffffff',1.5);fv.add(sb);C(.07,.07,3.2,'#ffffff',.6,.7,0,sb,6);C(.06,.06,2.4,'#ffffff',-1.6,.7,0,sb,6);
-  const boom=C(.04,.04,2.4,'#ffffff',.6,2.2,0,sb,5);boom.rotation.z=1;B(.9,.5,.9,'#ef7a32',1.6,.7,0,sb);
-  B(1.6,.35,1.2,'#5aa7d9',1.9,.85,0,fv);
+  const fv=G(20,0,2.4,PI);const sb=libShip(fisherIlluRaw(),1.5);fv.add(sb);   // 연안 어선: 견본실 일러스트형
   scene.updateMatrixWorld(true);cams.push({...cctv(fv,-1.2,3.4,0,false),aim:'deck'});obLab(cams[cams.length-1]);bob(fv,7,.05);
   // 하역: 작업자가 어창 상자를 받아 컨베이어에 올림
   scene.updateMatrixWorld(true);const W=(x,y,z)=>pr.localToWorld(new THREE.Vector3(x,y,z));
@@ -781,71 +809,34 @@ const RES={on:false,c:0,ext:[]};const RES0=scene.children.length;
 const RES_OBJS=scene.children.slice(RES0).filter(o=>!RES.ext.includes(o));
 // ----- 조업선: 바다 가운데 멈춰 그물을 펼치고, 로봇팔이 그물을 들었다 내렸다 함 -----
 const FSH={on:false,c:0,stop:0,ht:0,ext:[]};const FISH0=scene.children.length;
-{const VP=new THREE.Vector3(2,0,3.6),TH=PI/2-.45;const fv2=G(VP.x,0,VP.z,TH);const hb=smallBoat('#2f6fb8','#ffffff',1.6);fv2.add(hb);bob(fv2,3,.04);FSH.hb=hb;FSH.VP=VP;FSH.drum=null;
+{const VP=new THREE.Vector3(2,0,3.6),TH=PI/2-.45;const fv2=G(VP.x,0,VP.z,TH);
+  // 조업선: 견본실 「조업선(로봇팔)」 부품(ship.seiner)의 일러스트형을 그대로 가져다 씀(미래상 배와 같은 단위로 그려져 있음)
+  const hb=G(0,0,0,0,fv2,1.6);bob(fv2,3,.04);FSH.hb=hb;FSH.VP=VP;FSH.drum=null;
+  const seiner=seinerIlluRaw({net:false});hb.add(seiner);
+  {let pt=0;ups.push((t,dt)=>{dt=dt||.033;pt+=dt*(1-FSH.stop);libTick(seiner,pt,dt);});}   // 조업 중단이면 도르래 · 로봇팔도 멈춤
   const DIR=new THREE.Vector3(-Math.cos(TH),0,Math.sin(TH));// 선미 방향(화면 앞쪽)
-  C(.07,.07,3.4,'#ffffff',.5,.7,0,hb,6);C(.04,.04,2,'#ffffff',.5,2.6,0,hb,5).rotation.x=PI/2;
-  // 그물 감기 드럼
-  const drum=G(-1.55,1.05,.45,0,hb);const dm=C(.3,.3,.9,'#3a4660',0,0,0,drum,12);dm.rotation.x=PI/2;dm.position.y=0;for(const z of[-.47,.47]){const f=C(.42,.42,.06,'#ef7a32',0,0,z,drum,12);f.rotation.x=PI/2;f.position.y=0;}
-  B(.9,.45,.8,'#5aa7d9',.2,.7,.45,hb);const catchBox=B(.8,.3,.7,'#ffffff',.2,1.15,.45,hb);
-  // 로봇팔(피지컬 AI): 선미 갑판에 설치, 역기구학으로 그물 가장자리를 집음
-  const rb=G(-1.5,.7,-.4,0,hb);C(.22,.26,.25,'#3a4660',0,0,0,rb,10);const tur=G(0,.25,0,0,rb);C(.18,.18,.2,'#ef7a32',0,0,0,tur,10);
-  const sh=G(0,.2,0,0,tur);B(.14,1.4,.14,'#ef7a32',0,0,0,sh);const el=G(0,1.4,0,0,sh);S(.12,'#3a4660',0,0,0,el,8,6);const fa=G(0,0,0,0,el);B(.12,1.4,.12,'#ef7a32',0,0,0,fa);
-  const grip=G(0,1.4,0,0,fa);B(.36,.08,.2,'#3a4660',0,0,0,grip);for(const z of[-.08,.08])B(.05,.22,.05,'#3a4660',.12,-.22,z,grip);
-  // 선망 그물: 부표 고리 + 들어 올리는 그물 자락
-  const R0=3.4,NC=VP.clone().addScaledVector(DIR,4.6+R0);
+  const SIDE=new THREE.Vector3(Math.sin(TH),0,Math.cos(TH));// 우현 방향: 선망은 그물을 배 옆(우현)에 붙여 끌어올림
+  const cb=new THREE.Vector3(.3,.9,-.45),catchBox=B(.6,.22,.5,'#ffffff',cb.x,cb.y,cb.z,hb);   // 어획량(좌현 어창 덮개 위 어상자 더미)
+  // 선망 그물 고리: 부품의 그물 줄이 바다로 들어가는 점(우현 바깥)에 고리 가장자리가 닿게 함
+  fv2.updateMatrixWorld(true);const AW=hb.localToWorld(new THREE.Vector3(-.1,0,1.05));AW.y=0;
+  const R0=3.4,NC=AW.clone().addScaledVector(SIDE,R0),NCd=NC.clone();
   const floats=[];for(let i=0;i<24;i++)floats.push(S(.17,'#ef7a32',0,0,0,scene,6,5));
   const rope=new THREE.Mesh(new THREE.TorusGeometry(1,.035,4,48),glow('#f2d23f'));rope.rotation.x=PI/2;scene.add(rope);
-  // 마름모 그물코 텍스처(실로 엮은 느낌)
   const meshTx=tex((x,w,h)=>{x.clearRect(0,0,w,h);x.lineCap='round';for(const [c,lw] of[['#1f4a33',3.2]]){x.strokeStyle=c;x.lineWidth=lw;
       for(let i=-h;i<w+h;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i+h,h);x.stroke();x.beginPath();x.moveTo(i,h);x.lineTo(i+h,0);x.stroke();}}
     x.fillStyle='#163a28';for(let i=0;i<w;i+=32)for(let j=0;j<h;j+=32){x.beginPath();x.arc(i,j,2.6,0,7);x.fill();x.beginPath();x.arc(i+16,j+16,2.6,0,7);x.fill();}
     x.strokeStyle='#ef7a32';x.lineWidth=4;x.beginPath();x.moveTo(0,4);x.lineTo(w,4);x.stroke();},256,256);
   meshTx.wrapS=meshTx.wrapT=THREE.RepeatWrapping;
-  const netMat=(rx,ry)=>{const t2=meshTx.clone();t2.needsUpdate=true;t2.repeat.set(rx,ry);return new THREE.MeshBasicMaterial({map:t2,transparent:true,alphaTest:.25,side:THREE.DoubleSide,depthWrite:false});};
-  const net=new THREE.Mesh(new THREE.CylinderGeometry(1,.6,1,28,3,true),netMat(10,1.4));scene.add(net);
-  // 집게에 매달려 처진 그물 주머니(눈물방울 모양)
-  const prof=[[.22,0],[.45,-.25],[.75,-.65],[.88,-1.05],[.8,-1.4],[.55,-1.7],[.2,-1.88],[.02,-1.93]].map(([r,y])=>new THREE.Vector2(r,y));
-  const bag=new THREE.Mesh(new THREE.LatheGeometry(prof,22),netMat(5,3));scene.add(bag);
-  // 주머니에서 수면 부표까지 늘어진 그물 자락(매 프레임 다시 그림)
-  const NS=18,rib=new THREE.BufferGeometry();const rpos=new Float32Array(NS*2*3),ruv=new Float32Array(NS*2*2),ridx=[];
-  for(let i=0;i<NS;i++){ruv.set([0,i/(NS-1)*5,1,i/(NS-1)*5],i*4);if(i<NS-1){const a=i*2;ridx.push(a,a+1,a+2,a+1,a+3,a+2);}}
-  rib.setAttribute('position',new THREE.BufferAttribute(rpos,3));rib.setAttribute('uv',new THREE.BufferAttribute(ruv,2));rib.setIndex(ridx);
-  const skirt=new THREE.Mesh(rib,netMat(3,1));skirt.frustumCulled=false;scene.add(skirt);
-  const drips=[];for(let i=0;i<8;i++){const d=S(.06,new THREE.MeshBasicMaterial({color:'#dff4ff',transparent:true,opacity:.85}),0,0,0,scene,5,4);drips.push({d,o:i/8,dx:rnd(-.4,.4),dz:rnd(-.4,.4)});}
-  const sag=new THREE.QuadraticBezierCurve3(new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()),sp=new THREE.Vector3(),sd=new THREE.Vector3(),side=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
-  const inNet=[];for(let i=0;i<5;i++){const f=S(.15,i%2?'#9fb8d0':'#8fd0f0',0,0,0);f.scale.set(1.8,.65,.6);inNet.push(f);}
+  const net=new THREE.Mesh(new THREE.CylinderGeometry(1,.6,1,28,3,true),new THREE.MeshBasicMaterial({map:meshTx,transparent:true,alphaTest:.25,side:THREE.DoubleSide,depthWrite:false}));net.material.map.repeat.set(10,1.4);scene.add(net);
   const jf=[];for(let i=0;i<7;i++){const f=S(.17,i%2?'#9fb8d0':'#f2a07a',0,0,0);f.scale.set(1.8,.65,.6);jf.push({f,a:rnd(0,6.3),o:rnd(0,1)});}
-  const base=new THREE.Vector3(),tgt=new THREE.Vector3(),rim=new THREE.Vector3(),g0=new THREE.Vector3(),tmp2=new THREE.Vector3();
-  ups.push((t,dt)=>{// 큰 주기: 그물 조임(16초), 작은 주기: 들어올림(7초)
-    const K=(t%16)/16,R=K<.85?R0-1.5*(K/.85):R0-1.5+1.5*((K-.85)/.15);
-    floats.forEach((f,i)=>{const a=i/24*PI*2;f.position.set(NC.x+Math.cos(a)*R,wave(NC.x,NC.z,t)+.06,NC.z+Math.sin(a)*R*.92);});
-    rope.position.set(NC.x,.12,NC.z);rope.scale.set(R,R*.92,1);net.position.set(NC.x,-.3,NC.z);net.scale.set(R,1.2,R*.92);
-    rim.copy(NC).addScaledVector(DIR,-R);rim.y=.12;
-    FSH.ht+=(dt||.033)*(1-FSH.stop);const k=(FSH.ht%7)/7;let h;if(k<.3)h=.15;else if(k<.55)h=.15+(k-.3)/.25*3.6;else if(k<.8)h=3.75;else h=3.75-(k-.8)/.2*3.6;
-    const pull=Math.min(1,h/3.75)*1.3;tgt.copy(rim).addScaledVector(DIR,-pull);tgt.y=h+.25;
-    // 역기구학
-    tur.getWorldPosition(base);base.y+=.2;const dx=tgt.x-base.x,dz=tgt.z-base.z,dy=tgt.y-base.y;
-    tur.rotation.y=Math.atan2(-dz,dx)-TH;
-    const r=Math.hypot(dx,dz),d=Math.min(2.75,Math.hypot(r,dy)),L1=1.4,L2=1.4;
-    const a2=Math.acos(Math.max(-1,Math.min(1,(L1*L1+L2*L2-d*d)/(2*L1*L2)))),a1=Math.atan2(dy,r)+Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
-    sh.rotation.z=-(PI/2-a1);fa.rotation.z=-(PI-a2);grip.rotation.z=-(sh.rotation.z+fa.rotation.z);
-    grip.getWorldPosition(g0);
-    // 그물 자락: 집게에서 수면의 그물 가장자리까지
-    const lift=Math.max(0,(h-.6)/3.15),bs=.25+lift*.85;
-    bag.visible=lift>.05;bag.position.set(g0.x,g0.y-.12,g0.z);bag.scale.set(bs,bs*(.8+lift*.5),bs);bag.rotation.y=t*.4;
-    const bot=g0.y-.12-1.93*bs*(.8+lift*.5);
-    // 자락: 주머니 아랫부분 → (처짐) → 수면 부표 고리
-    sag.v0.set(g0.x,Math.max(.1,bot+.25),g0.z);sag.v2.copy(rim);sag.v1.set((g0.x+rim.x)/2,Math.min(sag.v0.y,rim.y)-.6,(g0.z+rim.z)/2);
-    for(let i=0;i<NS;i++){const u=i/(NS-1);sag.getPoint(u,sp);sag.getTangent(u,sd);side.crossVectors(sd,UP).normalize();const w=(.35+u*1.15)*(lift>.05?1:.4);
-      rpos.set([sp.x-side.x*w,sp.y,sp.z-side.z*w,sp.x+side.x*w,sp.y,sp.z+side.z*w],i*6);}
-    rib.attributes.position.needsUpdate=true;
-    inNet.forEach((f,i)=>{f.visible=lift>.4;const a=i*1.3+t*2;f.position.set(g0.x+Math.cos(a)*.35*bs,bot+.45*bs+Math.abs(Math.sin(t*6+i))*.18,g0.z+Math.sin(a)*.35*bs);f.rotation.z=Math.sin(t*8+i)*.6;});
-    drips.forEach(q=>{const kk=(t*1.4+q.o)%1;q.d.visible=lift>.3;q.d.position.set(g0.x+q.dx*bs,bot-kk*Math.max(.3,bot),g0.z+q.dz*bs);q.d.material.opacity=.85*(1-kk);});
-    drum.rotation.z+=((k<.3||k>.8)?-dt*2:dt*2.5)*(1-FSH.stop);
-    jf.forEach(q=>{const kk=(t*.7+q.o)%1.4;const j=kk<1?Math.sin(kk*PI):-1;q.f.visible=j>0&&K>.15&&K<.85;const rr=R*.55;q.f.position.set(NC.x+Math.cos(q.a)*rr,j*(.8+1.2*K),NC.z+Math.sin(q.a)*rr*.9);q.f.rotation.z=(.5-Math.min(kk,1))*1.5;});
-    catchBox.scale.y=.3+2.2*Math.min(1,Math.max(0,(K-.3)/.6));catchBox.position.y=1.15+catchBox.scale.y*.15;});
+  ups.push((t,dt)=>{// 그물 조임(16초 주기): 고리가 줄어들며 배 쪽으로 끌려옴
+    const K=(t%16)/16,R=K<.85?R0-1.5*(K/.85):R0-1.5+1.5*((K-.85)/.15);NCd.copy(AW).addScaledVector(SIDE,R);
+    floats.forEach((f,i)=>{const a=i/24*PI*2;f.position.set(NCd.x+Math.cos(a)*R,wave(NCd.x,NCd.z,t)+.06,NCd.z+Math.sin(a)*R*.92);});
+    rope.position.set(NCd.x,.12,NCd.z);rope.scale.set(R,R*.92,1);net.position.set(NCd.x,-.3,NCd.z);net.scale.set(R,1.2,R*.92);
+    jf.forEach(q=>{const kk=(t*.7+q.o)%1.4;const j=kk<1?Math.sin(kk*PI):-1;q.f.visible=j>0&&K>.15&&K<.85;const rr=R*.55;q.f.position.set(NCd.x+Math.cos(q.a)*rr,j*(.8+1.2*K),NCd.z+Math.sin(q.a)*rr*.9);q.f.rotation.z=(.5-Math.min(kk,1))*1.5;});
+    catchBox.scale.y=.3+2.2*Math.min(1,Math.max(0,(K-.3)/.6));catchBox.position.y=cb.y+.11*catchBox.scale.y;});
   rings(NC.x,.15,NC.z,'#7fe3ff',3,2.6);
-  scene.updateMatrixWorld(true);cams.push({...cctv(hb,.5,3.6,0,false),aim:'hold2'});cams[cams.length-1].hold=[-1.2,.9,-.4];obLab(cams[cams.length-1]);
+  scene.updateMatrixWorld(true);cams.push({...cctv(hb,1.3,1.72,0,false),aim:'hold2'});cams[cams.length-1].hold=[-1.2,.9,0];   // 조타실 지붕 카메라 → 그물 더미obLab(cams[cams.length-1]);
   // AI 옵서버: 선상 어획 기록 → 부두 판독 화면 전송
   const from=new THREE.Vector3(VP.x,5.2,VP.z),to=new THREE.Vector3(25.4,5.8,6.3),mid=from.clone().lerp(to,.5);mid.y+=5;const lk=new THREE.QuadraticBezierCurve3(from,mid,to);
   {const lkL=new THREE.Line(new THREE.BufferGeometry().setFromPoints(lk.getPoints(30)),new THREE.LineBasicMaterial({color:'#7fe3ff',transparent:true,opacity:.55}));scene.add(lkL);FSH.ext.push(lkL);}
@@ -1126,7 +1117,7 @@ BILLON=true;const DET0=scene.children.length; // 이후 상세 보기에서 만�
 // ================= 피지컬 AI 첨단항만 상세 보기(라벨을 누르면 설명과 정보 흐름 표시) =================
 const PORT={on:false,v:0};
 {// 장치장 CCTV(AI 안전관리)
-  cams.push({...cctv(scene,-44.2,LT+3.2,22.2),aim:[-34,LT,18]});cams.push({...cctv(scene,-17,LT+3.2,35.4),aim:[-27,LT,28]});
+  cams.push({...cctv(scene,-44.2,LT+3.2,24.4),aim:[-34,LT,20.2]});cams.push({...cctv(scene,-17,LT+3.2,35.4),aim:[-27,LT,30.2]});
   const ctr=new THREE.Vector3(-50.5,LT+3.6,19.2);// 관제실
   const tgts=[...cranes.map(c=>()=>c.tr.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.6,0))),
     ...ASCS.map(a=>()=>a.position.clone().add(new THREE.Vector3(0,4.9,0))),()=>YTS[0].position.clone().setY(LT+1.6),()=>YTS[3].position.clone().setY(LT+1.6)];
@@ -1147,7 +1138,7 @@ const PORT={on:false,v:0};
     {a:()=>ASCS[1].position.clone().setY(LT+4.6),dx:30,dy:40,t:'야드 자율하역',y:"~'31",s:'야드 크레인 자율제어·컨테이너 자동인식'},
     {a:()=>YTS[0].position.clone().setY(LT+1.3),dx:-300,dy:30,t:'자율주행 이송장비',y:"~'28",s:'위치 스스로 인식 · 주행경로 생성 · 목적지까지 자율 이송'},
     {a:()=>ctr.clone(),dx:-60,dy:140,t:'AI TOS · 장비 관제',y:"~'30",s:'선석·야드·이송 AI 에이전트의 최적 운영방안 추천과 통합 조율'},
-    {a:()=>new THREE.Vector3(-42.6,LT+3.2,22.6),dx:40,dy:80,t:'AI 안전관리',y:"~'30",s:'영상·센서로 작업자 안전구역·장비 상태 실시간 감지'}];
+    {a:()=>new THREE.Vector3(-42.6,LT+3.2,24.8),dx:40,dy:80,t:'AI 안전관리',y:"~'30",s:'영상·센서로 작업자 안전구역·장비 상태 실시간 감지'}];
   const els=CO.map(c=>{const d=document.createElement('div');d.className='co';d.innerHTML=`<b>${c.t}<span class="yr">${c.y}</span></b>${c.s}`;box.appendChild(d);return d;});
   const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#3f8cff"></i>작업지시 (AI TOS → 장비)</div><div><i style="background:#43d17a"></i>장비 상태·위치 (장비 → AI TOS)</div><small>근거: 해양수산 AX 전략(2026.10) 항만물류 분야</small>';box.appendChild(lg);
   const pv=new THREE.Vector3();
@@ -1479,7 +1470,7 @@ const AUT={on:false,t0:0,b:0,c:0,hy:0,pp:new THREE.Vector3()};AUT.loop=loop(Arra
   const SENS=[[-5.2,7.7,0],[-6.4,8.1,0],[8,2.9,0]].map(a=>new THREE.Vector3(...a));const AIW=new THREE.Vector3(),SW=new THREE.Vector3();
   const sdots=Array.from({length:12},()=>S(.14,glow('#bff5b0'),0,0,0,g,8,6));
   // ── 충돌 회피 장면: 앞쪽의 어선 → 탐지 → (1·2단계 선원에게 경고 · 3단계 센터로 경고 · 4단계 스스로 회피)
-  const obs=smallBoat('#c94c6a','#ffffff',.95);g.add(obs);
+  const obs=libShip(fisherIlluRaw({hull:'#c94c6a'}),.95);g.add(obs);
   const obsBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.8,2.6,2.8)),new THREE.LineBasicMaterial({color:'#ff5a4a'}));g.add(obsBox);
   const detG=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const det=new THREE.Line(detG,new THREE.LineDashedMaterial({color:'#ff5a4a',dashSize:.4,gapSize:.25}));g.add(det);
   const warn=lab('충돌 위험',0,0,0,2.6,'#ff5a4a','#ffffff');
@@ -1597,15 +1588,19 @@ const WND={on:false,t0:0,v:0};
   const NT=[7,-27];const OLDT=WIND_OBJS.filter(o=>Math.abs(o.position.x-7)<.2&&Math.abs(o.position.z+27)<1.2);
   const segs=[0,1,2].map(i=>{const m=C(.3-i*.05,.35-i*.05,3.3,'#ffffff',NT[0],.3+i*3.3,NT[1],g,8);return m;});
   const nac=G(NT[0],10.1,NT[1],0,g);B(1.1,.7,1.6,'#f4f4f4',0,0,-.1,nac);const nr=G(0,.35,.8,0,nac);S(.32,'#ffffff',0,0,0,nr);for(let i=0;i<3;i++){const bl=G(0,0,0,0,nr);bl.rotation.z=i*PI*2/3;B(.28,4.6,.08,'#ffffff',0,0,0,bl).position.y=2.3;}
-  const wtiv=G(NT[0]+4.6,0,NT[1],0,g);B(7,1.3,4.4,'#f2c04b',0,.6,0,wtiv);B(2,1.6,4.4,'#ffffff',-2.6,1.9,0,wtiv);for(const [dx,dz] of[[-3,-1.9],[3,-1.9],[-3,1.9],[3,1.9]])C(.22,.22,-SB+9,'#d0d4da',dx,SB,dz,wtiv,8);
-  const crane=G(-2.3,1.9,0,0,wtiv);C(.35,.45,1.2,'#e2484d',0,0,0,crane,8);const boom=G(0,1.1,0,0,crane);B(.2,.2,8,'#e2484d',0,0,0,boom).position.z=0;boom.children[0].geometry.translate(0,0,4);boom.rotation.x=-.9;
+  // 설치선: 견본실 일러스트형(다리 내려 선체를 들어 올린 상태) — 부품의 크레인 끝에서 줄을 내려 타워·나셀을 들어 올림
+  const wtivRaw=wtivIlluRaw(),wtiv=G(NT[0]+4.4,1.0,NT[1],0,g);wtiv.add(libShip(wtivRaw,1.6));
+  // 부품 자체의 흔들리는 갈고리·줄은 숨기고, 크레인 끝 위치만 읽어 씀(장면의 인양 줄이 대신함)
+  let wRope=null,wHook=null;for(const c of wtivRaw.children){const gp=c.geometry&&c.geometry.parameters;if(c.isMesh&&gp&&gp.radiusTop===.01&&gp.radialSegments===4)wRope=c;else if(c.isGroup&&c.children.length===1&&c.children[0].geometry&&c.children[0].geometry.parameters.height===.12)wHook=c;}
+  if(wRope)wRope.visible=false;if(wHook)wHook.visible=false;
+  const boom={localToWorld(v){if(wRope)v.set(wRope.position.x,wRope.position.y+wRope.scale.y/2,wRope.position.z);else v.set(-1.6,4.2,.75);return wtivRaw.localToWorld(v);}};
   const hook=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:'#26375e'}));g.add(hook);
   const lift=new THREE.Group();g.add(lift);C(.24,.28,3,'#ffffff',0,-3,0,lift,8);
   lab('설치선',NT[0]+4.6,4.2,NT[1]+2.6,1.6,'#f2c04b','#0f1c3a');
   // ── 지원항만(해안 부두): 블레이드·타워 적치, 운반선이 설치선으로
   {const q=G(-41,LT,-18.5,0,g);B(7,.3,5,'#c7ccd4',0,-.25,0,q);for(let i=0;i<3;i++){B(.5,.18,6,'#ffffff',-2.4+i*.7,.1,-.2,q);}for(let i=0;i<3;i++)put(new THREE.CylinderGeometry(.55,.6,3,10),L('#f4f4f4'),.6+i*1.3,.6,1.2,q).rotation.z=PI/2;}
   lab('해상풍력 지원항만',-41,3.2,-16.6,3.2,'#5fe0f5','#0f1c3a');
-  const barge=G(0,0,0,0,g);B(4.4,.7,1.9,'#3b4f9a',0,-.2,0,barge);B(1.1,1.1,1.6,'#ffffff',-1.8,.5,0,barge);const cargo=put(new THREE.CylinderGeometry(.5,.55,2.8,10),L('#f4f4f4'),.6,.85,0,barge);cargo.rotation.z=PI/2;
+  const barge=G(0,0,0,0,g);barge.add(libShip(bargeIlluRaw(),.96));const cargo={visible:true};   // 운반선: 견본실 일러스트형(블레이드·타워 적재)
   const bRoute=new THREE.CatmullRomCurve3([V(-36.8,-18.6,0),V(-26,-16.4,0),V(-8,-15.9,0),V(8,-16.8,0),V(12.5,-22,0)],false,'centripetal');
   // ── 계획입지: 예비지구(점선) → 제외구역(빗금: 항로·군 작전·어장) → 발전지구(녹색)
   const hatch=tex((x,W,H)=>{x.fillStyle='rgba(255,90,74,.18)';x.fillRect(0,0,W,H);x.strokeStyle='rgba(255,90,74,.85)';x.lineWidth=10;for(let i=-H;i<W;i+=34){x.beginPath();x.moveTo(i,H);x.lineTo(i+H,0);x.stroke();}},256,256);hatch.wrapS=hatch.wrapT=THREE.RepeatWrapping;
@@ -1655,10 +1650,9 @@ const WND={on:false,t0:0,v:0};
     segs.forEach((m,i)=>m.visible=step>i+1);nac.visible=step>4;nr.rotation.z=step>5.5?-t*1.4:0;
     const k=step%1,item=Math.floor(step);const lifting=item<4&&cyc<12;lift.visible=lifting;
     const topY=item<3?.3+item*3.3+3.3:10.1;const hy=topY+(1-Math.min(1,k*1.6))*0+((k<.6)?(1-k/.6)*4:0);
-    wtiv.updateMatrixWorld();const tipW=new THREE.Vector3(0,0,8);boom.localToWorld(tipW);
+    wtiv.updateMatrixWorld(true);const tipW=new THREE.Vector3();boom.localToWorld(tipW);
     lift.position.set(NT[0]+(tipW.x-NT[0])*(1-Math.min(1,k/.6)),hy+3.2,NT[1]+(tipW.z-NT[1])*(1-Math.min(1,k/.6)));
     hook.geometry.attributes.position.setXYZ(0,tipW.x,tipW.y,tipW.z);hook.geometry.attributes.position.setXYZ(1,lift.position.x,lift.position.y,lift.position.z);hook.geometry.attributes.position.needsUpdate=true;hook.visible=lifting;
-    crane.rotation.y=-PI/2+.35*Math.sin(t*.3);
     // 운반선: 지원항만 ↔ 설치선
     {const u=(t*.03)%1,v2=u<.5?u*2:2-u*2;bRoute.getPointAt(v2,Q);bRoute.getTangentAt(v2,M);barge.position.set(Q.x,Math.sin(t*1.3)*.06,Q.z);barge.rotation.y=Math.atan2(-M.z,M.x)+(u<.5?0:PI);cargo.visible=u<.5;}
     // 계획입지 주기 18초
@@ -1754,7 +1748,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const rlyL=[lab('전화',0,0,0,1.4,'#ff9a3c','#0f1c3a'),lab('팩스',0,0,0,1.4,'#ff9a3c','#0f1c3a')];
   const wait=lab('확인 · 전파 중 …',-43,LT+6.6,-19.6,3,'#ffffff','#c9483c');
   // ── 대응(연출): 해경 경비함 → 미확인 선박, 구조정 → 조난자
-  const rb=smallBoat('#ff8a1a','#ffffff',.9);g.add(rb);const RB0=V(-36.6,0,-33.2);
+  const rb=libShip(rescueIlluRaw(),.9);g.add(rb);const RB0=V(-36.6,0,-33.2);
   const rbL=lab('구조정',0,0,0,1.6,'#ff8a1a','#ffffff');
   // ── 화면 위: 단계 표시
   const hud=document.createElement('div');hud.style.cssText='position:absolute;left:50%;top:clamp(70px,9vh,110px);transform:translateX(-50%);background:rgba(15,28,58,.6);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:.55em .9em .6em;font:700 clamp(12px,.95vw,18px)/1.3 "Noto Sans KR",sans-serif;color:#cfe3ff;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';
@@ -1817,11 +1811,11 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const F='"Noto Sans KR",sans-serif';
   // ── ① 위험 작업: 로봇이 그물을 끌어올리고, 선원은 뱃머리 안전 구역
   const inMode=[];
-  const crew=[[1.8,.34],[2.05,-.3]].map(([x,z])=>person(x,z,'#ef7a32',PI/2,hb,{y:.72,s:.4,helmet:'#ffffff'}));inMode.push(...crew);
-  const safe=B(1.2,.02,1.4,mb('#43d17a',.5),1.9,.73,0,hb);const danger=B(1.6,.02,1.5,mb('#ff5a4a',.45),-1.4,.73,0,hb);inMode.push(safe,danger);
+  const crew=[[1.8,.3],[2.05,-.25]].map(([x,z])=>person(x,z,'#ef7a32',PI/2,hb,{y:.72,s:.4,helmet:'#ffffff'}));   inMode.push(...crew);   // 뱃머리 갑판
+  const safe=B(1.0,.02,1.2,mb('#43d17a',.5),1.95,.73,0,hb);const danger=B(.9,.02,.7,mb('#ff5a4a',.45),.25,.73,.42,hb);   inMode.push(safe,danger);   // 위험 구역 = 부품 로봇팔 자리
   const robL=lab('로봇 · 그물 끌어올리기',0,0,0,3.4,'#ef7a32','#ffffff');const crewL=lab('선원 · 안전 구역',0,0,0,2.4,'#43d17a','#0f1c3a');
   // ── ② 어선 상태 진단: 엔진·화재·침수 감지 → 선박 AI → 통보·조치
-  const SEN=[[-.8,1.25,0,'엔진'],[.2,1.25,.6,'화재'],[.6,.3,-.5,'침수']].map(([x,y,z,n])=>{const m=S(.16,glow('#43d17a'),x,y,z,hb,8,6);inMode.push(m);return {m,n};});
+  const SEN=[[.9,1.0,.58,'엔진'],[1.0,1.45,-.48,'화재'],[.6,.3,-.82,'침수']].map(([x,y,z,n])=>{const m=S(.13,glow('#43d17a'),x,y,z,hb,8,6);inMode.push(m);return {m,n};});
   const diag=mk((x,W,H,temp,al,stop)=>{x.fillStyle='#0f1c3a';x.fillRect(0,0,W,H);x.fillStyle='#5fe0f5';x.font='bold 40px '+F;x.textAlign='left';x.fillText('어선 상태 · AI 진단',26,54);
     const rows=[['엔진 온도',temp,temp>.75?'#ff5a4a':temp>.5?'#ffd34a':'#43d17a'],['화재 감지',.12,'#43d17a'],['침수 감지',.08,'#43d17a']];
     rows.forEach(([n,v,c],i)=>{const y=100+i*70;x.fillStyle='#cfe3ff';x.font='bold 32px '+F;x.fillText(n,26,y+28);x.fillStyle='#24365f';x.fillRect(210,y+4,380,30);x.fillStyle=c;x.fillRect(210,y+4,380*v,30);});
@@ -1835,8 +1829,8 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const zone=new THREE.Mesh(new THREE.ShapeGeometry(zsh),mb('#ff5a4a',.18));zone.rotation.x=-PI/2;zone.position.y=.12;g.add(zone);
   const zE=new THREE.Line(new THREE.BufferGeometry().setFromPoints([[ZN[0],ZN[2]],[ZN[1],ZN[2]],[ZN[1],ZN[3]],[ZN[0],ZN[3]],[ZN[0],ZN[2]]].map(([a,b])=>V(a,.2,b))),new THREE.LineDashedMaterial({color:'#ff5a4a',dashSize:.7,gapSize:.4}));zE.computeLineDistances();g.add(zE);
   lab('조업금지구역',ZN[0]+2,1,ZN[3]+.4,2.6,'#ff5a4a','#ffffff');
-  const boats=[['#2f9e9a',[-9,-3,4.5,2.2],.11],['#c98a2f',[15,10.5,3.6,1.8],.09]].map(([c,e,sp])=>{const b=smallBoat(c,'#ffffff',.8);g.add(b);const l=lab('V-pass',0,0,0,1.5,'#43d17a','#0f1c3a');return {b,e,sp,l};});
-  const sus=smallBoat('#7a3fb0','#ffffff',.8);g.add(sus);const susL=lab('V-pass',0,0,0,1.5,'#43d17a','#0f1c3a');
+  const boats=[['#2f9e9a',[-9,-3,4.5,2.2],.11],['#c98a2f',[15,10.5,3.6,1.8],.09]].map(([c,e,sp])=>{const b=libShip(fisherIlluRaw({hull:c}),.8);g.add(b);const l=lab('V-pass',0,0,0,1.5,'#43d17a','#0f1c3a');return {b,e,sp,l};});
+  const sus=libShip(fisherIlluRaw({hull:'#7a3fb0'}),.8);g.add(sus);const susL=lab('V-pass',0,0,0,1.5,'#43d17a','#0f1c3a');
   const susBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.6,2.4,2.6)),new THREE.LineBasicMaterial({color:'#ff5a4a'}));g.add(susBox);
   const susA=lab('불법어업 의심',0,0,0,2.6,'#ff5a4a','#ffffff');
   const OPS=[37,2];const ops=room(OPS[0],OPS[1],6.4,4,-.1,'#f2f0ea','#e3e7ee',2.4);g.add(ops);for(const x of[-1.6,1.6]){B(1.3,.6,.6,'#e9eef4',x,.2,.1,ops);person(x,.7,'#3f62b8',PI,ops,{sit:true,y:.2,s:.95});}
@@ -1844,7 +1838,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const L=[['V-pass·AIS 위치',st>=0],['과거 단속 정보',st>=0],['어업활동 데이터',st>=0],['AI: 의심 근거 · 출동경로 제시',st>=1],['상황실: 최종 판단 → 지도·단속',st>=2]];
     L.forEach(([t,on],i)=>{x.fillStyle=on?(i===3?'#ff8a7a':i===4?'#ffd36b':'#cfe3ff'):'#3a4d75';x.font=(i>=3?'bold ':'')+'28px '+F;x.fillText((on?'● ':'○ ')+t,22,100+i*46);});},560,340);
   const opsP=panel(opsS.tx,6.2,3.8,OPS[0],6.4,OPS[1]-1.6,g,0,0);opsP.children[0].visible=false;lab('어업관리 상황실',OPS[0],9.1,OPS[1]-1.6,2.8,'#5fe0f5','#0f1c3a');
-  const gv=smallBoat('#ffffff','#2f5fb3',1);g.add(gv);B(.05,.3,1.5,'#2f5fb3',1.3,.3,0,gv);const GV0=V(31.4,0,-1);const gvL=lab('어업지도선',0,0,0,2.2,'#2f5fb3','#ffffff');
+  const gv=libShip(guidanceIlluRaw(),1);g.add(gv);const GV0=V(31.4,0,-1);const gvL=lab('어업지도선',0,0,0,2.2,'#2f5fb3','#ffffff');
   const rN=20,rPos=new Float32Array(rN*3),rG=new THREE.BufferGeometry();rG.setAttribute('position',new THREE.BufferAttribute(rPos,3));const route=new THREE.Line(rG,new THREE.LineDashedMaterial({color:'#ffd36b',dashSize:.6,gapSize:.4}));g.add(route);
   const sig=Array.from({length:8},()=>S(.16,glow('#7fd3ff'),0,0,0,g,8,6));const OPSP=V(OPS[0],4.4,OPS[1]-1.4);
   const sigArc=new THREE.QuadraticBezierCurve3(V(0,0,0),V(0,0,0),V(0,0,0));
@@ -1874,7 +1868,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     if(FSH._ph!==ph){FSH._ph=ph;fs.forEach((m,i)=>{m.style.background=i===ph?PH[i][2]:'rgba(36,54,95,.55)';m.style.color=i===ph?'#0f1c3a':'#cfe3ff';});ftx.textContent=PH[ph][1];ftx.style.color=PH[ph][2];}
     hb.updateMatrixWorld();
     // ① 라벨
-    robL.position.copy(hb.localToWorld(W0.set(-1.5,3.4,-.4)));crewL.position.copy(hb.localToWorld(W0.set(2.1,2.1,0)));
+    robL.position.copy(hb.localToWorld(W0.set(.3,3.1,.5)));crewL.position.copy(hb.localToWorld(W0.set(2.1,2.1,0)));
     safe.material.opacity=.4+.15*Math.sin(t*3);danger.material.opacity=.35+.15*Math.sin(t*5);
     // ② 상태 진단
     const A=ph===0;diagP.visible=dLine.visible=A;ring.visible=false;
@@ -2073,7 +2067,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   [rA,rB].forEach(r=>{const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(r.getPoints(40).map(p=>p.setY(.25))),new THREE.LineDashedMaterial({color:'#2f6fb8',dashSize:.7,gapSize:.5}));ln.computeLineDistances();g.add(ln);});
   lab('공영항로',22,1.3,-26.2,1.9,'#2f6fb8','#ffffff');
   const fA=eFerry(true),fB=eFerry(true);g.add(fA,fB);
-  const sp=smallBoat('#ef7a32','#ffffff',1.1);g.add(sp);B(1.6,.5,1.2,'#ffffff',-.3,.8,0,sp);
+  const sp=libShip(eferryIlluRaw({big:false,hull:'#ef7a32'}),1.1);g.add(sp);
   const fAL=lab('공영 전기여객선',0,0,0,3,'#3f9e3a','#ffffff'),fBL=lab('공영 전기여객선',0,0,0,3,'#3f9e3a','#ffffff');
   // 배터리 게이지(번개 + 잔량) · 충전 케이블
   const batG=[fA,fB].map(()=>{const cv=document.createElement('canvas');cv.width=320;cv.height=110;const x=cv.getContext('2d');const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
@@ -2177,7 +2171,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const newH=house(HP.x,HP.z,HE.rotation.y,'#e2484d','#fbf6ea',1,g);
   const scaf=G(HP.x,LT,HP.z,HE.rotation.y,g);for(const [x,z] of[[-1.3,-1.1],[1.3,-1.1],[-1.3,1.1],[1.3,1.1]])B(.07,3.2,.07,'#f2c04b',x,0,z,scaf);for(const y of[1,2.1])for(const z of[-1.1,1.1])B(2.7,.06,.06,'#f2c04b',0,y,z,scaf);
   const hL=lab('빈집',HP.x,LT+3.6,HP.z+.3,1.2,'#8a96a8','#ffffff');const hOn=txtTx('빈집재생 · 청년 주거','#e2484d','#ffffff',Math.round(160*3.4*1.25/.66),160),hOff=hL.material.map;
-  const nb=smallBoat('#2f6fb8','#ffffff',.7);g.add(nb);const youth=person(0,0,'#43d17a',0,g,{y:LT,s:.8});const yL=lab('청년 귀어인 · 어촌 인턴십',0,0,0,3.4,'#43d17a','#0f1c3a');
+  const nb=libShip(fisherIlluRaw(),.7);g.add(nb);const youth=person(0,0,'#43d17a',0,g,{y:LT,s:.8});const yL=lab('청년 귀어인 · 어촌 인턴십',0,0,0,3.4,'#43d17a','#0f1c3a');
   const HARB=V(45.8,0,-31.6),BOATIN=V(45.5,0,-22.9),LAND=V(44.2,0,-33.6);
   // ── ③ 어촌안전형: 방파제 연장 · 스마트 안전관리
   const BW0=V(44.2,0,-35.2),BWD=V(1,0,.15).normalize(),BWL0=3,BWL1=8.5;
@@ -2321,7 +2315,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const patches=[[8,-15,1.5,'#b5523b'],[11.5,-6.5,1.2,'#5fbf6a'],[14.5,-16.5,1.1,'#5fbf6a'],[18.5,-9,1.4,'#b5523b'],[20,-15,1,'#5fbf6a']].map(([x,z,r,c])=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,24),mb(c,0));m.rotation.x=-PI/2;m.scale.set(1,.7,1);m.position.set(x,.36,z);g.add(m);return {m,x};});
   const redL=lab('적조 의심 해역',8,1.3,-15,2,'#b5523b','#ffffff');
   // 무인관측선과 해저 스캔
-  const usv=new THREE.Group();g.add(usv);const ub=smallBoat('#f2c04b','#ffffff',1.1);usv.add(ub);
+  const usv=new THREE.Group();g.add(usv);const ub=libShip(usvIlluRaw(),1.1);usv.add(ub);
   const cone=new THREE.Mesh(new THREE.ConeGeometry(1.5,-DEP-.2,20,1,true),mb('#7fe3ff',.22));cone.position.y=(DEP-.2)/2+.1;usv.add(cone);
   const usvL=lab('무인관측선 · 해저 스캔',0,0,0,2.8,'#ffffff','#1f2d4d');
   [[11.8,-7.2],[18.6,-4.6]].forEach(([x,z])=>{const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(x,-.3,z),V(x+.6,(DEP-.3)/2,z-.3),V(x+1.4,DEP+.2,z-.4)]),new THREE.LineBasicMaterial({color:'#4a4f5a'}));g.add(ln);C(.35,.45,.3,'#4a4f5a',x+1.4,DEP+.25,z-.4,g,8);});
@@ -2363,13 +2357,13 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const newC=new THREE.CatmullRomCurve3([V(2,.4,-16.5),V(6.5,.4,-16.3),V(9.5,.4,-12.6),V(16.5,.4,-12.6),V(19.5,.4,-16.3),V(25,.4,-16.5)]);
   const newR=new THREE.Line(new THREE.BufferGeometry().setFromPoints(newC.getPoints(80)),new THREE.LineDashedMaterial({color:'#43d17a',dashSize:.5,gapSize:.3}));newR.computeLineDistances();g3.add(newR);
   const cargo=boxShip('#3f62b8');cargo.scale.setScalar(.27);g3.add(cargo);const cgL=lab('항로 변경 · 효율 운항',0,0,0,2.8,'#43d17a','#ffffff',g3);
-  const fbs=[[15.8,-8.6,14.5,2.5],[20.6,-12.4,19.6,2.2]].map(([x,z,tx,tz],i)=>{const q=new THREE.Group();q.add(smallBoat(i?'#e2484d':'#2f6fb8','#ffffff',1.1));q.scale.setScalar(.7);g3.add(q);const w=lab('⚠',0,0,0,.5,'#ffd36b','#1f2d4d',g3);return {q,x,z,tx,tz,w};});
+  const fbs=[[15.8,-8.6,14.5,2.5],[20.6,-12.4,19.6,2.2]].map(([x,z,tx,tz],i)=>{const q=new THREE.Group();q.add(libShip(fisherIlluRaw({hull:i?'#e2484d':'#2f6fb8'}),1.1));q.scale.setScalar(.7);g3.add(q);const w=lab('⚠',0,0,0,.5,'#ffd36b','#1f2d4d',g3);return {q,x,z,tx,tz,w};});
   const fbL=lab('위험 해역 벗어나 귀항 · 안전',18.6,2.8,-3.2,3.2,'#ffd36b','#1f2d4d',g3);
   const CG=V(6.4,0,-5.6);{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.2,6,32),L('#f2c04b'));ring.rotation.x=PI/2;ring.position.set(CG.x,.2,CG.z);g3.add(ring);for(let i=0;i<8;i++){const a=i/8*PI*2;C(.1,.1,.7,'#d9a93a',CG.x+Math.cos(a)*2.3,.3,CG.z+Math.sin(a)*2.3,g3,6);}const net=new THREE.Mesh(new THREE.CircleGeometry(2.2,32),mb('#3f7fae',.65));net.rotation.x=-PI/2;net.position.set(CG.x,.15,CG.z);g3.add(net);}
   const cfish=Array.from({length:14},(_,i)=>{const f=S(.24,'#ff8a5c',0,0,0,g3,8,6);f.scale.set(1.8,.7,.7);return {f,a:i/14*PI*2,r:rnd(.4,1.8),o:Math.random(),i};});
   const pulse=new THREE.Mesh(new THREE.RingGeometry(2.4,2.7,40),mb('#e2484d',.6));pulse.rotation.x=-PI/2;pulse.position.set(CG.x,.3,CG.z);g3.add(pulse);
   const hotS=lab('🌡 고수온 예보',CG.x,2.2,CG.z-2.2,2.2,'#e2484d','#ffffff',g3);
-  const wb=new THREE.Group();wb.add(smallBoat('#2f9e4a','#ffffff',1));wb.scale.setScalar(.95);g3.add(wb);const hold=B(.7,.25,.7,'#5aa7d9',0,0,0,g3);
+  const wb=new THREE.Group();wb.add(libShip(smallIlluRaw({hull:'#2f9e4a'}),1));wb.scale.setScalar(.95);g3.add(wb);const hold=B(.7,.25,.7,'#5aa7d9',0,0,0,g3);
   const cgfL=lab('미리 출하 · 양식 피해 예방',CG.x+1.4,.9,CG.z+3.4,3.4,'#2f9e4a','#ffffff',g3);
 
   const PA=[[6.2,-6.8],[9.4,-5.6],[12.6,-6.4],[13.3,-8.8],[10.8,-10.6],[7.2,-10.2]];
@@ -2490,14 +2484,11 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     const SW=[];for(const [x,z,c] of[[33.1,-4.4,'#ff7fa8'],[32.6,-6.6,'#f2c04b'],[33.4,-9.2,'#2f9e9a'],[32.4,-10.6,'#e2484d'],[33.8,-7.6,'#ffffff']]){const t=new THREE.Group();t.position.set(x,0,z);g.add(t);
       const tor=new THREE.Mesh(new THREE.TorusGeometry(.42,.15,8,16),L(c));tor.rotation.x=PI/2;t.add(tor);person(0,0,cl(),R(0,6),t,{sit:true,y:-.35,s:.6,swim:sw()});SW.push([t,R(0,6)]);}
     for(const [x,z] of[[33.9,-5.6],[34.2,-10],[33.5,-11.6],[34,-3.6]]){const t=new THREE.Group();t.position.set(x,0,z);g.add(t);S(.2,SKIN,0,.15,0,t,7,5);const sp=new THREE.Mesh(new THREE.RingGeometry(.25,.33,16),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}));sp.rotation.x=-PI/2;sp.position.y=.12;t.add(sp);SW.push([t,R(0,6),sp]);}
-    // 바나나보트
-    const bb=new THREE.Group();g.add(bb);const js=B(.9,.3,.45,'#e2484d',0,0,0,bb);person(-.05,0,'#2b3550',PI/2,bb,{sit:true,y:.05,s:.55});
-    const ban=new THREE.Mesh(new THREE.CapsuleGeometry(.22,2.2,4,8),L('#ffd23f'));ban.rotation.z=PI/2;ban.position.set(-2.6,.12,0);bb.add(ban);
-    for(let i=0;i<4;i++)person(-1.8-i*.55,0,['#2f9e9a','#ff7fa8','#2f6fb8','#ef7a32'][i],PI/2,bb,{sit:true,y:.05,s:.5,swim:1+(i%2)});
-    const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.45,.2,0),new THREE.Vector3(-1.4,.2,0)]),new THREE.LineBasicMaterial({color:'#ffffff'}));bb.add(rope);
+    // 바나나보트: 견본실 일러스트형(제트스키 + 바나나보트 · 탑승객)
+    const bb=new THREE.Group();g.add(bb);bb.add(libShip(bananaIlluRaw(),1.35));   // 탑승객 키를 해변 사람(0.7)과 맞춘 배율
     const wk=Array.from({length:3},()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.2,.3,16),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-PI/2;g.add(m);return m;});
-    // 카약·패들보드
-    const KY=[];for(const [x,z,c] of[[30.4,-3.4,'#ef7a32'],[31.8,-2.4,'#2f9e9a'],[29.6,-9.6,'#f2c04b']]){const k=new THREE.Group();k.position.set(x,.02,z);g.add(k);B(1.4,.14,.36,c,0,0,0,k);person(0,0,cl(),PI/2,k,{sit:true,y:-.1,s:.55});B(.04,.04,1.3,'#2b3550',0,.32,0,k).rotation.y=.5;KY.push([k,x,z,R(0,6)]);}
+    // 카약: 견본실 일러스트형
+    const KY=[];for(const [x,z,c] of[[30.4,-3.4,'#ef7a32'],[31.8,-2.4,'#2f9e9a'],[29.6,-9.6,'#f2c04b']]){const k=new THREE.Group();k.position.set(x,.02,z);g.add(k);k.add(libShip(kayakIlluRaw({color:c}),.8));KY.push([k,x,z,R(0,6)]);}   // 카약 배율: 노 젓는 사람 키를 해변 사람과 맞춤
     // 마리나: 잔교 산책·요트 타는 가족
     const PW=[];for(let i=0;i<2;i++){const p=person(0,0,cl(),0,g,{y:.2,s:.7});PW.push([p,i*.5]);}
     [[34.2,-13.7,'#2f6fb8',.7],[34.5,-14.2,'#ff7fa8',.7],[34.05,-14.35,'#f2c04b',.5]].forEach(([x,z,c,s])=>person(x,z,c,PI/2,g,{y:.2,s}));
@@ -2693,8 +2684,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const dots=(n,c,r=.2)=>Array.from({length:n},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),glow(c));g.add(m);return m;});
   const ring=(x,y,z,c,R=1.6)=>{const m=new THREE.Mesh(new THREE.RingGeometry(R,R+.18,40),new THREE.MeshBasicMaterial({color:c,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(x,y,z);g.add(m);return m;};
   // ① 전용조사선 · 수중로봇 채집
-  const ship=smallBoat('#ffffff','#2f9e9a',1.35);g.add(ship);B(3.7,.14,1.55,'#a77bc9',0,.42,0,ship);
-  const af=G(-1.75,.6,0,0,ship);B(.1,1.3,.1,'#f2c04b',0,0,-.5,af);B(.1,1.3,.1,'#f2c04b',0,0,.5,af);B(.1,.1,1.1,'#f2c04b',0,1.3,0,af);
+  const ship=libShip(researchIlluRaw(),1.35);g.add(ship);   // 전용조사선: 견본실 일러스트형(선미 A-프레임 포함)
   const rov=G(0,0,0,0,g);B(.9,.45,.65,'#f2c04b',0,0,0,rov);B(.3,.2,.3,'#2b3550',.5,.1,0,rov);const smp=S(.18,'#7fe08a',.62,.05,0,rov,8,6);smp.material=glow('#7fe08a');
   const cab=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,1,0)]),new THREE.LineBasicMaterial({color:'#2b3550'}));g.add(cab);
   const shipL=lab('전용조사선 · 해양생물 채집',0,0,0,3.4,'#a77bc9','#ffffff');
