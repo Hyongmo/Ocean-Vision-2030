@@ -64,9 +64,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f6;font-family:"N
 #callouts12 .legend,#callouts11 .legend,#callouts4 .legend,#callouts3 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:auto;bottom:clamp(54px,5vw,80px);max-width:min(420px,40vw)}
 #callouts17 .legend,#callouts16 .legend,#callouts15 .legend,#callouts14 .legend,#callouts13 .legend,#callouts9 .legend,#callouts8 .legend,#callouts7 .legend,#callouts6 .legend,#callouts5 .legend{right:auto;left:clamp(10px,1.6vw,30px);top:clamp(96px,12vh,140px);bottom:auto;max-width:min(420px,40vw)}
 #callouts19 .legend,#callouts18 .legend,#callouts10 .legend{left:auto;right:clamp(10px,1.6vw,30px);top:clamp(96px,12vh,140px);bottom:auto;max-width:min(420px,32vw)}
+@media(max-width:1750px){.foot span{display:none}}
 @media(max-width:700px){.foot span{display:none}.tag{font-size:12px}.co{width:160px;font-size:10px}}
 @media(max-width:700px){.bl{bottom:auto;top:calc(clamp(10px,1.8vw,34px) + 52px);left:clamp(16px,2.6vw,52px);min-height:32px;font-size:11px;padding:0 12px 0 10px;max-width:calc(100vw - 32px)}
-  .foot{gap:6px}.foot button{font-size:13px;min-height:40px;padding:0 13px}
+  .foot{gap:4px;right:8px;flex-wrap:nowrap}.foot button{font-size:12px;min-height:38px;padding:0 9px;white-space:nowrap}
   #tlg{white-space:nowrap;flex-wrap:nowrap;max-width:none;font-size:11px;gap:.3em .75em;padding:.4em .85em;bottom:calc(clamp(10px,1.6vw,26px) + 50px)}}
 </style>
 <div id="stage"></div>
@@ -403,13 +404,13 @@ function ytruck(){const g=new THREE.Group();
   function pickBay(y){const taken=YTS.filter(o=>o!==y&&o.res!=null).map(o=>o.res);const ok=BAYS.filter(b=>taken.every(r=>Math.abs(r-b)>3.2));return ok.length?ok[Math.floor(Math.random()*ok.length)]:null;}
   ups.push((t,dt)=>{for(const y of YTS){let v=SP;
       if(y.st==='qY'){const b=pickBay(y);if(b!=null){y.res=b;y.st='toY';y.s0=sAt(b-OFF,22.1);y.D=1.5;}else if(md(yEntry-y.s)<.3)v=0;}
-      const waiting=y.st==='atC'||y.st==='atY'||(y.st==='qY'&&v===0);if(y.st==='atC'||y.st==='atY')v=0;
+      const waiting=y.st==='atC'||y.st==='atY'||(y.st==='qY'&&v===0);if(y.st==='atC'||y.st==='atY')v=0;y.wt=waiting;
       // 앞차 간격(통과 차로)
       if(v>0&&!(y.lat>=.7&&(y.st==='toC'||y.st==='toY'))){for(const o of YTS){if(o===y)continue;const ds=md(o.s-y.s);if(ds<3.9&&inThrough(o)&&!(y.st.startsWith('leave')&&y.lat>=.7)){v=0;break;}}}
       // 정차 위치가 이미 차 있으면 진입 전 대기
       if(v>0&&(y.st==='toC')){const occ=YTS.some(o=>o!==y&&o.cr===y.cr&&(o.st==='atC'||(o.st==='toC'&&o.lat>=.7)||(o.st==='leaveC'&&md(o.s-o.s0)<RAMP)));if(occ&&md(y.s0-RAMP-y.s)<.25)v=0;}
       // 작업 차로에서 나갈 때 합류 확인
-      if(v>0&&y.st.startsWith('leave')&&y.lat>=1.2&&md(y.s-y.s0)<.3){for(const o of YTS){if(o===y||!inThrough(o))continue;if(o.st==='toC'&&y.st==='leaveC'&&o.cr===y.cr)continue;if(md(y.s-o.s)<4.6||md(o.s-y.s)<4.2){v=0;break;}}}
+      if(v>0&&y.st.startsWith('leave')&&y.lat>=1.2&&md(y.s-y.s0)<.3){for(const o of YTS){if(o===y||!inThrough(o))continue;if(o.st==='toC'&&y.st==='leaveC'&&o.cr===y.cr)continue;if((md(y.s-o.s)<4.6&&!(o.wt&&o.st==='qY'))||md(o.s-y.s)<4.2){v=0;break;}}}
       const ns=md(y.s+v*dt);
       // 정차점 도달
       if((y.st==='toC'||y.st==='toY')&&md(y.s0-y.s)<=v*dt+1e-6&&md(y.s0-y.s)<BL/2){y.s=y.s0;
@@ -2960,8 +2961,17 @@ let tween=null;
 function fly(target,zoom){const off=cam.position.clone().sub(ctl.target);tween={t:0,p0:ctl.target.clone(),p1:target,z0:cam.zoom,z1:zoom,off};}
 function home(){focusOff();applyGhost('');tagBox.classList.remove('det');UW.t=0;PORT.on=false;ARC.on=false;SCM.on=false;DAT.on=false;if(AUT.on)AUT.hy=auto.rotation.y;AUT.on=false;WND.on=false;MSV.on=false;FSH.on=false;RES.on=false;ECO.on=false;ISL.on=false;VIL.on=false;WET.on=false;CLM.on=false;LEI.on=false;SFD.on=false;ROB.on=false;BIO.on=false;CRU.on=false;tagBox.style.display='';tween={t:0,p0:ctl.target.clone(),p1:HOME.target.clone(),z0:cam.zoom,z1:1,off:HOME.pos.clone().sub(HOME.target),resetOff:true,o0:cam.position.clone().sub(ctl.target)};}
 document.getElementById('all').onclick=home;addEventListener('keydown',e=>{if(e.key==='Escape')home();});
-// ================= 자동 보기: 해양 → 수산 → 해운 → 항만 → 데이터 순서로 세부 화면을 차례로 보여 줌 =================
-{const ORD=['gr','or','rd','bu','nv'],seq=[];ORD.forEach(c=>TAGS.forEach((d,i)=>{if(d[1]===c)seq.push(i);}));
+// ================= 자동 보기: 북극항로부터 가까운 장면 순서로 세부 화면을 차례로 보여 줌 =================
+let TSCALE=1; // 장면 재생 배속(속도 버튼: 1·2·4배, 기본 1배)
+{const SPDS=[1,2,4];const sb=document.createElement('button');sb.type='button';sb.id='spd';sb.className='alt';
+  const sbl=()=>{sb.textContent=(innerWidth<700?'':'속도 ')+TSCALE+'배';sb.setAttribute('aria-label','장면 속도 '+TSCALE+'배');};sbl();addEventListener('resize',sbl);
+  sb.onclick=e=>{e.stopPropagation();TSCALE=SPDS[(SPDS.indexOf(TSCALE)+1)%SPDS.length];sbl();};
+  document.querySelector('.foot').insertBefore(sb,document.getElementById('play'));}
+{// 도는 순서: 왼쪽 위 북극항로에서 시작해 가까운 장면으로 이동(윗줄 → 가운뎃줄 거꾸로 → 아랫줄)
+  const ROUTE=['AI 기반 북극항로 안전운항 체계 구축','AI 해양감시','섬을 잇는 생활교통','살기 좋은 어촌과 섬','습지보전 및 블루카본',
+    '해양레저관광','크루즈 관광 활성화','기후·해양 예측','해상풍력·해저 전력망','자율운항 완전무인화','기후적응형 스마트양식','해양수산 AI·데이터 실증 기반',
+    '해상 공급망 조기경보','피지컬 AI 첨단항만 구현','친환경 선박전환','AI 조업 안전','어획량 기반 자원관리','자율운항 수거로봇','AI 기반 해양바이오 산업혁신','깨끗하고 믿을 수 있는 수산물'];
+  const seq=ROUTE.map(n=>TAGS.findIndex(d=>d[0]===n)).filter(i=>i>=0);TAGS.forEach((d,i)=>{if(!seq.includes(i))seq.push(i);});
   // 세부 화면별 한 바퀴 길이(초): 장면 이야기가 끝까지 보이는 시간
   const DURS={'AI 해양감시':26,'해상풍력·해저 전력망':25,'기후·해양 예측':36,'습지보전 및 블루카본':30,'해양레저관광':30,'자율운항 수거로봇':30,'AI 기반 해양바이오 산업혁신':30,
     '살기 좋은 어촌과 섬':30,'기후적응형 스마트양식':25,'AI 조업 안전':35,'어획량 기반 자원관리':27,'깨끗하고 믿을 수 있는 수산물':30,
@@ -2970,14 +2980,20 @@ document.getElementById('all').onclick=home;addEventListener('keydown',e=>{if(e.
   const IN=2.5,OV=4.5;
   const btn=document.createElement('button');btn.type='button';btn.id='auto';btn.className='alt';btn.textContent='자동 보기';
   document.querySelector('.foot').insertBefore(btn,document.getElementById('all'));
-  let on=false,k=0,stage=0,tm=0,dur=0;
+  let on=false,k=0,stage=0,tm=0,dur=0,started=false,lastTag=-1;const tagsEl=document.getElementById('tags');
+  tagEls.forEach((el,i)=>el.addEventListener('click',()=>{lastTag=i;}));
   const label=()=>{btn.textContent=on?`■ 자동 보기 ${k+1}/${seq.length}`:'자동 보기';btn.classList.toggle('on',on);};
   const clearNx=()=>tagEls.forEach(e=>e.classList.remove('nx'));
   const stop=()=>{if(!on)return;on=false;clearNx();label();};
-  const start=()=>{on=true;k=0;stage=0;tm=0;home();label();};
+  // 다시 누르면 멈춘 곳에서 이어서: 보던 세부 화면이 그대로면 남은 시간만큼 계속, 다른 곳으로 옮겼으면 다음 항목부터
+  const start=()=>{on=true;
+    if(!started){started=true;k=0;stage=0;tm=0;home();}
+    else if(stage===1){if(!((tagsEl.style.display==='none'||tagsEl.classList.contains('det'))&&lastTag===seq[k])){k=(k+1)%seq.length;stage=0;tm=0;home();}}
+    else{stage=0;tm=0;home();}
+    label();};
   btn.onclick=e=>{e.stopPropagation();on?stop():start();};
   // 사용자가 화면을 누르거나 끌거나 휠·키를 쓰면 멈춤
-  addEventListener('pointerdown',e=>{if(on&&e.target!==btn)stop();},true);
+  addEventListener('pointerdown',e=>{if(on&&e.target!==btn&&e.target.id!=='spd')stop();},true);
   addEventListener('wheel',()=>stop(),{passive:true});addEventListener('keydown',()=>stop());
   ups.push((t,dt)=>{if(!on)return;tm+=dt||0;
     if(stage===0){tagEls.forEach((e,i)=>e.classList.toggle('nx',i===seq[k]));
@@ -2998,7 +3014,7 @@ document.getElementById('load').remove();
 const _bq=new THREE.Quaternion();let _bInit=false;function faceCam(){if(!_bInit){_bInit=true;for(const m of BILL)if(m.children[0]&&!m.children[0].visible){m.material.depthTest=false;m.material.transparent=true;m.renderOrder=20;}}
   for(const f of FACEHOOK)f();
   for(const m of BILL){if(!m.visible||!m.parent)continue;let o=m.parent,vis=true;for(;o;o=o.parent)if(!o.visible){vis=false;break;}if(!vis)continue;m.parent.getWorldQuaternion(_bq).invert().multiply(cam.quaternion);m.quaternion.copy(_bq);}}
-function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;if(run)step(dt);updTween(dt);ctl.update();placeTags();faceCam();renderer.render(scene,cam);requestAnimationFrame(frame);}
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;if(run){let r=dt*TSCALE;while(r>1e-6){const h=Math.min(r,.05);step(h);r-=h;}}updTween(dt);ctl.update();placeTags();faceCam();renderer.render(scene,cam);requestAnimationFrame(frame);}
 if(!REC)requestAnimationFrame(frame);
 else{document.querySelector('.foot').style.display='none';document.querySelector('.bl').style.display='none';
   const dyn={ice:()=>ice.position,auto:()=>auto.position};
