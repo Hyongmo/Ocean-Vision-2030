@@ -101,6 +101,7 @@ import {tick as libTick} from './lib/ocean-parts.js';import {seinerIlluRaw} from
 import {patrolIlluRaw,rescueIlluRaw,guidanceIlluRaw,eferryIlluRaw,fisherIlluRaw,smallIlluRaw,bargeIlluRaw,researchIlluRaw,usvIlluRaw,bananaIlluRaw,kayakIlluRaw,wtivIlluRaw} from './lib/ocean-parts-10.js';
 import {stsIlluRaw,yardIlluRaw} from './lib/ocean-parts-12.js';
 import {oceanStation} from './lib/ocean-parts-13.js';
+import {truckPrecise,busPrecise} from './lib/ocean-parts-14.js';
 {
 // ================= 기본 설정 =================
 const REC=new URLSearchParams(location.search).has('rec');
@@ -366,27 +367,32 @@ const ASCS=[],YTS=[];
 // 장치장 크레인: 견본실 일러스트형 부품(양쪽 캔틸레버 붐 · 트롤리 · 스프레더를 장면이 직접 움직임)
 // 뒤 블록 크레인(UASC) 2기: 블록을 반씩 맡음. 평소엔 블록 안 옮겨 쌓기, 외부 트럭이 앞쪽 붐 아래 차로에 서면 트럭에 싣거나 내림
 const UASC=[],XLANE=25.8;
+// 외부 트럭 크기 값(트럭 부품 0.45배): 트럭 중심에서 40피트 섀시 중심까지 · 섀시 바닥 높이 · 20피트 칸 둘의 위치 · 20피트(장치장과 같은 상자) 윗면 높이
+const XS=.45,XCH=10,XCX=(8.35-4.3-XCH/2)*XS,XDECK=1.4*XS,XSLOT=[XCX-1.1,XCX+1.1],XTOP=XDECK+.86,
+  XKP=(8.35-5.2)*XS,XLF=(8.35-1.1-(8.35-5.2))*XS,XLR=((8.35-5.2)-(8.35-4.3-XCH+2.5))*XS;   // 오륜(꺾이는 점) 위치 · 오륜→트랙터 앞바퀴 · 오륜→트레일러 뒷바퀴 거리   // 섀시 10m(장면 4.5) = 20피트 상자 둘이 꼭 맞는 길이
 function makeASC(z0,ph,cx,amp){const asc=G(cx,LT,z0);ASCS.push(asc);const raw=yardIlluRaw({auto:false,cf:2.4,cb:1.6});asc.add(raw);const ctl=raw.userData.crane;ctl.box.material=pick();ctl.box.visible=false;
   const a={asc,ctl,cx,amp,z0,st:'idle',k:0,z:0,drop:.4,tx:cx,tz:0,req:null,toTruck:false};UASC.push(a);return a;}
 // 뒤 블록 크레인 주기: 목표로 이동 → 내려 집기/놓기 → 들어 올림. 트럭 요청(req)이 있으면 블록 일을 마친 뒤 트럭부터 처리
-{const DT=4.3-(LT+1.377-LT),GV=3.2;   // DT: 트럭 위 컨테이너 윗면까지 내리는 거리
+{const DT=4.3-XTOP,GV=3.2;   // DT: 트럭 위 컨테이너 윗면까지 내리는 거리
   const go=(a,dt)=>{const dx=a.tx-a.asc.position.x,dz=a.tz-a.z;a.asc.position.x+=Math.sign(dx)*Math.min(Math.abs(dx),GV*dt);a.z+=Math.sign(dz)*Math.min(Math.abs(dz),GV*dt);return Math.abs(dx)<.01&&Math.abs(dz)<.01;};
-  const WP=new THREE.Vector3(),aimT=(a,r)=>{r.box.getWorldPosition(WP);a.tx=WP.x;a.tz=WP.z-a.z0;};   // 트럭 위 컨테이너 자리에 정확히 맞춤
+  const WP=new THREE.Vector3(),aimT=(a,b)=>{b.getWorldPosition(WP);a.tx=WP.x;a.tz=WP.z-a.z0;};   // 트럭 섀시의 20피트 칸 자리에 정확히 맞춤
   const blockSpot=a=>{a.tx=a.cx+rnd(-a.amp,a.amp);a.tz=rnd(-2.2,2.2);};
   ups.push((t,dt)=>{dt=dt||.033;for(const a of UASC){a.k+=dt;const K=x=>Math.min(1,a.k/x);const c=a.ctl;
     if(a.st==='idle'){a.drop=.4;
-      if(a.req){const r=a.req;if(r.box.visible){a.st='goT';aimT(a,r);}else{a.toTruck=true;blockSpot(a);a.st='goP';}a.k=0;}
+      // 트럭 일: 실려 온 20피트를 하나씩 모두 내리거나(1~2개), 빈 트럭에 정해진 수(1~2개)만큼 하나씩 실음. 다 끝나면 트럭 출발
+      if(a.req){const r=a.req,sl=r.mode==='unload'?r.slots.find(b=>b.visible):(r.loaded<r.want?r.slots.find(b=>!b.visible):null);
+        if(!sl){r.go=true;a.req=null;}else if(r.mode==='unload'){a.slot=sl;a.st='goT';aimT(a,sl);}else{a.toTruck=true;blockSpot(a);a.st='goP';}a.k=0;}
       else if(a.k>1.2){a.toTruck=false;blockSpot(a);a.st='goP';a.k=0;}}
     else if(a.st==='goP'){if(go(a,dt)){a.st='pDn';a.k=0;}}
     else if(a.st==='pDn'){a.drop=.4+2.1*ez(K(.9));if(a.k>=.9){c.box.material=pick();c.box.visible=true;a.st='pUp';a.k=0;}}
-    else if(a.st==='pUp'){a.drop=2.5-2.1*ez(K(.8));if(a.k>=.8){if(a.toTruck&&a.req){a.st='goT';aimT(a,a.req);}else{blockSpot(a);a.st='goD';}a.k=0;}}
+    else if(a.st==='pUp'){a.drop=2.5-2.1*ez(K(.8));if(a.k>=.8){if(a.toTruck&&a.req){a.slot=a.req.slots.find(b=>!b.visible);a.st='goT';aimT(a,a.slot);}else{blockSpot(a);a.st='goD';}a.k=0;}}
     else if(a.st==='goD'){if(go(a,dt)){a.st='dDn';a.k=0;}}
     else if(a.st==='dDn'){a.drop=.4+2.1*ez(K(.9));if(a.k>=.9){c.box.visible=false;a.st='dUp';a.k=0;}}
     else if(a.st==='dUp'){a.drop=2.5-2.1*ez(K(.8));if(a.k>=.8){a.st='idle';a.k=0;}}
     else if(a.st==='goT'){if(go(a,dt)){a.st='tDn';a.k=0;}}
     else if(a.st==='tDn'){a.drop=.4+(DT-.4)*ez(K(1.1));if(a.k>=1.1){const r=a.req;
-        if(c.box.visible){r.box.material=c.box.material;r.box.visible=true;c.box.visible=false;}else{c.box.material=r.box.material;c.box.visible=true;r.box.visible=false;}a.st='tUp';a.k=0;}}
-    else if(a.st==='tUp'){a.drop=DT-(DT-.4)*ez(K(1));if(a.k>=.4&&a.req){a.req.go=true;a.req=null;}if(a.k>=1){a.toTruck=false;if(c.box.visible){blockSpot(a);a.st='goD';}else a.st='idle';a.k=0;}}
+        const b=a.slot;if(c.box.visible){b.material=c.box.material;b.visible=true;c.box.visible=false;r.loaded++;}else{c.box.material=b.material;c.box.visible=true;b.visible=false;}a.st='tUp';a.k=0;}}
+    else if(a.st==='tUp'){a.drop=DT-(DT-.4)*ez(K(1));if(a.k>=1){a.toTruck=false;if(c.box.visible){blockSpot(a);a.st='goD';}else a.st='idle';a.k=0;}}
     c.set(a.z,a.drop);c.reel.rotation.x=a.asc.position.x*.5;}});}
 makeASC(30,2.1,-34.5,2.6);
 const YASC=[];
@@ -449,24 +455,29 @@ function ytruck(){const g=new THREE.Group();
       if(y.userData.led)y.userData.led.material=(waiting?BAT_Y:BAT_G);}});}
 window.PORTDBG={YTS,cranes,YASC,UASC};
 // 외부 트럭(운전자 탑승): 도로 → 블록 사이 통로 → 반출
-function xtruck(c){const g=new THREE.Group();B(3.6,.24,1.2,'#4a5568',-.7,.42,0,g);
-  for(const x of[-2.1,-1.4,1.9])for(const z of[-.55,.55]){const w=C(.3,.3,.2,'#1d2230',x,0,z,g,10);w.rotation.x=PI/2;w.position.y=.3;}
-  B(1.15,1.2,1.3,c,1.85,.42,0,g);B(.05,.45,1.1,'#26375e',2.43,1.02,0,g);for(const z of[-.66,.66])B(.6,.35,.04,'#26375e',1.85,1.15,z,g);
-  person(1.7,0,'#3b4f9a',-PI/2,g,{sit:true,y:.75,s:.55});const m=new THREE.Mesh(cGeo,pick());m.position.set(-.7,1.1,0);m.castShadow=true;g.add(m);return g;}
+// 외부 트럭: 견본실 컨테이너 트럭 부품(실제 크기)을 0.45배로 줄여 앞이 +X가 되게 돌림
+// 40피트 섀시에 장치장과 같은 20피트(1TEU) 상자 칸 둘 — 20피트 둘(2TEU) 또는 하나를 싣고 다님
+// 트레일러는 오륜에서 따로 꺾임: 부품의 트레일러 묶음과, 20피트 칸을 얹은 장면 쪽 묶음(K)을 같은 각도로 돌림
+function xtruck(c){const g=new THREE.Group();const w=G(0,0,0,PI/2,g);w.scale.setScalar(XS);const raw=truckPrecise({color:c,box:false,chassis:XCH,swing:false});w.add(raw);
+  const K=G(XKP,0,0,0,g);g.trl=raw.userData.trailer;g.kp=K;
+  g.slots=XSLOT.map(x=>{const m=new THREE.Mesh(cGeo,pick());m.position.set(x-XKP,XDECK+.43,0);m.castShadow=true;K.add(m);return m;});return g;}
 {const xLoop=loop([[-43,33.2],[-43,27.2],[-42.4,26.1],[-41,25.8],[-21,25.8],[-19,26.3],[-18.4,27.6],[-18.4,32.6],[-19.2,34.1],[-20.6,34.4],[-41,34.4],[-42.6,34]]);
   // 외부 트럭: 블록 사이 통로(뒤 블록 크레인의 앞쪽 붐 아래)에 한 바퀴에 한 번 서서, 실려 있으면 내리고 비어 있으면 실어 감
-  const L0=xLoop.getLength(),N=600,P=new THREE.Vector3(),T=new THREE.Vector3(),md=v=>((v%L0)+L0)%L0;
+  const L0=xLoop.getLength(),N=600,P=new THREE.Vector3(),T=new THREE.Vector3(),PF=new THREE.Vector3(),PR=new THREE.Vector3(),md=v=>((v%L0)+L0)%L0;
   const sOfX=x=>{let best=0,bd=1e9;for(let i=0;i<N;i++){xLoop.getPointAt(i/N,P);if(Math.abs(P.z-XLANE)>.3)continue;const d=Math.abs(P.x-x);if(d<bd){bd=d;best=i/N;}}return best*L0;};
-  const XT=[];const plan=(x,lap)=>{const a=UASC[(lap+XT.indexOf(x)+(x.i||0))%UASC.length];const cx=a.cx+rnd(-a.amp*.9,a.amp*.9);Object.assign(x,{cr:a,cx,stop:sOfX(cx+.63),go:false,st:'drive'});};
-  ['#e2484d','#ef7a32','#2f9e9a'].forEach((c,i)=>{const x=xtruck(c);x.scale.setScalar(.9);scene.add(x);x.box=x.children.find(o=>o.isMesh&&o.geometry===cGeo);
+  const XT=[];const plan=(x,lap)=>{const a=UASC[(lap+XT.indexOf(x)+(x.i||0))%UASC.length];const cx=a.cx+rnd(-(a.amp-1.2),a.amp-1.2);Object.assign(x,{cr:a,cx,stop:sOfX(cx-XCX+XKP),go:false,st:'drive'});};   // 섀시 가운데를 크레인 맡은 구역 안에 세움(앞뒤 칸까지 크레인이 닿게)
+  ['#e2484d','#ef7a32','#2f9e9a'].forEach((c,i)=>{const x=xtruck(c);scene.add(x);const n=[2,1,0][i];x.slots.forEach((b,j)=>b.visible=j<n);
     Object.assign(x,{i,s:i*L0/3,lap:0});XT.push(x);});
   XT.forEach(x=>plan(x,0));
   ups.push((t,dt)=>{dt=dt||.033;for(const x of XT){let v=2.6;
-    if(x.st==='drive'){const d=md(x.stop-x.s);if(d<v*dt+.001){x.s=x.stop;x.st='wait';}}
+    if(x.st==='drive'){const d=md(x.stop-x.s);if(d<v*dt+.001){x.s=x.stop;x.st='wait';x.mode=x.slots.some(b=>b.visible)?'unload':'load';x.want=Math.random()<.5?1:2;x.loaded=0;}}
     if(x.st==='wait'){v=0;if(!x.go&&!x.cr.req)x.cr.req=x;if(x.go){x.st='leave';x.lap++;}}   // 크레인이 다른 트럭을 처리 중이면 차례를 기다림
     if(x.st==='leave'&&md(x.s-x.stop)>8)plan(x,x.lap);
-    if(v>0)for(const o of XT){if(o===x)continue;const ds=md(o.s-x.s);if(ds<4.3){v=0;break;}}
-    x.s=md(x.s+v*dt);xLoop.getPointAt(x.s/L0,P);xLoop.getTangentAt(x.s/L0,T);x.position.set(P.x,LT,P.z);x.rotation.y=Math.atan2(-T.z,T.x);}});
+    if(v>0)for(const o of XT){if(o===x)continue;const ds=md(o.s-x.s);if(ds<7.2){v=0;break;}}
+    // x.s = 오륜 위치. 트랙터는 오륜→앞바퀴 쪽 길 방향, 트레일러는 뒷바퀴→오륜 쪽 길 방향을 따름
+    x.s=md(x.s+v*dt);xLoop.getPointAt(x.s/L0,P);xLoop.getPointAt(md(x.s+XLF)/L0,PF);xLoop.getPointAt(md(x.s-XLR)/L0,PR);
+    const hf=Math.atan2(-(PF.z-P.z),PF.x-P.x),hr=Math.atan2(-(P.z-PR.z),P.x-PR.x);let th=hr-hf;th=Math.atan2(Math.sin(th),Math.cos(th));
+    x.rotation.y=hf;x.position.set(P.x-Math.cos(hf)*XKP,LT,P.z+Math.sin(hf)*XKP);x.trl.rotation.y=th;x.kp.rotation.y=th;}});
   window.PORTDBG.XT=XT;}
 
 const PORT_OBJS=scene.children.slice(PORT0);const UW0=scene.children.length;
@@ -2826,7 +2837,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const paxAt=(u,out)=>{const n=PW.length-1,s=Math.min(n-1e-4,Math.max(0,u)*n),i=Math.floor(s);return out.lerpVectors(PW[i],PW[i+1],s-i);};
   // 기항지 관광 셔틀
   const SH=new THREE.CatmullRomCurve3([V(46.3,LT,-15.3),V(47.4,LT,-13.2),V(48.9,LT,-10.8),V(51.6,LT,-8.6)]);
-  const bus=G(0,LT,0,0,g);B(2.4,1.1,1.1,'#ffffff',0,.3,0,bus);B(2.42,.34,1.12,'#e2484d',0,.62,0,bus);B(.06,.5,.9,'#9fd0f0',1.2,.75,0,bus);for(const [x,z] of[[-.8,.56],[-.8,-.56],[.8,.56],[.8,-.56]])C(.22,.22,.16,'#333',x,.05,z,bus,8).rotation.x=PI/2;
+  const bus=G(0,LT,0,0,g);{const w=G(0,0,0,PI/2,bus);w.scale.setScalar(.45);w.add(busPrecise({sign:'크루즈 셔틀'}));}   // 견본실 셔틀버스 부품(실제 크기 11m)을 외부 트럭과 같은 0.45배로
   const busL=lab('기항지 관광 셔틀',0,0,0,2.2,'#ffffff','#1f2d4d');
   const spendL=lab('지역 상권 소비 확대',51.6,5.2,-8.6,2.7,'#ef7a32','#ffffff');
   const coins=Array.from({length:6},(_,i)=>{const c=C(.28,.28,.08,glow('#ffd23f'),0,0,0,g,12);c.rotation.x=PI/2;return {c,o:i/6,x:49.6+(i%3)*1.6,z:-10+Math.floor(i/3)*1.4};});
