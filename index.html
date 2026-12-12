@@ -100,6 +100,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {tick as libTick} from './lib/ocean-parts.js';import {seinerIlluRaw} from './lib/ocean-parts-9.js';
 import {patrolIlluRaw,rescueIlluRaw,guidanceIlluRaw,eferryIlluRaw,fisherIlluRaw,smallIlluRaw,bargeIlluRaw,researchIlluRaw,usvIlluRaw,bananaIlluRaw,kayakIlluRaw,wtivIlluRaw} from './lib/ocean-parts-10.js';
 import {stsIlluRaw,yardIlluRaw} from './lib/ocean-parts-12.js';
+import {oceanStation} from './lib/ocean-parts-13.js';
 {
 // ================= 기본 설정 =================
 const REC=new URLSearchParams(location.search).has('rec');
@@ -2320,6 +2321,10 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const cone=new THREE.Mesh(new THREE.ConeGeometry(1.5,-DEP-.2,20,1,true),mb('#7fe3ff',.22));cone.position.y=(DEP-.2)/2+.1;usv.add(cone);
   const usvL=lab('무인관측선 · 해저 스캔',0,0,0,2.8,'#ffffff','#1f2d4d');
   [[11.8,-7.2],[18.6,-4.6]].forEach(([x,z])=>{const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(x,-.3,z),V(x+.6,(DEP-.3)/2,z-.3),V(x+1.4,DEP+.2,z-.4)]),new THREE.LineBasicMaterial({color:'#4a4f5a'}));g.add(ln);C(.35,.45,.3,'#4a4f5a',x+1.4,DEP+.25,z-.4,g,8);});
+  // 해양과학기지(이어도): 견본실 부품을 줄여 넣음(수심 41m → 장면 해저 깊이 5에 맞춘 배율) · 한 자리에서 연속 관측, 자료를 위성 → 예측 화면으로 보냄
+  const STN=V(11,0,-17.9),stn=libShip(oceanStation({kind:'이어도'}),.12);stn.position.copy(STN);stn.rotation.y=-.5;g.add(stn);
+  const stnL=lab('해양과학기지 (이어도) · 연속 관측',STN.x-1.2,5.6,STN.z+.6,3.6,'#ffffff','#1f2d4d');
+  const stnPk=S(.22,glow('#c8f6ff'),0,0,0,g,8,6),STP=V(STN.x,4.6,STN.z);
   const ANO=V(15.5,DEP+.3,-13.5);const ano=C(.28,.28,1.4,'#3b3f48',ANO.x,ANO.y,ANO.z,g,10);ano.rotation.z=PI/2;ano.rotation.y=.6;
   const aBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2,1.1,1.6)),new THREE.LineBasicMaterial({color:'#ff5a5a'}));aBox.position.copy(ANO);aBox.position.y+=.25;g.add(aBox);
   const aL=lab('AI 판정 · 이상 물체',ANO.x,ANO.y+1.5,ANO.z,2.6,'#e2484d','#ffffff');
@@ -2330,7 +2335,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     px.fillStyle='#24365f';px.fillRect(20,64,480,276);px.fillStyle='#b7d38a';px.beginPath();px.moveTo(430,64);px.lineTo(500,64);px.lineTo(500,340);px.lineTo(400,340);px.quadraticCurveTo(450,200,430,64);px.fill();
     px.font='22px '+F;
     if(ph===0){px.fillStyle=k>3?'#ffe27a':'#4a5f8a';px.fillText((k>3?'● ':'○ ')+'위성 · 적조·수질 영상 수신',40,100);for(let i=0;i<3;i++){const on=k>1.5+i*2.2;px.fillStyle=on?'#7fe3ff':'#4a5f8a';px.fillText((on?'● ':'○ ')+'글라이더 '+(i+1)+' 수온·염분 수신',40,140+i*34);}
-      px.fillStyle=k>6?'#ffd36b':'#4a5f8a';px.fillText((k>6?'● ':'○ ')+'해저 스캔 · 이상 물체 판정',40,250);px.fillStyle='#cfe3ff';px.fillText('관측자료 1~2시간 이내 반영',40,300);}
+      px.fillStyle=k>6?'#ffd36b':'#4a5f8a';px.fillText((k>6?'● ':'○ ')+'해저 스캔 · 이상 물체 판정',40,250);px.fillStyle=k>1?'#ffffff':'#4a5f8a';px.fillText((k>1?'● ':'○ ')+'해양과학기지 · 연속 관측 수신',40,284);px.fillStyle='#cfe3ff';px.fillText('관측자료 1~2시간 이내 반영',40,324);}
     else if(ph===1){const r=40+110*ease(k/7);const gr=px.createRadialGradient(190,220,10,190,220,r);gr.addColorStop(0,'rgba(226,72,77,.95)');gr.addColorStop(1,'rgba(226,72,77,0)');px.fillStyle=gr;px.beginPath();px.arc(190,220,r,0,7);px.fill();
       if(k>5){px.strokeStyle='#b49cff';px.lineWidth=10;px.beginPath();px.moveTo(395,90);px.quadraticCurveTo(360,200,385,330);px.stroke();}
       px.fillStyle='#ffffff';px.fillText('고수온 해역 예측',40,100);if(k>5){px.fillStyle='#d9ccff';px.fillText('높은 파도 위험',250,330);}}
@@ -2391,7 +2396,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
   const cs=[...hud.querySelectorAll('.cs')],cl=hud.querySelector('.cl'),cg=hud.querySelector('.cg'),cb=hud.querySelector('.cb'),cn=hud.querySelector('.cn');
   const LINE=['위성은 표면을 넓게 · 글라이더는 깊이를 · 표층~수심 800m 수온·염분 · 1~2시간 이내 수신','바다가 뜨거울수록 강해지는 태풍 · 한반도 해양기후 예측모델(국내 기술, ~\'30)','<span class="o0">안전</span> · <span class="o1">재해 예방</span> · <span class="o2">효율 운항</span>','생태계 장기 변화 예측(~\'29) · AI 해양환경 누적영향평가'];
   const box=document.createElement('div');box.id='callouts14';document.body.appendChild(box);box.appendChild(hud);
-  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#f2c04b"></i>해양 관측 고도화: 글라이더·무인관측선, 동해 시범해역 200km×200km(\'26 하반기~)·제주(\'27 예정), 표층~수심 800m 수온·염분 1~2시간 이내 확보 (~\'28)</div><div><i style="background:#ffe27a"></i>위성 관측: 천리안위성 2B호 적조·수질·유류 감시(해양수산부) · 해수면 온도는 기상위성(천리안위성 2A호) · 후속 천리안위성 6호(\'33 발사 목표)</div><div><i style="background:#3b3f48"></i>AI 해저지형 분석: 해저 지형지물·이상 침입체 자동 판정</div><div><i style="background:#e2484d"></i>해양기후 예측모델: 우리 해역 특성을 반영한 국내 기술, 한반도 맞춤 기후변화 시나리오 (~\'30)</div><div><i style="background:#ef7a32"></i>고수온은 태풍을 키우는 열원 · 태풍 정보는 기상청</div><div><i style="background:#43d17a"></i>생태계 장기 변화 예측 → 해양보호구역 지정 등 적응 전략 (~\'29) · AI 누적영향평가</div><div><i style="background:#ffd36b"></i>예측 활용: 어선 위험 회피·귀항, 선박 항로 계획(1-❷ 해사 안전 예방·대응 지능화) · 양식장 고수온·태풍 대응(3-❷)</div><div style="color:#5a6a88;font-weight:500">태풍 강화 정도·예측 구역·항로·출하 장면·보호구역 위치는 연출</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 4-❷ 해양환경 변화 예측 역량 제고 · NOAA(열대저기압 발달 조건) · 기상청 해양 기후변화 전망(2024.12)</small>';box.appendChild(lg);
+  const lg=document.createElement('div');lg.className='legend';lg.innerHTML='<div><i style="background:#f2c04b"></i>해양 관측 고도화: 글라이더·무인관측선, 동해 시범해역 200km×200km(\'26 하반기~)·제주(\'27 예정), 표층~수심 800m 수온·염분 1~2시간 이내 확보 (~\'28)</div><div><i style="background:#ffe27a"></i>위성 관측: 천리안위성 2B호 적조·수질·유류 감시(해양수산부) · 해수면 온도는 기상위성(천리안위성 2A호) · 후속 천리안위성 6호(\'33 발사 목표)</div><div><i style="background:#f4f6f8;border:1px solid #9aa3b0"></i>해양과학기지: 이어도 종합해양과학기지(2003 준공 · 무인 자동 운영) 등 바다 한가운데 한 자리 연속 관측 — 현재 운영 중인 관측 기반</div><div><i style="background:#3b3f48"></i>AI 해저지형 분석: 해저 지형지물·이상 침입체 자동 판정</div><div><i style="background:#e2484d"></i>해양기후 예측모델: 우리 해역 특성을 반영한 국내 기술, 한반도 맞춤 기후변화 시나리오 (~\'30)</div><div><i style="background:#ef7a32"></i>고수온은 태풍을 키우는 열원 · 태풍 정보는 기상청</div><div><i style="background:#43d17a"></i>생태계 장기 변화 예측 → 해양보호구역 지정 등 적응 전략 (~\'29) · AI 누적영향평가</div><div><i style="background:#ffd36b"></i>예측 활용: 어선 위험 회피·귀항, 선박 항로 계획(1-❷ 해사 안전 예방·대응 지능화) · 양식장 고수온·태풍 대응(3-❷)</div><div style="color:#5a6a88;font-weight:500">해양과학기지 위치(실제 이어도는 마라도 남서쪽 먼바다)·기지 자료가 예측에 쓰이는 연결·태풍 강화 정도·예측 구역·항로·출하 장면·보호구역 위치는 연출</div><small>근거: 해양수산부 「해양수산 AX 전략」(2026.10) 4-❷ 해양환경 변화 예측 역량 제고 · NOAA(열대저기압 발달 조건) · 기상청 해양 기후변화 전망(2024.12)</small>';box.appendChild(lg);
   window.placeCallouts14=()=>{box.style.opacity=CLM.on&&CLM.c>.9?1:0;};
   // ── 매 프레임
   const tmp=V(0,0,0),tmp2=V(0,0,0);
@@ -2414,6 +2419,7 @@ const MSV={on:false,c:0,pp:new THREE.Vector3(),py:0};
     usv.visible=cone.visible=usvL.visible=A;{const L0=X0+1.5,L1=X1-2,span=L1-L0,s=(k*1.6)%(2*span),fw=s<span,x=fw?L0+s:L1-(s-span);usv.position.set(x,.05,-13.5);usv.rotation.y=fw?0:PI;usvL.position.set(x,2.1,-13.5);
       const hit=A&&(k>4.5);aBox.visible=aL.visible=hit;if(hit)aBox.material.color.set(Math.sin(t*8)>0?'#ff5a5a':'#ffd36b');}
     ano.visible=ph<2;
+    stn.visible=ph<2;stnL.visible=A;{const w=(k%3)/2.4;stnPk.visible=A&&k>1&&w<1;if(stnPk.visible){if(w<.5)stnPk.position.lerpVectors(STP,sat.position,w*2);else stnPk.position.lerpVectors(sat.position,PN,(w-.5)*2);}}
     // ②
     const B2=ph===1,hk=B2?ease(k/7):0;heat.visible=heatL.visible=B2;const th=.2+2.6*hk;heat.scale.y=th;heat.position.y=-.15-th/2;heat.material.color.set('#5aa7d9').lerp(new THREE.Color('#e2484d'),hk);
     CLM.ty.scale.setScalar(1.6*(1+.55*hk));if(B2)CLM.ty.rotation.y+=dt*3*hk;
