@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/">
 <meta property="og:title" content="2026 굿바이, 2027 웰컴">
 <meta property="og:description" content="이자연이 보내는 움직이는 2027년 새해 카드입니다. 눌러서 열어 보세요.">
-<meta property="og:image" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/preview.jpg?v=5">
+<meta property="og:image" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/preview.jpg?v=6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
@@ -20,43 +20,48 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color-scheme:light;background:linear-gradient(#3b8fe0 0,#bfe6fa 48%,#dfe9ee 50%,#c5d6dd 100%);color:#fff;font:400 17px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;word-break:keep-all}
+body{margin:0;color-scheme:dark;background:linear-gradient(#1d2f78 0,#6a5aa8 34%,#f09a7c 52%,#234a86 53%,#12305f 100%);color:#fff;font:400 17px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;word-break:keep-all}
 #stage{position:fixed;inset:0;touch-action:none}
 canvas{display:block;width:100%;height:100%}
 .sky,.msg{position:fixed;left:0;right:0;text-align:center;pointer-events:none;padding-inline:20px}
-.sky{top:max(5vh,20px);display:grid}
-.sky>*{grid-area:1/1;margin:0;opacity:0;font:400 clamp(44px,min(17vw,11vh),110px)/1.08 'Jua','IBM Plex Sans KR',sans-serif;letter-spacing:-.02em;transform-origin:50% 0;will-change:transform,opacity;-webkit-text-stroke:.16em #15305f;paint-order:stroke fill;filter:drop-shadow(0 4px 10px #0b1f4a66)}
-.sky b{font-weight:400;color:#ffd84a}
-.sky span{display:block;font-size:.56em;line-height:1.4;letter-spacing:0}
-.say{position:fixed;left:50%;top:0;margin:0;width:max-content;max-width:calc(100vw - 28px);padding:13px 20px;border-radius:24px;background:#fff;color:#173253;font:400 clamp(20px,5.9vw,30px)/1.4 'Jua','IBM Plex Sans KR',sans-serif;text-align:center;box-shadow:0 8px 26px #12305a44;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.6);transform-origin:50% 115%;transition:opacity .25s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+.sky{top:max(7vh,24px)}
+.sky>*{margin:0}
+.sky{display:grid}.sky>*{grid-area:1/1;align-self:center;opacity:0}
+h1{font:400 clamp(40px,min(11.4vw,9.5vh),84px)/1.08 'Jua','IBM Plex Sans KR',sans-serif;-webkit-text-stroke:.15em #1b2a66;paint-order:stroke fill;filter:drop-shadow(0 3px 12px #14246099)}
+h1 b{font-weight:400;color:#ffd64d}.old b,.old i{font-style:normal;font-size:1.42em}.old{line-height:.98}.new{font-size:1px}.new span{-webkit-text-stroke:.13em #1b2a66;font:400 clamp(54px,min(16.4vw,13vh),112px)/1.1 'Jua','IBM Plex Sans KR',sans-serif;white-space:nowrap}
+.msg{bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom));padding-top:40px;background:linear-gradient(#0d265000,#0d2650d9 46%,#0d2650)}
+.msg p{margin:0}
+.say{position:fixed;left:50%;top:0;margin:0;width:max-content;max-width:calc(100vw - 28px);padding:13px 18px;border-radius:22px;background:#fff;color:#1a2450;font-size:clamp(18px,5.6vw,28px);font-weight:600;line-height:1.45;text-align:center;box-shadow:0 8px 26px #12205a55;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.6);transform-origin:50% 115%;transition:opacity .25s,transform .4s cubic-bezier(.3,1.5,.5,1)}
 .say::after{content:"";position:absolute;left:calc(50% - 13px);top:calc(100% - 2px);border:13px solid transparent;border-top:18px solid #fff;border-bottom:0}
 .say.on{opacity:1;transform:translateX(-50%)}
 .say.side{text-align:left;transform:scale(.6);transform-origin:-8% 60%}.say.side.on{transform:none}
 .say.side::after{left:-18px;top:calc(58% - 12px);border:12px solid transparent;border-right:20px solid #fff;border-left:0}
-.msg{bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom));padding-top:40px;background:linear-gradient(#0f3a5c00,#0f3a5cd9 50%,#0f3a5c)}
-.sign{margin:0;font:400 26px/1.2 'Jua',sans-serif}
+.sign{margin-top:8px!important}
+.sign b{font:400 26px/1.2 'Jua',sans-serif}
+.sign span{display:block;font-size:14px;color:#d5e2f8}
 nav{display:flex;gap:10px;justify-content:center;margin-top:12px}
-button{pointer-events:auto;min-height:44px;padding:0 18px;border:1px solid #ffffff77;border-radius:22px;background:#ffffff24;color:#fff;font:600 15px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
-button:hover{background:#ffffff3d}button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+button{pointer-events:auto;min-height:44px;padding:0 18px;border:1px solid #ffffff66;border-radius:22px;background:#ffffff1f;color:#fff;font:600 15px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
+button:hover{background:#ffffff38}button:focus-visible{outline:3px solid #f2c04b;outline-offset:2px}
 @media(min-width:800px) and (min-aspect-ratio:1/1){
- .msg{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;text-align:left;padding:44px 5vw 22px}nav{margin-top:0}
- .sky{top:3vh}.sky>*{font-size:clamp(44px,11.5vh,110px)}.sky span{display:inline;font-size:.8em;margin-left:.35em}
+ .msg{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;text-align:left;padding:44px 5vw 22px}
+ .sign,nav{margin-top:0!important}
+ .sky{top:4vh}h1{font-size:clamp(40px,8.4vh,80px)}h1 br{display:none}
 }
-@media(max-height:720px) and (max-aspect-ratio:1/1){.sky{top:14px}.sky>*{font-size:min(16.6vw,10.4vh)}.say{font-size:min(5.4vw,20px);padding:10px 16px}.sign{font-size:22px}nav{margin-top:8px}.msg{padding-bottom:12px}}
+@media(max-height:720px) and (max-aspect-ratio:1/1){.sky{top:20px}h1{font-size:min(10vw,36px)}.new{font-size:1px}.new span{font-size:min(16vw,62px)}.say{font-size:min(5.5vw,22px);padding:11px 16px}.sign{margin-top:4px!important}.sign b{font-size:22px}nav{margin-top:8px}.msg{padding-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.say{transition:none}}
 </style>
 </head>
 <body>
 <div id="stage" role="img" aria-label="바다가 보이는 물류 단지에 상자로 쓰인 2026이 2027로 바뀌는 장면"></div>
 <header class="sky">
-  <h1 class="old"><b>2026</b> 굿바이<span>수고했습니다</span></h1>
-  <h1 class="new"><b>2027</b> 웰컴</h1>
+  <h1 class="old"><b>2026</b> <i>굿바이</i> <br>수고했습니다</h1>
+  <h1 class="new"><span><b>2027</b> 웰컴</span></h1>
 </header>
 <p class="say" id="say">모두모두 신나고 <br>행복하게 즐겁게 보내세요</p>
 <section class="msg">
-  <p class="sign">이자연 드림</p>
-  <nav><button id="horn">트럭 경적 울리기</button><button id="again">다시 보기</button></nav>
+  <p class="sign"><b>이자연 드림</b></p>
+  <nav><button id="pop">폭죽 터뜨리기</button><button id="again">다시 보기</button></nav>
 </section>
-<script type="module" src="card.js?v=5"></script>
+<script type="module" src="card.js?v=6"></script>
 </body>
 </html>
