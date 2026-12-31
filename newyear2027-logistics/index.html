@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/">
 <meta property="og:title" content="2026 굿바이, 2027 웰컴">
 <meta property="og:description" content="이자연이 보내는 움직이는 2027년 새해 카드입니다. 눌러서 열어 보세요.">
-<meta property="og:image" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/preview.jpg?v=4">
+<meta property="og:image" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/preview.jpg?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
@@ -24,11 +24,10 @@ body{margin:0;color-scheme:light;background:linear-gradient(#3b8fe0 0,#bfe6fa 48
 #stage{position:fixed;inset:0;touch-action:none}
 canvas{display:block;width:100%;height:100%}
 .sky,.msg{position:fixed;left:0;right:0;text-align:center;pointer-events:none;padding-inline:20px}
-.sky{top:max(6vh,22px);display:grid}
-.sky>*{grid-area:1/1;margin:0;font:400 clamp(40px,min(13vw,9.5vh),88px)/1.08 'Jua','IBM Plex Sans KR',sans-serif;text-shadow:0 3px 0 #123a6a55,0 2px 20px #0e2f5a99;transition:opacity .4s,transform .6s cubic-bezier(.3,1.5,.5,1)}
-.sky span{display:block;font-size:.62em;line-height:1.35}
-.new{opacity:0;transform:scale(.5)}
-.done .new{opacity:1;transform:none}.done .old{opacity:0;transform:translateY(-30px)}
+.sky{top:max(5vh,20px);display:grid}
+.sky>*{grid-area:1/1;margin:0;opacity:0;font:400 clamp(44px,min(17vw,11vh),110px)/1.08 'Jua','IBM Plex Sans KR',sans-serif;letter-spacing:-.02em;transform-origin:50% 0;will-change:transform,opacity;-webkit-text-stroke:.16em #15305f;paint-order:stroke fill;filter:drop-shadow(0 4px 10px #0b1f4a66)}
+.sky b{font-weight:400;color:#ffd84a}
+.sky span{display:block;font-size:.56em;line-height:1.4;letter-spacing:0}
 .say{position:fixed;left:50%;top:0;margin:0;width:max-content;max-width:calc(100vw - 28px);padding:13px 20px;border-radius:24px;background:#fff;color:#173253;font:400 clamp(20px,5.9vw,30px)/1.4 'Jua','IBM Plex Sans KR',sans-serif;text-align:center;box-shadow:0 8px 26px #12305a44;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.6);transform-origin:50% 115%;transition:opacity .25s,transform .4s cubic-bezier(.3,1.5,.5,1)}
 .say::after{content:"";position:absolute;left:calc(50% - 13px);top:calc(100% - 2px);border:13px solid transparent;border-top:18px solid #fff;border-bottom:0}
 .say.on{opacity:1;transform:translateX(-50%)}
@@ -41,23 +40,23 @@ button{pointer-events:auto;min-height:44px;padding:0 18px;border:1px solid #ffff
 button:hover{background:#ffffff3d}button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 @media(min-width:800px) and (min-aspect-ratio:1/1){
  .msg{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;text-align:left;padding:44px 5vw 22px}nav{margin-top:0}
- .sky{top:3vh}.sky>*{font-size:clamp(38px,8vh,76px)}.sky span{display:inline;font-size:.8em;margin-left:.35em}
+ .sky{top:3vh}.sky>*{font-size:clamp(44px,11.5vh,110px)}.sky span{display:inline;font-size:.8em;margin-left:.35em}
 }
-@media(max-height:720px) and (max-aspect-ratio:1/1){.sky{top:16px}.sky>*{font-size:min(11.5vw,44px)}.say{font-size:min(5.4vw,20px);padding:10px 16px}.sign{font-size:22px}nav{margin-top:8px}.msg{padding-bottom:12px}}
-@media(prefers-reduced-motion:reduce){.sky>*,.say{transition:none}}
+@media(max-height:720px) and (max-aspect-ratio:1/1){.sky{top:14px}.sky>*{font-size:min(16.6vw,10.4vh)}.say{font-size:min(5.4vw,20px);padding:10px 16px}.sign{font-size:22px}nav{margin-top:8px}.msg{padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.say{transition:none}}
 </style>
 </head>
 <body>
 <div id="stage" role="img" aria-label="바다가 보이는 물류 단지에 상자로 쓰인 2026이 2027로 바뀌는 장면"></div>
 <header class="sky">
-  <h1 class="old">2026 굿바이<span>수고했습니다</span></h1>
-  <h1 class="new">2027 웰컴</h1>
+  <h1 class="old"><b>2026</b> 굿바이<span>수고했습니다</span></h1>
+  <h1 class="new"><b>2027</b> 웰컴</h1>
 </header>
 <p class="say" id="say">모두모두 신나고 <br>행복하게 즐겁게 보내세요</p>
 <section class="msg">
   <p class="sign">이자연 드림</p>
   <nav><button id="horn">트럭 경적 울리기</button><button id="again">다시 보기</button></nav>
 </section>
-<script type="module" src="card.js?v=4"></script>
+<script type="module" src="card.js?v=5"></script>
 </body>
 </html>
