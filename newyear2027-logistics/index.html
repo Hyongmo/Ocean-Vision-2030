@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2026 굿바이, 2027 웰컴</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="이자연이 보내는 움직이는 2027년 새해 카드입니다. 눌러서 열어 보세요.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b8fe0">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/">
+<meta property="og:title" content="2026 굿바이, 2027 웰컴">
+<meta property="og:description" content="이자연이 보내는 움직이는 2027년 새해 카드입니다. 눌러서 열어 보세요.">
+<meta property="og:image" content="https://hyongmo.github.io/Ocean-Vision-2030/newyear2027-logistics/preview.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:linear-gradient(#3b8fe0 0,#bfe6fa 48%,#dfe9ee 50%,#c5d6dd 100%);color:#fff;font:400 17px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;word-break:keep-all}
+#stage{position:fixed;inset:0;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.sky,.msg{position:fixed;left:0;right:0;text-align:center;pointer-events:none;padding-inline:20px}
+.sky{top:max(6vh,22px);display:grid}
+.sky>*{grid-area:1/1;margin:0;font:400 clamp(40px,min(13vw,9.5vh),88px)/1.08 'Jua','IBM Plex Sans KR',sans-serif;text-shadow:0 3px 0 #123a6a55,0 2px 20px #0e2f5a99;transition:opacity .4s,transform .6s cubic-bezier(.3,1.5,.5,1)}
+.sky span{display:block;font-size:.62em;line-height:1.35}
+.new{opacity:0;transform:scale(.5)}
+.done .new{opacity:1;transform:none}.done .old{opacity:0;transform:translateY(-30px)}
+.say{position:fixed;left:50%;top:0;margin:0;width:max-content;max-width:calc(100vw - 28px);padding:13px 20px;border-radius:24px;background:#fff;color:#173253;font:400 clamp(20px,5.9vw,30px)/1.4 'Jua','IBM Plex Sans KR',sans-serif;text-align:center;box-shadow:0 8px 26px #12305a44;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.6);transform-origin:50% 115%;transition:opacity .25s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+.say::after{content:"";position:absolute;left:calc(50% - 13px);top:calc(100% - 2px);border:13px solid transparent;border-top:18px solid #fff;border-bottom:0}
+.say.on{opacity:1;transform:translateX(-50%)}
+.say.side{text-align:left;transform:scale(.6);transform-origin:-8% 60%}.say.side.on{transform:none}
+.say.side::after{left:-18px;top:calc(58% - 12px);border:12px solid transparent;border-right:20px solid #fff;border-left:0}
+.msg{bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom));padding-top:40px;background:linear-gradient(#0f3a5c00,#0f3a5cd9 50%,#0f3a5c)}
+.sign{margin:0;font:400 26px/1.2 'Jua',sans-serif}
+nav{display:flex;gap:10px;justify-content:center;margin-top:12px}
+button{pointer-events:auto;min-height:44px;padding:0 18px;border:1px solid #ffffff77;border-radius:22px;background:#ffffff24;color:#fff;font:600 15px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
+button:hover{background:#ffffff3d}button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+@media(min-width:800px) and (min-aspect-ratio:1/1){
+ .msg{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;text-align:left;padding:44px 5vw 22px}nav{margin-top:0}
+ .sky{top:3vh}.sky>*{font-size:clamp(38px,8vh,76px)}.sky span{display:inline;font-size:.8em;margin-left:.35em}
+}
+@media(max-height:720px) and (max-aspect-ratio:1/1){.sky{top:16px}.sky>*{font-size:min(11.5vw,44px)}.say{font-size:min(5.4vw,20px);padding:10px 16px}.sign{font-size:22px}nav{margin-top:8px}.msg{padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.sky>*,.say{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="스마트 물류센터의 자동창고에 상자로 쓰인 2026이 2027로 바뀌는 장면"></div>
+<header class="sky">
+  <h1 class="old">2026 굿바이<span>수고했습니다</span></h1>
+  <h1 class="new">2027 웰컴</h1>
+</header>
+<p class="say" id="say">모두모두 신나고 <br>행복하게 즐겁게 보내세요</p>
+<section class="msg">
+  <p class="sign">이자연 드림</p>
+  <nav><button id="horn">트럭 경적 울리기</button><button id="again">다시 보기</button></nav>
+</section>
+<script type="module" src="card.js?v=1"></script>
+</body>
+</html>
